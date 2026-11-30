@@ -3,7 +3,7 @@ extends RefCounted
 ## Los nombres y unidades de la cartera coinciden con scripts/main.gd.
 const SAVE_PATH := "user://tributa_peru_selva_v1.json"
 const LEGACY_PATH := "user://tributa_peru_tres_amigos_partida.json"
-const HEROES := ["nina", "inti", "killa"]
+const HEROES := ["mateo", "clarita"]
 const TITLES := ["La compra para el colegio", "Una venta registrada", "¿A dónde van los impuestos?", "Mercancía sospechosa", "La decisión correcta"]
 var path: String = SAVE_PATH
 var data: Dictionary = {}
@@ -13,7 +13,7 @@ func _init() -> void:
 	data = defaults()
 
 func defaults() -> Dictionary:
-	return {"version": 1, "hero": "inti", "coins": 100, "stars": 0,
+	return {"version": 1, "hero": "mateo", "coins": 100, "stars": 0,
 		"contribution": 0, "reputation": 100, "mission": 0, "flags": {},
 		"rewards": {}, "selva_completed": false, "costa_unlocked": false,
 		"position": [260.0, 405.0], "initialized": false}
@@ -58,7 +58,7 @@ func complete(index: int) -> bool:
 func objective() -> String:
 	match mission():
 		0:
-			if not has_flag("started"): return "Habla con Mateo o Clarita en la calle del colegio para iniciar la investigación."
+			if not has_flag("started"): return "Busca a tu hermano o hermana en la calle del colegio para iniciar la investigación."
 			if not has_flag("offer_informal"): return "Visita a Beto, en el puesto de ofertas del mercado."
 			if not has_flag("offer_formal"): return "Compara la oferta de Rosa, en la librería del mercado."
 			return "Elige una oferta con Rosa después de comparar ambos comercios."
@@ -93,7 +93,7 @@ func load_game() -> bool:
 	for key in data.keys():
 		if parsed.has(key): data[key] = parsed[key]
 	data["mission"] = clampi(int(data["mission"]), 0, 5)
-	if not HEROES.has(data["hero"]): data["hero"] = "inti"
+	if not HEROES.has(data["hero"]): data["hero"] = "mateo"
 	for key in ["coins", "stars", "contribution", "reputation"]:
 		data[key] = maxi(0, int(data[key]))
 	if not data["position"] is Array or data["position"].size() != 2:

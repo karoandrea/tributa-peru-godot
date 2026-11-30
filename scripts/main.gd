@@ -47,8 +47,8 @@ var has_saved: bool = false
 var sounds: Dictionary = {}
 
 # Estudiantes jugables que acompañan al reparto de Misión Perú.
-const HEROES := ["nina", "inti", "killa"]
-var hero: String = "inti"
+const HEROES := ["mateo", "clarita"]
+var hero: String = "mateo"
 var hero_moving: bool = false
 var side_tasks: Dictionary = {}
 var delivery_active: bool = false
@@ -84,6 +84,8 @@ var npcs: Array = [
 	{"id": "rosa", "name": "Rosa", "role": "Comerciante", "pos": Vector2(362, 1114), "stage": 3},
 	{"id": "elena", "name": "Elena", "role": "Contadora", "pos": Vector2(1260, 1114), "stage": 4},
 	{"id": "alcalde", "name": "Simón", "role": "Organizador", "pos": Vector2(1667, 772), "stage": 5},
+	{"id": "justus", "name": "Justus", "role": "Pistas", "pos": Vector2(560, 704), "stage": -1},
+	{"id": "evasif", "name": "Evasif", "role": "Atajos", "pos": Vector2(874, 721), "stage": -1},
 	{"id": "juan", "name": "Juan", "role": "Club de retos", "pos": Vector2(1065, 493), "stage": 0}
 ]
 var objects: Array = [
@@ -130,6 +132,7 @@ func _ready() -> void:
 	has_saved = FileAccess.file_exists(SAVE_PATH)
 	if has_saved:
 		load_game()
+		hero = RutaT2.personaje
 		mode = "ending" if level >= 6 else ""
 	else:
 		select_hero(HEROES.find(RutaT2.personaje))
@@ -221,8 +224,8 @@ func _input(event: InputEvent) -> void:
 				choose_cashier(1)
 			return
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and mode == "select":
-			for i in range(3):
-				if Rect2(168 + i * 219, 211, 194, 215).has_point(event.position):
+			for i in HEROES.size():
+				if Rect2(271 + i * 219, 211, 194, 215).has_point(event.position):
 					select_hero(i)
 					return
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -244,8 +247,6 @@ func _input(event: InputEvent) -> void:
 			select_hero(0)
 		elif code in [KEY_2, KEY_KP_2]:
 			select_hero(1)
-		elif code in [KEY_3, KEY_KP_3]:
-			select_hero(2)
 		elif code == KEY_ESCAPE:
 			get_tree().change_scene_to_file("res://main.tscn")
 	elif mode == "":
@@ -370,6 +371,10 @@ func count_objects(prefix: String) -> int:
 
 func talk_to(id: String) -> void:
 	match id:
+		"justus":
+			open_message("JUSTUS", objective(), "")
+		"evasif":
+			open_message("EVASIF", "¿Para qué guardar las fichas? Nadie va a revisarlas… " + "En tu diario puedes comprobar qué documentos necesitas.", "")
 		"mara":
 			var guide_name := "MARA - ORIENTADORA" if hero == "maria" else "MARÍA - GUÍA"
 			if delivery_active:
@@ -755,7 +760,10 @@ func draw_world() -> void:
 	for npc in npcs:
 		var np: Vector2 = npc["pos"]
 		var npc_id := str(npc["id"])
-		if npc_id == "mara" and hero != "maria":
+		if npc_id in ["justus", "evasif"]:
+			var atlas: Texture2D = preload("res://assets/mision/vecinos/justus.png") if npc_id == "justus" else preload("res://assets/mision/vecinos/evasif.png")
+			draw_texture_rect_region(atlas, Rect2(np - Vector2(34, 60), Vector2(68, 68)), Rect2(int(elapsed * 1.4) % 3 * 256, 0, 256, 256))
+		elif npc_id == "mara" and hero != "maria":
 			draw_hero("maria", Rect2(np.x - 35, np.y - 83, 70, 82), 0, 1)
 		elif npc_id == "luis" and hero != "luis":
 			draw_hero("luis", Rect2(np.x - 38, np.y - 84, 76, 84), 0, 1)
@@ -828,7 +836,7 @@ func draw_hud() -> void:
 	write_text(Vector2(614, 44), str(coins), 21, CREAM)
 	write_text(Vector2(669, 43), "★ %d" % stars, 19, GOLD)
 	panel(Rect2(750, 12, 198, 147), NAVY, GOLD)
-	write_text(Vector2(762, 32), "MINIMAPA", 14, GOLD)
+	write_text(Vector2(762, 32), "MINIMAPA · OBJETIVO", 14, GOLD)
 	var mr := Rect2(763, 41, 172, 107)
 	draw_rect(mr, Color("#8ac77e"))
 	draw_rect(Rect2(mr.position + Vector2(0, 600.0 / WH * 107.0), Vector2(172, 12)), Color("#e8ce9e"))
@@ -837,9 +845,21 @@ func draw_hud() -> void:
 		var p := mr.position + Vector2(bp.x / WW * mr.size.x, bp.y / WH * mr.size.y)
 		draw_rect(Rect2(p, Vector2(22, 13)), Color("#405f79"))
 	var target := active_npc_pos()
+	var distancia := INF
+	for objeto in objects:
+		if int(objeto["level"]) == level and not obtained.has(objeto["id"]):
+			var d := player.distance_squared_to(objeto["pos"])
+			if d < distancia:
+				distancia = d
+				target = objeto["pos"]
+	if delivery_active: target = npcs[0]["pos"]
 	var target_mini := mr.position + Vector2(target.x / WW * mr.size.x, target.y / WH * mr.size.y)
 	draw_circle(target_mini, 4.5, GOLD)
 	var pmini := mr.position + Vector2(player.x / WW * mr.size.x, player.y / WH * mr.size.y)
+	draw_line(pmini, target_mini, GOLD, 2)
+	if pmini.distance_to(target_mini) > 10:
+		var rumbo := pmini.direction_to(target_mini)
+		draw_colored_polygon(PackedVector2Array([target_mini, target_mini - rumbo * 10 + rumbo.orthogonal() * 4, target_mini - rumbo * 10 - rumbo.orthogonal() * 4]), GOLD)
 	draw_circle(pmini, 4.5, Color("#ec4448"))
 	panel(Rect2(14, 505, 682, 27), NAVY, Color("#5e8299"), 1)
 	write_text(Vector2(25, 524), "WASD: moverse    E: hablar    J: diario    H: pista    K: guardar    ESC: pausa", 14, CREAM)
@@ -938,7 +958,7 @@ func draw_hero(who: String, target: Rect2, direction: int = 0, frame: int = 1) -
 	draw_texture_rect_region(tex[key], target, area)
 
 func select_hero(index: int) -> void:
-	hero = HEROES[clampi(index, 0, 2)]
+	hero = HEROES[clampi(index, 0, HEROES.size() - 1)]
 	mode = ""
 	save_game()
 	play_sound("success")
@@ -949,16 +969,16 @@ func draw_select() -> void:
 	panel(Rect2(102, 66, 755, 419), NAVY, GOLD, 3.0)
 	write_text(Vector2(289, 124), "ELIGE TU PERSONAJE", 29, GOLD)
 	write_text(Vector2(223, 161), "Cada amigo aprende y explora a su manera", 18, CREAM)
-	var labels := ["1. NINA", "2. INTI", "3. KILLA"]
-	var traits := ["Solidaria y líder", "Atento y protector", "Valiente y alegre"]
-	for i in range(3):
-		var bx: int = 168 + i * 219
+	var labels := ["1. MATEO", "2. CLARITA"]
+	var traits := ["Curioso y entusiasta", "Divertida e ingeniosa"]
+	for i in HEROES.size():
+		var bx: int = 271 + i * 219
 		draw_rect(Rect2(bx, 210, 194, 216), Color("#22536a"))
 		draw_rect(Rect2(bx, 210, 194, 216), GOLD, false, 2)
 		draw_hero(HEROES[i], Rect2(bx + 43, 233, 110, 123), 0, 1)
 		write_text(Vector2(bx + 29, 379), labels[i], 22, GOLD)
 		write_text(Vector2(bx + 19, 405), traits[i], 13, CREAM)
-	write_text(Vector2(326, 463), "Pulsa 1, 2, 3 o haz clic", 17, CREAM)
+	write_text(Vector2(326, 463), "Pulsa 1, 2 o haz clic", 17, CREAM)
 
 func draw_club() -> void:
 	dim()

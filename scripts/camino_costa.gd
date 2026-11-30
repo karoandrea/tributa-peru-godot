@@ -230,9 +230,11 @@ func _draw() -> void:
 	rect(Rect2(0, 0, W, 64), AZUL)
 	texto(Vector2(22, 30), "TRIBUTA PERÚ  /  CAMINO A LA BODEGA", 21, DORADO)
 	texto(Vector2(22, 55), "♥ %d    ★ %d recolectadas    +10 por cada estrella" % [vidas, recogidas.size()], 16, BLANCO)
-	texto(Vector2(679, 29), "PROGRESO: %d%%" % int(100.0 * px / MUNDO), 17, BLANCO)
+	texto(Vector2(679, 29), "BODEGA →   %d%%" % int(100.0 * px / MUNDO), 17, BLANCO)
 	draw_rect(Rect2(685, 40, 241, 9), Color("#3a657b"))
 	draw_rect(Rect2(685, 40, 241.0 * px / MUNDO, 9), Color("#ffcf65"))
+	draw_circle(Vector2(685 + 241.0 * px / MUNDO, 44), 5, Color.WHITE)
+	draw_circle(Vector2(926, 44), 5, DORADO)
 	texto(Vector2(18, 522), "A / D o ← / → mover  ·  ESPACIO saltar  ·  R reiniciar  ·  ESC salir", 15, AZUL)
 	if aviso_t > 0.0:
 		rect(Rect2(128, 76, 700, 48), Color("#23485e"))

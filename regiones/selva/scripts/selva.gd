@@ -15,6 +15,7 @@ var world: Node2D
 var player: CharacterBody2D
 var ui: CanvasLayer
 var points: Array[Node2D] = []
+var mapa := preload("res://scripts/minimapa.gd").new()
 var nearest: Node2D
 var sounds: Dictionary = {}
 var music: AudioStreamPlayer
@@ -47,6 +48,10 @@ func _ready() -> void:
 	player.position = spawn if spawn.is_finite() and world.is_walkable(spawn) else Vector2(260, 405)
 	ui = Interface.new()
 	add_child(ui)
+	ui.root.add_child(mapa)
+	ui.root.move_child(mapa, 0)
+	mapa.terreno = Rect2(Vector2.ZERO, World.SIZE)
+	for punto in points: mapa.sitios.append(punto.position)
 	ui.action_requested.connect(_on_action)
 	for sound_name in ["pickup", "success", "wrong"]:
 		var audio := AudioStreamPlayer.new()
@@ -69,16 +74,24 @@ func _ready() -> void:
 	refresh_markers()
 
 func select_hero() -> void:
-	ui.show_dialog(missions.message("Misión Perú · El tesoro de todos", "Nueva Semilla es una ciudad de la selva alta inspirada en Huánuco. Mateo y Clarita te esperan para investigar en el mercado. Elige a tu protagonista; los tres comparten las mismas oportunidades.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nLas actividades marcadas con + son opcionales.", [missions.option("Nina", "hero:nina"), missions.option("Inti", "hero:inti"), missions.option("Killa", "hero:killa")]), false)
+	ui.show_dialog(missions.message("Misión Perú · El tesoro de todos", "Nueva Semilla es una ciudad de la selva alta inspirada en Huánuco. Elige a uno de los hermanos para investigar en el mercado. El otro te espera junto al colegio.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nLas actividades marcadas con + son opcionales.", [missions.option("Mateo", "hero:mateo"), missions.option("Clarita", "hero:clarita")]), false)
 
 func _process(delta: float) -> void:
 	if ui == null: return
+	mapa.visible = not ui.modal
+	if mapa.visible:
+		var objetivo := destino_actual()
+		for punto in points:
+			if punto.id == objetivo:
+				mapa.ubicar(player.position, punto.position, punto.title)
+				break
 	player.enabled = not ui.modal
 	world.set_process(not ui.modal)
 	nearest = null
 	var distance := 76.0
 	for point in points:
 		point.highlighted = false
+		if not point.visible: continue
 		if point.completed and point.id.begins_with("recycle_"): continue
 		var current_distance: float = player.position.distance_to(point.position)
 		if current_distance < distance:
@@ -191,9 +204,26 @@ func persist() -> bool:
 	if not result: ui.toast("Guardado no disponible. El progreso permanece en esta sesión.")
 	return result
 
+func destino_actual() -> String:
+	match state.mission():
+		0:
+			if not state.has_flag("started"): return "clarita" if player.hero == "mateo" else "mateo"
+			return "rosa" if state.has_flag("offer_informal") else "beto"
+		1, 4: return "rosa"
+		2:
+			for id in ["service_light", "service_water", "service_school"]:
+				if not state.has_flag(id): return id
+			return "elena"
+		3:
+			for id in ["clue_cargo", "clue_manifest", "clue_route"]:
+				if not state.has_flag(id): return id
+			return "control" if state.has_flag("witness") else "estibador"
+	return "capitana"
+
 func refresh_markers() -> void:
 	var main_targets := [["mateo", "clarita", "ana", "docente", "beto", "rosa"], ["rosa"], ["elena", "service_light", "service_water", "service_school"], ["control", "estibador", "clue_cargo", "clue_manifest", "clue_route"], ["rosa"], ["capitana"]]
 	for point in points:
+		point.visible = point.id != state.data["hero"]
 		point.completed = state.has_flag(point.id)
 		point.marker = "!" if main_targets[state.mission()].has(point.id) else ""
 		if state.has_flag(point.id) and point.id.begins_with("clue_"): point.marker = ""

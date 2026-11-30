@@ -16,6 +16,7 @@ func setup(definition: Array) -> void:
 	kind = definition[3]
 	resource = definition[4]
 	if kind in ["vecino", "historieta"]: sprite = load("res://assets/mision/vecinos/%s.png" % resource)
+	if kind == "explorador": sprite = load("res://assets/mision/%s.png" % resource)
 	if kind == "npc": sprite = load("res://assets/%s.png" % resource)
 
 func _process(delta: float) -> void:
@@ -34,7 +35,7 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 15, Color(0.05, 0.13, 0.1, 0.3))
 			draw_set_transform(Vector2.ZERO)
 			draw_texture_rect(sprite, Rect2(-18, -49, 36, 54), false)
-		"vecino":
+		"vecino", "explorador":
 			draw_texture_rect_region(sprite, Rect2(-32, -58, 64, 64), Rect2(96, 0, 96, 96))
 		"historieta":
 			var alto := 59.0 if id in ["justus", "evasif"] else 68.0

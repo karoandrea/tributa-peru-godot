@@ -5,10 +5,10 @@ const RutaT2 := "user://tributa_tarea2_clon.json"
 const ETAPAS := ["res://regiones/selva/escenas/selva.tscn", "res://scenes/viaje_jaguar.tscn",
 	"res://scenes/sierra.tscn", "res://scenes/viaje_condor.tscn", "res://scenes/camino_costa.tscn",
 	"res://scenes/bodega_t2.tscn", "res://esenas/mundo.tscn", "res://scenes/tesoro.tscn"]
-const AVATARES := ["nina", "inti", "killa"]
+const AVATARES := ["mateo", "clarita"]
 var obra := ""
 var etapa := 0
-var personaje: String = "inti"
+var personaje: String = "mateo"
 var monedas: int = 0
 var estrellas: int = 0
 var fondo: int = 0
@@ -42,9 +42,9 @@ func cargar() -> void:
 	if int(data.get("ruta_version", 1)) == 1:
 		etapa = [0, 4, 5, 6, 2][clampi(etapa, 0, 4)]
 	obra = str(data.get("obra", ""))
-	personaje = str(data.get("personaje", "inti"))
+	personaje = str(data.get("personaje", "mateo"))
 	if not AVATARES.has(personaje):
-		personaje = "inti"
+		personaje = "mateo"
 	monedas = int(data.get("monedas", 0))
 	estrellas = int(data.get("estrellas", 0))
 	fondo = int(data.get("fondo", 0))

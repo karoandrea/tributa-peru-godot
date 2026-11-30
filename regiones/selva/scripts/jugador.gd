@@ -1,6 +1,6 @@
 extends CharacterBody2D
-const HEROES := ["nina", "inti", "killa"]
-var hero := "inti"
+const HEROES := ["mateo", "clarita"]
+var hero := "mateo"
 var enabled := false
 var facing := 0
 var clock := 0.0

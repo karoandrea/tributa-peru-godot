@@ -99,7 +99,7 @@ func run() -> void:
 	# Guardado lateral en caché local, sin leer ni sobrescribir partidas personales.
 	DirAccess.make_dir_recursive_absolute("res://.godot/selva_validation")
 	state.path = "res://.godot/selva_validation/test_save.json"
-	state.data["hero"] = "killa"
+	state.data["hero"] = "clarita"
 	state.data["position"] = [630.0, 845.0]
 	check(state.save_game(), "Escritura de partida lateral")
 	check(state.save_game(), "Actualización atómica de partida existente")

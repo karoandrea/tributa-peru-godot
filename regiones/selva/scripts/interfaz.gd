@@ -38,7 +38,7 @@ func _ready() -> void:
 	hud_objective.custom_minimum_size = Vector2(638, 45)
 	hud_box.add_child(hud_objective)
 	var wallet_panel := PanelContainer.new()
-	wallet_panel.position = Vector2(704, 12)
+	wallet_panel.position = Vector2(16, 121)
 	wallet_panel.size = Vector2(240, 103)
 	root.add_child(wallet_panel)
 	wallet = make_label("", 16)
