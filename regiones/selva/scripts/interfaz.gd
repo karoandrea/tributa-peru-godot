@@ -167,6 +167,8 @@ func close_dialog() -> void:
 
 func handle_key(code: Key) -> bool:
 	if not modal: return false
+	# Una opción puede cambiar la escena al emitir action_requested.
+	get_viewport().set_input_as_handled()
 	if code == KEY_ESCAPE:
 		if allow_close: action_requested.emit("close")
 		return true

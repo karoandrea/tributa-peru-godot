@@ -114,7 +114,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		music.stream_paused = not music.stream_paused
 		return
 	if ui.handle_key(code):
-		get_viewport().set_input_as_handled()
 		return
 	match code:
 		KEY_E, KEY_ENTER, KEY_KP_ENTER:
