@@ -3,7 +3,7 @@ extends RefCounted
 ## Los nombres y unidades de la cartera coinciden con scripts/main.gd.
 const SAVE_PATH := "user://tributa_peru_selva_v1.json"
 const LEGACY_PATH := "user://tributa_peru_tres_amigos_partida.json"
-const HEROES := ["maria", "juan", "luis"]
+const HEROES := ["nina", "inti", "killa"]
 const TITLES := ["La compra para el colegio", "Una venta registrada", "¿A dónde van los impuestos?", "Mercancía sospechosa", "La decisión correcta"]
 var path: String = SAVE_PATH
 var data: Dictionary = {}
@@ -13,7 +13,7 @@ func _init() -> void:
 	data = defaults()
 
 func defaults() -> Dictionary:
-	return {"version": 1, "hero": "juan", "coins": 100, "stars": 0,
+	return {"version": 1, "hero": "inti", "coins": 100, "stars": 0,
 		"contribution": 0, "reputation": 100, "mission": 0, "flags": {},
 		"rewards": {}, "selva_completed": false, "costa_unlocked": false,
 		"position": [260.0, 405.0], "initialized": false}
@@ -72,7 +72,7 @@ func objective() -> String:
 		4:
 			if has_flag("paid"): return "Vuelve con Rosa y verifica producto, cantidad e importe en tu boleta."
 			return "Regresa a la librería de Rosa y realiza la compra responsable."
-	return "Selva completada. Habla con la capitana en el embarcadero."
+	return "Selva completada. El jaguar te espera junto a la capitana en el embarcadero."
 
 func load_game() -> bool:
 	if not FileAccess.file_exists(path): return false
@@ -93,7 +93,7 @@ func load_game() -> bool:
 	for key in data.keys():
 		if parsed.has(key): data[key] = parsed[key]
 	data["mission"] = clampi(int(data["mission"]), 0, 5)
-	if not HEROES.has(data["hero"]): data["hero"] = "juan"
+	if not HEROES.has(data["hero"]): data["hero"] = "inti"
 	for key in ["coins", "stars", "contribution", "reputation"]:
 		data[key] = maxi(0, int(data[key]))
 	if not data["position"] is Array or data["position"].size() != 2:

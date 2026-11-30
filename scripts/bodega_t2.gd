@@ -205,7 +205,7 @@ func _input(event: InputEvent) -> void:
 		if k == KEY_R:
 			get_tree().change_scene_to_file("res://scenes/camino_costa.tscn")
 		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
-			RutaT2.avanzar(3)
+			RutaT2.avanzar(6)
 
 	if k == KEY_ESCAPE and modo != "victoria":
 		get_tree().change_scene_to_file("res://main.tscn")

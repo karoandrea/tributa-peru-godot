@@ -8,6 +8,9 @@ var hint: Label
 var toast_label: Label
 var dialog: PanelContainer
 var dialog_title: Label
+const REPARTO := preload("res://assets/mision/personajes.png")
+const RETRATOS := {"Mateo y Clarita": Rect2(76, 164, 238, 304), "Justus": Rect2(448, 484, 199, 269), "Evasif": Rect2(137, 745, 171, 267)}
+var retrato: TextureRect
 var dialog_body: RichTextLabel
 var buttons: VBoxContainer
 var modal := false
@@ -70,7 +73,17 @@ func _ready() -> void:
 	dialog_body.custom_minimum_size = Vector2(674, 100)
 	dialog_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dialog_body.add_theme_font_size_override("normal_font_size", 17)
-	content.add_child(dialog_body)
+	var fila := HBoxContainer.new()
+	fila.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(fila)
+	retrato = TextureRect.new()
+	retrato.custom_minimum_size = Vector2(86, 96)
+	retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fila.add_child(retrato)
+	dialog_body.custom_minimum_size.x = 0
+	dialog_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fila.add_child(dialog_body)
 	buttons = VBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 7)
 	content.add_child(buttons)
@@ -92,6 +105,15 @@ func show_dialog(data: Dictionary, closable: bool = true) -> void:
 	root.get_node("Shade").show()
 	dialog.show()
 	dialog_title.text = data.get("title", "Selva")
+	retrato.hide()
+	for nombre in RETRATOS:
+		if dialog_title.text.begins_with(nombre):
+			var atlas := AtlasTexture.new()
+			atlas.atlas = REPARTO
+			atlas.region = RETRATOS[nombre]
+			retrato.texture = atlas
+			retrato.show()
+			break
 	dialog_body.text = data.get("body", "")
 	dialog_body.scroll_to_line(0)
 	actions.clear()

@@ -1,6 +1,6 @@
 extends CharacterBody2D
-const HEROES := ["maria", "juan", "luis"]
-var hero := "juan"
+const HEROES := ["nina", "inti", "killa"]
+var hero := "inti"
 var enabled := false
 var facing := 0
 var clock := 0.0
@@ -8,7 +8,7 @@ var textures: Dictionary = {}
 
 func _ready() -> void:
 	for hero_name in HEROES:
-		textures[hero_name] = load("res://assets/heroes/%s.png" % hero_name)
+		textures[hero_name] = load("res://assets/mision/%s.svg" % hero_name)
 	var shape := CircleShape2D.new()
 	shape.radius = 10.0
 	var collision := CollisionShape2D.new()

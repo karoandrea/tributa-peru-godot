@@ -2,10 +2,13 @@ extends Node
 ## Guardado independiente de la Tarea 2 para no sobrescribir el progreso del Nivel 1.
 const PATH := "user://tributa_tarea2.json"
 const RutaT2 := "user://tributa_tarea2_clon.json"
-const ETAPAS := ["res://regiones/selva/escenas/selva.tscn", "res://scenes/camino_costa.tscn",
-	"res://scenes/bodega_t2.tscn", "res://esenas/mundo.tscn", "res://scenes/sierra.tscn"]
+const ETAPAS := ["res://regiones/selva/escenas/selva.tscn", "res://scenes/viaje_jaguar.tscn",
+	"res://scenes/sierra.tscn", "res://scenes/viaje_condor.tscn", "res://scenes/camino_costa.tscn",
+	"res://scenes/bodega_t2.tscn", "res://esenas/mundo.tscn", "res://scenes/tesoro.tscn"]
+const AVATARES := ["nina", "inti", "killa"]
+var obra := ""
 var etapa := 0
-var personaje: String = "juan"
+var personaje: String = "inti"
 var monedas: int = 0
 var estrellas: int = 0
 var fondo: int = 0
@@ -17,7 +20,7 @@ func guardar() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({
-			"etapa": etapa, "personaje": personaje, "monedas": monedas,
+			"ruta_version": 2, "obra": obra, "etapa": etapa, "personaje": personaje, "monedas": monedas,
 			"estrellas": estrellas, "fondo": fondo,
 			"camino_completado": camino_completado,
 			"bodega_completada": bodega_completada,
@@ -36,9 +39,12 @@ func cargar() -> void:
 	if not data is Dictionary:
 		return
 	etapa = clampi(int(data.get("etapa", 0)), 0, ETAPAS.size() - 1)
-	personaje = str(data.get("personaje", "juan"))
-	if not ["maria", "juan", "luis"].has(personaje):
-		personaje = "juan"
+	if int(data.get("ruta_version", 1)) == 1:
+		etapa = [0, 4, 5, 6, 2][clampi(etapa, 0, 4)]
+	obra = str(data.get("obra", ""))
+	personaje = str(data.get("personaje", "inti"))
+	if not AVATARES.has(personaje):
+		personaje = "inti"
 	monedas = int(data.get("monedas", 0))
 	estrellas = int(data.get("estrellas", 0))
 	fondo = int(data.get("fondo", 0))

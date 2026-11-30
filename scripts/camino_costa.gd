@@ -41,7 +41,7 @@ var estrellas: Array = [195.0, 440.0, 700.0, 975.0, 1220.0, 1490.0, 1775.0, 2020
 
 func _ready() -> void:
 	fuente = ThemeDB.fallback_font
-	sprite = load("res://assets/heroes/%s.png" % RutaT2.personaje)
+	sprite = load("res://assets/mision/%s.svg" % RutaT2.personaje)
 
 	cocos_inicio = cocos.duplicate()
 
@@ -126,7 +126,7 @@ func _process(delta: float) -> void:
 	cam = clampf(px - 230.0, 0.0, MUNDO - W)
 	if px >= MUNDO - 105.0:
 		RutaT2.camino_completado = true
-		RutaT2.avanzar(2)
+		RutaT2.avanzar(5)
 		return
 	queue_redraw()
 

@@ -37,12 +37,12 @@ func interact(id: String) -> Dictionary:
 	match id:
 		"ana", "docente":
 			if stage == 0 and not state.has_flag("started"):
-				return message("Una compra para el colegio", "La docente necesita dos cuadernos. Compara los dos comercios del mercado y pregunta por el comprobante. Después reservaremos una oferta.", [option("Aceptar el encargo", "start")])
+				return message("Mateo y Clarita · la compra escolar", "Mateo: ¿Investigamos las ofertas del mercado?\nClarita: La docente necesita dos cuadernos. Compara los dos comercios del mercado y pregunta por el comprobante. Después reservaremos una oferta.", [option("Aceptar el encargo", "start")])
 			return message("Docente · nuestro barrio", "Tu grupo puede ayudar a que el barrio compre con responsabilidad.\n\n" + state.objective())
 		"beto":
 			if stage == 0 and state.has_flag("started"):
 				state.mark("offer_informal")
-				return message("Beto · puesto de ofertas", "Dos cuadernos por S/ 10. Pero no entrego comprobante.\n\nComparar solo el precio deja fuera información importante. Pregunta también en la librería de Rosa.")
+				return message("Evasif · el atajo", "Evasif susurra: ¡Nadie se va a enterar! Beto ofrece dos cuadernos por S/ 10. Pero no entrego comprobante.\n\nComparar solo el precio deja fuera información importante. Pregunta también en la librería de Rosa.")
 			return message("Beto · puesto de ofertas", "Antes de elegir una compra, compara precios, origen y entrega del comprobante.\n\n" + state.objective())
 		"rosa":
 			if stage == 0:
@@ -60,7 +60,7 @@ func interact(id: String) -> Dictionary:
 					return message("La decisión correcta", "Tu reserva está lista: 2 cuadernos a S/ 6, total S/ 12. Tienes %d monedas (S/ del juego). ¿Cómo compras?" % int(state.data["coins"]), [option("Pagar S/ 12 y solicitar boleta", "buy"), option("Pedir que no registren la venta", "no_receipt")])
 				for key in ["receipt_product", "receipt_quantity", "receipt_total"]:
 					if not state.has_flag(key): return question(key)
-				return finish(4, "¡Los útiles llegaron al colegio! Elegiste una compra registrada y verificaste el comprobante. Selva completada: el transporte hacia Costa quedó habilitado.")
+				return finish(4, "¡Los útiles llegaron al colegio! Elegiste una compra registrada y verificaste el comprobante. Selva completada: el jaguar te espera para viajar a la Sierra.")
 			return message("Rosa · librería", "Conservamos el registro de tus operaciones.\n\n" + state.objective())
 		"elena":
 			if stage == 2:
@@ -91,7 +91,7 @@ func interact(id: String) -> Dictionary:
 		"capitana":
 			if not state.data["costa_unlocked"]:
 				return message("Capitana Inés · transporte", "El viaje se habilitará cuando completes las cinco misiones principales de Selva. Las actividades opcionales no son un requisito.\n\n" + state.objective())
-			return message("Selva completada · próximo destino: Costa", "Tu grupo ya puede continuar hacia Costa para aprender a administrar un emprendimiento. El próximo destino todavía no está disponible. Tu progreso está guardado; puedes seguir explorando Selva.", [option("Consultar salida hacia Costa", "travel")])
+			return message("Jaguar desbloqueado · próximo destino: Sierra", "Inés señala las huellas junto al río. Un jaguar te espera al inicio del sendero. Conoce el paso entre la selva alta y la plaza de la Sierra.", [option("Viajar con el jaguar", "travel")])
 		"recycle_paper", "recycle_plastic", "recycle_organic":
 			if state.has_flag(id): return message("Limpieza del barrio", "Ya recogiste este residuo. Deposítalo en el contenedor de su tipo, junto a la plaza.")
 			state.mark(id)
@@ -152,7 +152,7 @@ func respond(action: String) -> Dictionary:
 		if key == "sale_total": return finish(1, q["explain"] + " Ahora visita la plaza.")
 		if key == "public_answer": return finish(2, q["explain"] + " Diego necesita ayuda en el embarcadero.")
 		if key == "reported": return finish(3, q["explain"] + " Regresa con Rosa para realizar la compra escolar.")
-		if key == "receipt_total": return finish(4, q["explain"] + " ¡Los útiles llegaron al colegio! El transporte hacia Costa está habilitado.")
+		if key == "receipt_total": return finish(4, q["explain"] + " ¡Los útiles llegaron al colegio! El jaguar te espera en el embarcadero para viajar a la Sierra.")
 		return message("Dato verificado", q["explain"], [option("Continuar", "visit:" + str(q["next"]))])
 	if action.begins_with("sort:"):
 		var parts := action.split(":")

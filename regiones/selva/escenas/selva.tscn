@@ -5,4 +5,4 @@
 [node name="Selva" type="Node2D"]
 texture_filter = 1
 script = ExtResource("1")
-costa_scene = "res://scenes/camino_costa.tscn"
+costa_scene = "res://scenes/viaje_jaguar.tscn"

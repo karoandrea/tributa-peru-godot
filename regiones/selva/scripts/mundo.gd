@@ -22,7 +22,7 @@ const POINTS := [
 	["clue_cargo", "Cajas de carga", Vector2(1590, 978), "cargo", ""],
 	["clue_manifest", "Lista de carga", Vector2(1720, 1000), "paper", ""],
 	["clue_route", "Nota de ruta", Vector2(1460, 1130), "paper", ""],
-	["capitana", "Capitana Inés · Costa", Vector2(1540, 1160), "npc", "elena"],
+	["capitana", "Inés · sendero del jaguar", Vector2(1540, 1160), "npc", "elena"],
 	["recycle_paper", "Papel usado", Vector2(435, 395), "paper", ""],
 	["recycle_plastic", "Botella", Vector2(450, 915), "plastic", ""],
 	["recycle_organic", "Cáscara", Vector2(1160, 1050), "organic", ""],
@@ -134,7 +134,7 @@ func _draw() -> void:
 	label_at(Vector2(105, 80), "NUEVA SEMILLA · SELVA PERUANA", 23, Color("#f9e6b2"))
 	label_at(Vector2(200, 1030), "MERCADO LOCAL", 18)
 	label_at(Vector2(920, 990), "PLAZA COMUNITARIA", 18)
-	label_at(Vector2(1300, 1210), "EMBARCADERO → COSTA", 18)
+	label_at(Vector2(1300, 1210), "SENDERO → SIERRA", 18)
 	label_at(Vector2(1670, 570), "PUENTE DEL RÍO", 14)
 	# Semáforo: icono y texto además del color.
 	draw_rect(Rect2(850, 514, 5, 43), Color("#544d3b"))

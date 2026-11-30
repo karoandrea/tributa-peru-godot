@@ -69,7 +69,7 @@ func _ready() -> void:
 	refresh_markers()
 
 func select_hero() -> void:
-	ui.show_dialog(missions.message("Selva · La aventura de los tres amigos", "Nueva Semilla es una ciudad de la selva alta inspirada en Huánuco. Tu primera misión empieza en el barrio, camino al colegio. Elige a tu protagonista; los tres comparten las mismas oportunidades.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nLas actividades marcadas con + son opcionales.", [missions.option("María", "hero:maria"), missions.option("Juan", "hero:juan"), missions.option("Luis", "hero:luis")]), false)
+	ui.show_dialog(missions.message("Misión Perú · El tesoro de todos", "Nueva Semilla es una ciudad de la selva alta inspirada en Huánuco. Mateo y Clarita te esperan para investigar en el mercado. Elige a tu protagonista; los tres comparten las mismas oportunidades.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nLas actividades marcadas con + son opcionales.", [missions.option("Nina", "hero:nina"), missions.option("Inti", "hero:inti"), missions.option("Killa", "hero:killa")]), false)
 
 func _process(delta: float) -> void:
 	if ui == null: return
@@ -109,7 +109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				refresh_markers()
 		KEY_J: show_journal()
 		KEY_H:
-			ui.show_dialog(missions.message("Pista · misión actual", state.objective() + "\n\n! indica un objetivo principal. + indica una actividad opcional. Consulta el diario con J para ubicar cada sector."))
+			ui.show_dialog(missions.message("Justus · una pista", state.objective() + "\n\n! indica un objetivo principal. + indica una actividad opcional. Consulta el diario con J para ubicar cada sector."))
 		KEY_K:
 			ui.toast("Partida de Selva guardada." if persist() else "No se pudo guardar. El progreso sigue en esta sesión.")
 		KEY_ESCAPE:
@@ -214,7 +214,7 @@ func show_journal() -> void:
 	var labels := {"offer_informal": "Oferta de Beto comparada", "offer_formal": "Oferta de Rosa comparada", "sale_product": "Producto registrado", "sale_quantity": "Cantidad registrada", "sale_total": "Importe registrado", "service_light": "Alumbrado examinado", "service_water": "Agua examinada", "service_school": "Escuela examinada", "clue_cargo": "Etiquetas de carga anotadas", "clue_manifest": "Lista de carga revisada", "clue_route": "Ruta irregular anotada", "witness": "Testimonio de Diego", "reported": "Indicios comunicados al control", "paid": "Compra escolar pagada", "receipt_product": "Producto verificado", "receipt_quantity": "Cantidad verificada", "receipt_total": "Total verificado"}
 	for key in labels:
 		if state.has_flag(key): text += "✓ " + labels[key] + "\n"
-	text += "\n[b]Opcionales · no bloquean Costa[/b]\n"
+	text += "\n[b]Opcionales · no bloquean la Sierra[/b]\n"
 	for entry in [["recycle_done", "Limpieza: recoger papel (barrio), botella (mercado) y cáscara (sur). Separar junto a la plaza."], ["crossing_done", "Cruce seguro: cartel al sur del paso peatonal."], ["trivia_done", "Trivia: conversa con Tomi, al sur de la plaza."]]:
 		text += ("✓ " if state.has_flag(entry[0]) else "○ ") + entry[1] + "\n"
 	text += "Papel: %s · Plástico: %s · Orgánico: %s\n" % [recycle_status("paper"), recycle_status("plastic"), recycle_status("organic")]
@@ -246,7 +246,7 @@ func request_costa() -> void:
 		RutaT2.guardar()
 		var result := get_tree().change_scene_to_file(costa_scene)
 		if result == OK: return
-	ui.show_dialog(missions.message("Costa · acceso habilitado", "Completaste Selva y habilitaste el viaje. Costa estará disponible próximamente. Mientras tanto, puedes continuar explorando y disfrutar las actividades del barrio."))
+	ui.show_dialog(missions.message("Jaguar desbloqueado", "Completaste Selva y habilitaste el viaje. El jaguar conoce la ruta a la Sierra. Mientras tanto, puedes continuar explorando y disfrutar las actividades del barrio."))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_instance_valid(player): persist()

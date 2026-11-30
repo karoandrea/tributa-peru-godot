@@ -23,6 +23,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if completed and id.begins_with("recycle_"): return
+	if id == "capitana" and marker == "!":
+		draw_texture_rect(preload("res://assets/mision/jaguar.svg"), Rect2(-106, -43, 91, 51), false)
 	if highlighted:
 		draw_arc(Vector2.ZERO, 24, 0, TAU, 24, Color("#f8d67c"), 2)
 	match kind:

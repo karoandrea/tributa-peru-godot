@@ -46,9 +46,9 @@ var notification_timer: float = 0.0
 var has_saved: bool = false
 var sounds: Dictionary = {}
 
-# Heroes creados a partir de las ilustraciones originales aportadas por el usuario.
-const HEROES := ["maria", "juan", "luis"]
-var hero: String = "juan"
+# Estudiantes jugables que acompañan al reparto de Misión Perú.
+const HEROES := ["nina", "inti", "killa"]
+var hero: String = "inti"
 var hero_moving: bool = false
 var side_tasks: Dictionary = {}
 var delivery_active: bool = false
@@ -83,7 +83,7 @@ var npcs: Array = [
 	{"id": "luis", "name": "Luis", "role": "Amigo explorador", "pos": Vector2(1250, 490), "stage": 2},
 	{"id": "rosa", "name": "Rosa", "role": "Comerciante", "pos": Vector2(362, 1114), "stage": 3},
 	{"id": "elena", "name": "Elena", "role": "Contadora", "pos": Vector2(1260, 1114), "stage": 4},
-	{"id": "alcalde", "name": "Mateo", "role": "Organizador", "pos": Vector2(1667, 772), "stage": 5},
+	{"id": "alcalde", "name": "Simón", "role": "Organizador", "pos": Vector2(1667, 772), "stage": 5},
 	{"id": "juan", "name": "Juan", "role": "Club de retos", "pos": Vector2(1065, 493), "stage": 0}
 ]
 var objects: Array = [
@@ -112,8 +112,10 @@ func _ready() -> void:
 	font = ThemeDB.fallback_font
 	for name in ["grass", "road", "paving", "flower", "tree", "alex", "mara", "luis", "rosa", "elena", "alcalde", "sunat", "registro", "tienda", "contaduria", "municipio", "paper", "coin", "chest", "logo"]:
 		tex[name] = load("res://assets/%s.png" % name)
-	for hero_name in HEROES:
+	for hero_name in ["maria", "juan", "luis"]:
 		tex["hero_" + hero_name] = load("res://assets/heroes/%s.png" % hero_name)
+	for hero_name in HEROES:
+		tex["hero_" + hero_name] = load("res://assets/mision/%s.svg" % hero_name)
 	for s in ["pickup", "success", "wrong"]:
 		var audio := AudioStreamPlayer.new()
 		audio.stream = load("res://assets/%s.wav" % s)
@@ -325,12 +327,9 @@ func _input(event: InputEvent) -> void:
 		elif code == KEY_ESCAPE:
 			mode = ""
 	elif mode == "ending":
-		if code == KEY_N:
-			reset_game()
-			mode = ""
-			open_message("NUEVO COMIENZO", "¡Una nueva oportunidad para emprender! Dirigete a la oficina SUNAT y habla con Mara.", "")
-		elif code in [KEY_ESCAPE, KEY_ENTER]:
-			get_tree().change_scene_to_file("res://main.tscn")
+		if code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and level >= 6:
+			RutaT2.personaje = hero
+			RutaT2.avanzar(3)
 	queue_redraw()
 
 func interact() -> void:
@@ -415,11 +414,11 @@ func talk_to(id: String) -> void:
 		"alcalde":
 			if level == 5:
 				if not obtained.has("f1"):
-					open_message("MATEO - ORGANIZADOR", "¡Ya casi eres emprendedor responsable! Busca la carpeta dorada de emprendimiento en la avenida central. Regresa conmigo para tu desafio final.", "")
+					open_message("SIMÓN - ORGANIZADOR", "¡Ya casi eres emprendedor responsable! Busca la carpeta dorada de emprendimiento en la avenida central. Regresa conmigo para tu desafio final.", "")
 				else:
 					start_final_game()
 			else:
-				open_message("MATEO - ORGANIZADOR", "¡La feria de Villa Emprende se acerca! Solo podras superar mi reto cuando completes las cuatro primeras misiones.", "")
+				open_message("SIMÓN - ORGANIZADOR", "¡La feria de Villa Emprende se acerca! Solo podras superar mi reto cuando completes las cuatro primeras misiones.", "")
 
 func open_message(title: String, content: String, next_event: String) -> void:
 	mode = "message"
@@ -455,7 +454,7 @@ func choose_answer(index: int) -> void:
 		if level == 6:
 			open_message(
 				"¡PLAZA COMPLETADA!",
-				information + " ¡Has terminado las cinco misiones de la Plaza! Completaste el recorrido por las tres regiones.",
+				information + " ¡Has terminado las cinco misiones de la Plaza! El cóndor te espera para viajar a la Costa.",
                 "end"
 			)
 		elif action == "finish_1":
@@ -496,7 +495,7 @@ func choose_answer(index: int) -> void:
 			complete_level()
 			open_message(
 				"¡PLAZA COMPLETADA!",
-				information + " ¡Felicitaciones! Has terminado las cinco misiones de la Plaza. Completaste el recorrido por las tres regiones.",
+				information + " ¡Felicitaciones! Has terminado las cinco misiones de la Plaza. El cóndor te espera para viajar a la Costa.",
                 "end"
 			)
 		else:
@@ -566,7 +565,7 @@ func start_final_game() -> void:
 	if final_index == 0:
 		open_quiz("FESTIVAL - PRUEBA 1 DE 2", "Una persona quiere registrarse como contribuyente. ¿Cuantos digitos tiene el RUC en el Peru?", ["8 digitos", "11 digitos", "16 digitos"], 1, "El RUC es un numero de once digitos que identifica al contribuyente.", "final_next")
 	else:
-		open_quiz("FESTIVAL - PRUEBA 2 DE 2", "Si compras en una tienda, ¿que accion favorece la cultura tributaria?", ["Pedir tu comprobante de pago", "Evitar pedir boleta", "Eliminar el registro de la venta"], 0, "Solicitar comprobantes contribuye a la transparencia y al cumplimiento tributario.", "final_next")
+		open_quiz("FESTIVAL - PRUEBA 2 DE 2", "Evasif ofrece un descuento si la venta queda sin registrar. ¿Qué haces?", ["Pedir tu comprobante de pago", "Evitar pedir boleta", "Eliminar el registro de la venta"], 0, "Solicitar comprobantes contribuye a la transparencia y al cumplimiento tributario.", "final_next")
 
 func complete_level() -> void:
 	level = mini(level + 1, 6)
@@ -593,7 +592,7 @@ func objective() -> String:
 		5:
 			if not obtained.has("f1"):
 				return "Recoge la carpeta en la avenida central."
-			return "Habla con Mateo en el festival: %d/2 retos." % final_index
+			return "Habla con Simón en el festival: %d/2 retos." % final_index
 		_:
 			return "¡Completaste las cinco etapas educativas!"
 
@@ -652,9 +651,9 @@ func load_game() -> void:
 	cashier_index = int(data.get("cashier_index", 0))
 	igv_index = int(data.get("igv_index", 0))
 	final_index = int(data.get("final_index", 0))
-	hero = str(data.get("hero", "juan"))
+	hero = str(data.get("hero", RutaT2.personaje))
 	if not HEROES.has(hero):
-		hero = "juan"
+		hero = RutaT2.personaje
 	side_tasks = data.get("side_tasks", {})
 	delivery_active = bool(data.get("delivery_active", false))
 	delivery_seconds = float(data.get("delivery_seconds", 0.0))
@@ -670,7 +669,7 @@ func reset_game() -> void:
 	igv_index = 0
 	final_index = 0
 	sequence_index = 0
-	hero = "juan"
+	hero = RutaT2.personaje
 	side_tasks.clear()
 	delivery_active = false
 	delivery_seconds = 0.0
@@ -922,12 +921,12 @@ func draw_pause() -> void:
 func draw_ending() -> void:
 	dim()
 	panel(Rect2(121, 63, 718, 409), NAVY, GOLD, 3.0)
-	draw_texture_rect(tex["logo"], Rect2(446, 83, 70, 70), false)
+	draw_texture_rect(preload("res://assets/mision/condor.svg"), Rect2(397, 80, 166, 85), false)
 	write_text(Vector2(273, 206), "¡EMPRENDEDOR RESPONSABLE!", 29, GOLD)
-	write_text(Vector2(325, 248), "COMPLETASTE LAS TRES REGIONES", 20, CREAM)
+	write_text(Vector2(325, 248), "SIERRA COMPLETADA", 20, CREAM)
 	write_text(Vector2(336, 291), "Monedas: %d    Estrellas: %d" % [coins, stars], 21, GREEN)
 	multiline(Vector2(270, 331), "Aprendiste sobre SUNAT, RUC, comprobantes, IGV y cultura tributaria.", 17, 47, 25, CREAM, 3)
-	write_text(Vector2(270, 425), "N: volver a jugar   |   ENTER: menu", 17, GOLD)
+	write_text(Vector2(270, 425), "ENTER: viajar con el cóndor a la Costa", 17, GOLD)
 
 
 # =================== VERSION AMPLIADA: PERSONAJES Y RETOS ===================
@@ -950,7 +949,7 @@ func draw_select() -> void:
 	panel(Rect2(102, 66, 755, 419), NAVY, GOLD, 3.0)
 	write_text(Vector2(289, 124), "ELIGE TU PERSONAJE", 29, GOLD)
 	write_text(Vector2(223, 161), "Cada amigo aprende y explora a su manera", 18, CREAM)
-	var labels := ["1. MARÍA", "2. JUAN", "3. LUIS"]
+	var labels := ["1. NINA", "2. INTI", "3. KILLA"]
 	var traits := ["Solidaria y líder", "Atento y protector", "Valiente y alegre"]
 	for i in range(3):
 		var bx: int = 168 + i * 219
