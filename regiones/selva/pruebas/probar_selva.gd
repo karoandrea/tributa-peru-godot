@@ -122,7 +122,7 @@ func run() -> void:
 	root.add_child(scene)
 	await process_frame
 	await physics_frame
-	check(scene.player != null and scene.points.size() == 22, "Escena real con personaje y todos los puntos")
+	check(scene.player != null and scene.points.size() == World.POINTS.size(), "Escena real con personaje y todos los puntos")
 	check(scene.player.get_child(1) is Camera2D and scene.player.get_child(1).enabled, "Cámara activa en el personaje")
 	for hero in Progress.HEROES:
 		scene._on_action("hero:" + hero)

@@ -8,8 +8,8 @@ var hint: Label
 var toast_label: Label
 var dialog: PanelContainer
 var dialog_title: Label
-const REPARTO := preload("res://assets/mision/personajes.png")
-const RETRATOS := {"Mateo y Clarita": Rect2(76, 164, 238, 304), "Justus": Rect2(448, 484, 199, 269), "Evasif": Rect2(137, 745, 171, 267)}
+const RETRATOS := {"Mateo": preload("res://assets/mision/vecinos/mateo.png"), "Clarita": preload("res://assets/mision/vecinos/clarita.png"),
+	"Justus": preload("res://assets/mision/vecinos/justus.png"), "Evasif": preload("res://assets/mision/vecinos/evasif.png")}
 var retrato: TextureRect
 var dialog_body: RichTextLabel
 var buttons: VBoxContainer
@@ -109,8 +109,8 @@ func show_dialog(data: Dictionary, closable: bool = true) -> void:
 	for nombre in RETRATOS:
 		if dialog_title.text.begins_with(nombre):
 			var atlas := AtlasTexture.new()
-			atlas.atlas = REPARTO
-			atlas.region = RETRATOS[nombre]
+			atlas.atlas = RETRATOS[nombre]
+			atlas.region = Rect2(256, 0, 256, 256)
 			retrato.texture = atlas
 			retrato.show()
 			break
@@ -135,6 +135,17 @@ func show_dialog(data: Dictionary, closable: bool = true) -> void:
 		label.size = Vector2(650, 37)
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if action.begins_with("hero:"):
+			var icono := TextureRect.new()
+			icono.texture = load("res://assets/mision/%s_retrato.png" % action.get_slice(":", 1))
+			icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icono.position = Vector2(8, 2)
+			icono.size = Vector2(40, 39)
+			icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.add_child(icono)
+			label.position.x = 58
+			label.size.x = 604
 		button.add_child(label)
 		button.pressed.connect(func() -> void: action_requested.emit(action))
 		buttons.add_child(button)

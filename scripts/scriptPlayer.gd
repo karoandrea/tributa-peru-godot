@@ -4,7 +4,7 @@ const VELOCIDAD = 150.0
 @onready var animacion = $AnimatedSprite2D
 
 func _ready() -> void:
-	var textura: Texture2D = load("res://assets/mision/%s.svg" % RutaT2.personaje)
+	var textura: Texture2D = load("res://assets/mision/%s.png" % RutaT2.personaje)
 	var cuadros := SpriteFrames.new()
 	var nombres := ["abajo", "izquierda", "derecha", "arriba"]
 	for fila in range(4):

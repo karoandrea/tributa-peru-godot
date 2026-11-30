@@ -58,7 +58,7 @@ func complete(index: int) -> bool:
 func objective() -> String:
 	match mission():
 		0:
-			if not has_flag("started"): return "Habla con Ana, tu vecina, o con la docente para recibir el encargo."
+			if not has_flag("started"): return "Habla con Mateo o Clarita en la calle del colegio para iniciar la investigación."
 			if not has_flag("offer_informal"): return "Visita a Beto, en el puesto de ofertas del mercado."
 			if not has_flag("offer_formal"): return "Compara la oferta de Rosa, en la librería del mercado."
 			return "Elige una oferta con Rosa después de comparar ambos comercios."

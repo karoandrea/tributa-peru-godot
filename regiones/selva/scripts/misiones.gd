@@ -35,10 +35,18 @@ func finish(index: int, body: String) -> Dictionary:
 func interact(id: String) -> Dictionary:
 	var stage: int = state.mission()
 	match id:
-		"ana", "docente":
+		"justus": return message("Justus · una pista", state.objective())
+		"inti_cacao": return message("Inti · agricultor del barrio", "Mi familia lleva cacao al mercado. Anoto cuántos frutos entrego para compararlos con el comprobante.")
+		"kantu": return message("Kantu · artesana", "Mi abuela me enseñó estos diseños. Cuando vendemos una pieza, anotamos qué compró el cliente y cuánto pagó.")
+		"valeria": return message("Valeria · brigada escolar", "Estamos cuidando la plaza. Busca los residuos y deposítalos en el contenedor correspondiente.")
+		"evasif":
+			if stage == 0 and state.has_flag("offer_informal") and state.has_flag("offer_formal"):
+				return message("Evasif · el atajo", "¡Nadie se va a enterar! ¿De verdad vas a pedir tu boleta?", [option("Reservar la compra con boleta", "choose_formal"), option("Aceptar su atajo", "choose_informal")])
+			return message("Evasif · el atajo", "¿Quién va a revisar las cajas del muelle? Yo pasaría de largo…", [option("Consultar una pista de Justus", "visit:justus")])
+		"mateo", "clarita", "ana", "docente":
 			if stage == 0 and not state.has_flag("started"):
-				return message("Mateo y Clarita · la compra escolar", "Mateo: ¿Investigamos las ofertas del mercado?\nClarita: La docente necesita dos cuadernos. Compara los dos comercios del mercado y pregunta por el comprobante. Después reservaremos una oferta.", [option("Aceptar el encargo", "start")])
-			return message("Docente · nuestro barrio", "Tu grupo puede ayudar a que el barrio compre con responsabilidad.\n\n" + state.objective())
+				return message("Clarita y Mateo · la compra escolar" if id == "clarita" else "Mateo y Clarita · la compra escolar", "Mateo: ¿Investigamos las ofertas del mercado?\nClarita: La docente necesita dos cuadernos. Compara los dos comercios del mercado y pregunta por el comprobante. Después reservaremos una oferta.", [option("Aceptar el encargo", "start")])
+			return message(id.capitalize() + " · nuestro barrio", "Tu grupo puede ayudar a que el barrio compre con responsabilidad.\n\n" + state.objective())
 		"beto":
 			if stage == 0 and state.has_flag("started"):
 				state.mark("offer_informal")

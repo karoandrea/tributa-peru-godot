@@ -115,7 +115,7 @@ func _ready() -> void:
 	for hero_name in ["maria", "juan", "luis"]:
 		tex["hero_" + hero_name] = load("res://assets/heroes/%s.png" % hero_name)
 	for hero_name in HEROES:
-		tex["hero_" + hero_name] = load("res://assets/mision/%s.svg" % hero_name)
+		tex["hero_" + hero_name] = load("res://assets/mision/%s.png" % hero_name)
 	for s in ["pickup", "success", "wrong"]:
 		var audio := AudioStreamPlayer.new()
 		audio.stream = load("res://assets/%s.wav" % s)
@@ -921,7 +921,7 @@ func draw_pause() -> void:
 func draw_ending() -> void:
 	dim()
 	panel(Rect2(121, 63, 718, 409), NAVY, GOLD, 3.0)
-	draw_texture_rect(preload("res://assets/mision/condor.svg"), Rect2(397, 80, 166, 85), false)
+	draw_texture_rect_region(preload("res://assets/mision/condor.png"), Rect2(407, 68, 146, 104), Rect2(0, 0, 448, 320))
 	write_text(Vector2(273, 206), "¡EMPRENDEDOR RESPONSABLE!", 29, GOLD)
 	write_text(Vector2(325, 248), "SIERRA COMPLETADA", 20, CREAM)
 	write_text(Vector2(336, 291), "Monedas: %d    Estrellas: %d" % [coins, stars], 21, GREEN)

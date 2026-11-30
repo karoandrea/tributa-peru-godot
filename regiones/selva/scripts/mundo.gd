@@ -30,6 +30,13 @@ const POINTS := [
 	["bin_plastic", "Plástico", Vector2(1080, 885), "bin", "#e0b04b"],
 	["bin_organic", "Orgánico", Vector2(1180, 885), "bin", "#ae8354"],
 	["crossing", "Cruce seguro", Vector2(800, 550), "crossing", ""],
+	["mateo", "Mateo", Vector2(380, 375), "historieta", "mateo"],
+	["clarita", "Clarita", Vector2(476, 382), "historieta", "clarita"],
+	["justus", "Justus", Vector2(720, 384), "historieta", "justus"],
+	["evasif", "Evasif", Vector2(385, 842), "historieta", "evasif"],
+	["inti_cacao", "Inti · cacao", Vector2(495, 887), "vecino", "inti"],
+	["kantu", "Kantu", Vector2(1190, 805), "vecino", "kantu"],
+	["valeria", "Valeria", Vector2(1180, 440), "vecino", "valeria"],
 	["trivia", "Tomi · trivia", Vector2(1100, 1110), "npc", "alcalde"]]
 var obstacles: Array[Rect2] = []
 var palms: Array[Vector2] = []

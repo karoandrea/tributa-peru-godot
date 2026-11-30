@@ -1,5 +1,8 @@
 extends Node2D
-const LAMINA := preload("res://assets/mision/personajes.png")
+const MATEO := preload("res://assets/mision/vecinos/mateo.png")
+const CLARITA := preload("res://assets/mision/vecinos/clarita.png")
+const JUSTUS := preload("res://assets/mision/vecinos/justus.png")
+const EVASIF := preload("res://assets/mision/vecinos/evasif.png")
 var paso := 0
 var mensaje := ""
 var opciones := HBoxContainer.new()
@@ -45,8 +48,11 @@ func _draw() -> void:
 	var titulos := ["Última escala · Control de carga", "El tesoro de todos", "Misión cumplida"]
 	var lineas := [["Evasif: «Son doce cajas. La guía dice diez, pero nadie se va a enterar».", "Clarita mira la lista. Tú decides qué hacer antes de recibir el pedido."], ["La diferencia se aclaró antes de recibir la carga.", "El barrio decide cómo usar el fondo comunitario. Elige una obra."], ["La escuela recibió un aula nueva." if RutaT2.obra == "escuela" else "El puente vuelve a conectar las dos orillas.", "Mateo y Clarita ya pueden cruzar el barrio para llegar a clase."]]
 	draw_string(ThemeDB.fallback_font, Vector2(54, 73), titulos[paso], HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("#ffd16a"))
-	var region: Rect2 = Rect2(137, 745, 171, 267) if paso == 0 and mensaje.is_empty() else (Rect2(448, 484, 199, 269) if paso == 0 else Rect2(76, 164, 238, 304))
-	draw_texture_rect_region(LAMINA, Rect2(68, 110, 112, 156), region)
+	if paso == 0:
+		draw_texture_rect_region(EVASIF if mensaje.is_empty() else JUSTUS, Rect2(48, 99, 174, 174), Rect2(512, 0, 256, 256))
+	else:
+		draw_texture_rect_region(MATEO, Rect2(30, 118, 140, 140), Rect2(256, 0, 256, 256))
+		draw_texture_rect_region(CLARITA, Rect2(100, 118, 140, 140), Rect2(512, 0, 256, 256))
 	if paso == 2:
 		var piedra := Color("#f0c893")
 		if RutaT2.obra == "puente":

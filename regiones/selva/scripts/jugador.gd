@@ -8,7 +8,7 @@ var textures: Dictionary = {}
 
 func _ready() -> void:
 	for hero_name in HEROES:
-		textures[hero_name] = load("res://assets/mision/%s.svg" % hero_name)
+		textures[hero_name] = load("res://assets/mision/%s.png" % hero_name)
 	var shape := CircleShape2D.new()
 	shape.radius = 10.0
 	var collision := CollisionShape2D.new()

@@ -1,14 +1,14 @@
 extends Node2D
 
-const JAGUAR := preload("res://assets/mision/jaguar.svg")
-const CONDOR := preload("res://assets/mision/condor.svg")
+const JAGUAR := preload("res://assets/mision/jaguar.png")
+const CONDOR := preload("res://assets/mision/condor.png")
 @export var vuelo := false
 var tiempo := 0.0
 var avatar: Texture2D
 var continuar := Button.new()
 
 func _ready() -> void:
-	avatar = load("res://assets/mision/%s.svg" % RutaT2.personaje)
+	avatar = load("res://assets/mision/%s.png" % RutaT2.personaje)
 	continuar.position = Vector2(340, 445)
 	continuar.size = Vector2(280, 50)
 	continuar.text = "Llegar a la Costa" if vuelo else "Llegar a la Sierra"
@@ -37,7 +37,8 @@ func _draw() -> void:
 	var y := (244.0 + sin(tiempo * 2) * 9) if vuelo else (348.0 + sin(tiempo * 9) * 3)
 	var centro := Vector2(x, y)
 	var animal := CONDOR if vuelo else JAGUAR
-	draw_texture_rect(animal, Rect2(centro - Vector2(100, 50), Vector2(200, 102)), false)
+	var cuadro := int(tiempo * (2.6 if vuelo else 4.5)) % 2
+	draw_texture_rect_region(animal, Rect2(centro - Vector2(112, 80), Vector2(224, 160)), Rect2(cuadro * 448, 0, 448, 320))
 	draw_texture_rect_region(avatar, Rect2(centro - Vector2(26, 60), Vector2(52, 59)), Rect2(96, 192, 96, 96))
 	draw_rect(Rect2(0, 0, 960, 100), Color("#102e4b"))
 	draw_string(ThemeDB.fallback_font, Vector2(38, 42), "El vuelo del cóndor" if vuelo else "El sendero del jaguar", HORIZONTAL_ALIGNMENT_LEFT, -1, 29, Color("#ffd16a"))

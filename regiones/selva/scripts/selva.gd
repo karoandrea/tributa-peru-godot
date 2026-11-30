@@ -192,7 +192,7 @@ func persist() -> bool:
 	return result
 
 func refresh_markers() -> void:
-	var main_targets := [["ana", "docente", "beto", "rosa"], ["rosa"], ["elena", "service_light", "service_water", "service_school"], ["control", "estibador", "clue_cargo", "clue_manifest", "clue_route"], ["rosa"], ["capitana"]]
+	var main_targets := [["mateo", "clarita", "ana", "docente", "beto", "rosa"], ["rosa"], ["elena", "service_light", "service_water", "service_school"], ["control", "estibador", "clue_cargo", "clue_manifest", "clue_route"], ["rosa"], ["capitana"]]
 	for point in points:
 		point.completed = state.has_flag(point.id)
 		point.marker = "!" if main_targets[state.mission()].has(point.id) else ""
