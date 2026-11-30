@@ -35,6 +35,9 @@ func finish(index: int, body: String) -> Dictionary:
 func interact(id: String) -> Dictionary:
 	var stage: int = state.mission()
 	match id:
+		"luz": return message("Luz · puesto de frutas", "En esta canasta llevo seis mangos. Si vendo tres a dos soles cada uno, anoto tres unidades y seis soles en la boleta.")
+		"bruno": return message("Bruno · dibujante", "Estoy dibujando el camino al colegio. Marqué el paso peatonal para que los más pequeños sepan por dónde cruzar.")
+		"yara": return message("Yara · huerto de la plaza", "Este brote será un árbol de sombra. Mientras crece, separamos los residuos para mantener limpio el jardín.")
 		"justus": return message("Justus · una pista", state.objective())
 		"nina": return message("Nina", "La docente está frente al colegio. Puedo cuidar tus cosas mientras hablas con ella.")
 		"inti": return message("Inti · explorador", "He recorrido el mercado. Si comparas dos ofertas, recuerda preguntar qué incluye cada una.")

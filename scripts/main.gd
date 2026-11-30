@@ -114,6 +114,9 @@ func _ready() -> void:
 	font = ThemeDB.fallback_font
 	for name in ["grass", "road", "paving", "flower", "tree", "alex", "mara", "luis", "rosa", "elena", "alcalde", "sunat", "registro", "tienda", "contaduria", "municipio", "paper", "coin", "chest", "logo"]:
 		tex[name] = load("res://assets/%s.png" % name)
+	for id in ["rosa", "elena", "alcalde"]:
+		var archivo: String = {"rosa": "rosa", "elena": "elena", "alcalde": "beto"}[id]
+		tex["vecino_" + id] = load("res://assets/mision/vecinos/%s.png" % archivo)
 	for hero_name in ["maria", "juan", "luis"]:
 		tex["hero_" + hero_name] = load("res://assets/heroes/%s.png" % hero_name)
 	for hero_name in HEROES:
@@ -760,17 +763,18 @@ func draw_world() -> void:
 	for npc in npcs:
 		var np: Vector2 = npc["pos"]
 		var npc_id := str(npc["id"])
+		var paso := int(elapsed * 2.5 + float(npc_id.hash() % 5)) % 3
 		if npc_id in ["justus", "evasif"]:
 			var atlas: Texture2D = preload("res://assets/mision/vecinos/justus.png") if npc_id == "justus" else preload("res://assets/mision/vecinos/evasif.png")
 			draw_texture_rect_region(atlas, Rect2(np - Vector2(34, 60), Vector2(68, 68)), Rect2(int(elapsed * 1.4) % 3 * 256, 0, 256, 256))
 		elif npc_id == "mara" and hero != "maria":
-			draw_hero("maria", Rect2(np.x - 35, np.y - 83, 70, 82), 0, 1)
+			draw_hero("maria", Rect2(np.x - 35, np.y - 83, 70, 82), 0, paso)
 		elif npc_id == "luis" and hero != "luis":
-			draw_hero("luis", Rect2(np.x - 38, np.y - 84, 76, 84), 0, 1)
+			draw_hero("luis", Rect2(np.x - 38, np.y - 84, 76, 84), 0, paso)
 		elif npc_id == "juan" and hero != "juan":
-			draw_hero("juan", Rect2(np.x - 35, np.y - 82, 70, 82), 0, 1)
+			draw_hero("juan", Rect2(np.x - 35, np.y - 82, 70, 82), 0, paso)
 		else:
-			draw_texture_rect(tex["alex"] if npc_id == "juan" else tex[npc_id], Rect2(np.x - 20, np.y - 56, 40, 60), false)
+			draw_texture_rect_region(tex["vecino_" + npc_id], Rect2(np - Vector2(39, 78), Vector2(78, 78)), Rect2(paso * 256, 0, 256, 256))
 		var npc_display := str(npc["name"])
 		if hero == "juan" and npc_id == "juan":
 			npc_display = "Club de Retos"

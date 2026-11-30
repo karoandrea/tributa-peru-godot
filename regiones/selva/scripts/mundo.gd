@@ -9,20 +9,20 @@ const BUILDINGS := [
 	{"rect": Rect2(510, 640, 240, 160), "label": "ROSA · LIBRERÍA", "color": "#478f79", "type": "shop"},
 	{"rect": Rect2(1290, 740, 230, 150), "label": "CONTROL DE MERCANCÍAS", "color": "#6e91a0", "type": "control"}]
 const POINTS := [
-	["ana", "Ana · vecina", Vector2(260, 380), "npc", "mara"],
-	["docente", "Docente Sol", Vector2(980, 375), "npc", "elena"],
-	["beto", "Beto · ofertas", Vector2(290, 845), "npc", "alcalde"],
-	["rosa", "Rosa · librería", Vector2(630, 845), "npc", "rosa"],
-	["elena", "Elena · plaza", Vector2(1090, 680), "npc", "elena"],
+	["ana", "Ana · vecina", Vector2(260, 380), "vecino", "ana"],
+	["docente", "Docente Sol", Vector2(980, 375), "vecino", "sol"],
+	["beto", "Beto · ofertas", Vector2(290, 845), "vecino", "beto"],
+	["rosa", "Rosa · librería", Vector2(630, 845), "vecino", "rosa"],
+	["elena", "Elena · plaza", Vector2(1090, 680), "vecino", "elena"],
 	["service_light", "Alumbrado", Vector2(935, 555), "light", ""],
 	["service_water", "Punto de agua", Vector2(1030, 780), "water", ""],
 	["service_school", "Techo escolar", Vector2(1165, 365), "notice", ""],
-	["estibador", "Diego · estibador", Vector2(1450, 1015), "npc", "luis"],
-	["control", "Lucía · control", Vector2(1390, 935), "npc", "mara"],
+	["estibador", "Diego · estibador", Vector2(1450, 1015), "vecino", "diego"],
+	["control", "Lucía · control", Vector2(1390, 935), "vecino", "lucia"],
 	["clue_cargo", "Cajas de carga", Vector2(1590, 978), "cargo", ""],
 	["clue_manifest", "Lista de carga", Vector2(1720, 1000), "paper", ""],
 	["clue_route", "Nota de ruta", Vector2(1460, 1130), "paper", ""],
-	["capitana", "Inés · sendero del jaguar", Vector2(1540, 1160), "npc", "elena"],
+	["capitana", "Inés · sendero del jaguar", Vector2(1540, 1160), "vecino", "ines"],
 	["recycle_paper", "Papel usado", Vector2(435, 395), "paper", ""],
 	["recycle_plastic", "Botella", Vector2(450, 915), "plastic", ""],
 	["recycle_organic", "Cáscara", Vector2(1160, 1050), "organic", ""],
@@ -40,7 +40,10 @@ const POINTS := [
 	["inti_cacao", "Inti · cacao", Vector2(495, 887), "vecino", "inti"],
 	["kantu", "Kantu", Vector2(1190, 805), "vecino", "kantu"],
 	["valeria", "Valeria", Vector2(1180, 440), "vecino", "valeria"],
-	["trivia", "Tomi · trivia", Vector2(1100, 1110), "npc", "alcalde"]]
+	["luz", "Luz · frutas", Vector2(540, 575), "vecino", "luz"],
+	["bruno", "Bruno · dibujante", Vector2(865, 410), "vecino", "bruno"],
+	["yara", "Yara · huerto", Vector2(1220, 710), "vecino", "yara"],
+	["trivia", "Tomi · trivia", Vector2(1100, 1110), "vecino", "tomi"]]
 var obstacles: Array[Rect2] = []
 var palms: Array[Vector2] = []
 var elapsed := 0.0

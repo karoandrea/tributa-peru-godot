@@ -15,31 +15,16 @@ var jugador_cerca = false
 @onready var marca = $Marca
 
 func _ready():
-	if frames:
-		sprite.sprite_frames = frames
+	var vecinos := ["bruno", "luz", "sol", "yara", "tomi"]
+	var textura: Texture2D = load("res://assets/mision/vecinos/%s.png" % vecinos[posmod(id_npc, vecinos.size())])
+	preload("res://scripts/animacion_vecino.gd").aplicar(sprite, textura, 58, id_npc)
+	sprite.position.y -= 10
+	marca.position.y -= 16
 	sprite.flip_h = espejar
-	_mirar(direccion)
-
 	marca.play("Exclamation")
 
 	area.body_entered.connect(_on_body_entered)
 	area.body_exited.connect(_on_body_exited)
-
-func _mirar(nombre: String):
-	var sf = sprite.sprite_frames
-	if sf == null:
-		return
-	if not sf.has_animation(nombre):
-		var lista = sf.get_animation_names()
-		if lista.is_empty():
-			return
-		nombre = lista[0]
-	sprite.animation = nombre
-	sprite.frame = 0
-	if quieto:
-		sprite.stop()
-	else:
-		sprite.play(nombre)
 
 func _process(_delta):
 	marca.visible = _esta_disponible()

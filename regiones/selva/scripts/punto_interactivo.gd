@@ -8,6 +8,8 @@ var highlighted := false
 var completed := false
 var sprite: Texture2D
 var clock := 0.0
+var origen := Vector2.ZERO
+var paso := 0.0
 
 func setup(definition: Array) -> void:
 	id = definition[0]
@@ -15,12 +17,18 @@ func setup(definition: Array) -> void:
 	position = definition[2]
 	kind = definition[3]
 	resource = definition[4]
+	origen = position
+	clock = float(id.hash() % 71) / 10.0
 	if kind in ["vecino", "historieta"]: sprite = load("res://assets/mision/vecinos/%s.png" % resource)
 	if kind == "explorador": sprite = load("res://assets/mision/%s.png" % resource)
-	if kind == "npc": sprite = load("res://assets/%s.png" % resource)
 
 func _process(delta: float) -> void:
 	clock += delta
+	if kind == "explorador":
+		var antes := position.x
+		if not highlighted:
+			position.x = move_toward(position.x, origen.x + sin(clock * 0.45) * 17.0, 11.0 * delta)
+		paso = position.x - antes
 	queue_redraw()
 
 func _draw() -> void:
@@ -30,17 +38,18 @@ func _draw() -> void:
 	if highlighted:
 		draw_arc(Vector2.ZERO, 24, 0, TAU, 24, Color("#f8d67c"), 2)
 	match kind:
-		"npc":
-			draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.3))
-			draw_circle(Vector2.ZERO, 15, Color(0.05, 0.13, 0.1, 0.3))
-			draw_set_transform(Vector2.ZERO)
-			draw_texture_rect(sprite, Rect2(-18, -49, 36, 54), false)
-		"vecino", "explorador":
-			draw_texture_rect_region(sprite, Rect2(-32, -58, 64, 64), Rect2(96, 0, 96, 96))
-		"historieta":
+		"explorador":
+			var fila := 1 if paso < 0 else 2
+			var frame := int(clock * 6.0) % 3
+			if absf(paso) < 0.02:
+				fila = 0
+				frame = 1
+			draw_texture_rect_region(sprite, Rect2(-32, -58, 64, 64), Rect2(frame * 96, fila * 96, 96, 96))
+		"vecino", "historieta":
 			var alto := 59.0 if id in ["justus", "evasif"] else 68.0
-			var gesto: int = [0, 0, 1, 2, 1, 0][int(clock * (2.2 if highlighted else 1.2)) % 6]
-			draw_texture_rect_region(sprite, Rect2(-alto / 2, -alto, alto, alto), Rect2(gesto * 256, 0, 256, 256))
+			var gesto: int = [0, 0, 1, 2, 2, 1][int(clock * (2.4 if highlighted else 1.75)) % 6]
+			var respirar := 1.2 * sin(clock * 2.0)
+			draw_texture_rect_region(sprite, Rect2(-alto / 2, -alto - respirar, alto, alto + respirar), Rect2(gesto * 256, 0, 256, 256))
 		"light":
 			draw_rect(Rect2(-3, -65, 6, 68), Color("#655e45"))
 			draw_rect(Rect2(-10, -76, 20, 17), Color("#d6ba68"))
