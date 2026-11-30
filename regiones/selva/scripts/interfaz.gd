@@ -20,6 +20,7 @@ var toast_seconds := 0.0
 
 func _ready() -> void:
 	root = Control.new()
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -70,6 +71,8 @@ func _ready() -> void:
 	content.add_child(dialog_title)
 	dialog_body = RichTextLabel.new()
 	dialog_body.bbcode_enabled = true
+	dialog_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog_body.add_theme_constant_override("line_separation", 4)
 	dialog_body.custom_minimum_size = Vector2(674, 100)
 	dialog_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dialog_body.add_theme_font_size_override("normal_font_size", 17)
@@ -114,7 +117,10 @@ func show_dialog(data: Dictionary, closable: bool = true) -> void:
 			retrato.texture = atlas
 			retrato.show()
 			break
-	dialog_body.text = data.get("body", "")
+	var cuerpo := str(data.get("body", ""))
+	if not cuerpo.contains("\n"):
+		cuerpo = cuerpo.replace(". ¿", ".\n¿")
+	dialog_body.text = cuerpo
 	dialog_body.scroll_to_line(0)
 	actions.clear()
 	for child in buttons.get_children():
@@ -146,6 +152,9 @@ func show_dialog(data: Dictionary, closable: bool = true) -> void:
 			button.add_child(icono)
 			label.position.x = 58
 			label.size.x = 604
+		var alto := maxf(43.0, label.get_theme_font("font").get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, 15).y + 10)
+		button.custom_minimum_size.y = alto
+		label.size.y = alto - 6
 		button.add_child(label)
 		button.pressed.connect(func() -> void: action_requested.emit(action))
 		buttons.add_child(button)

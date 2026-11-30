@@ -39,6 +39,7 @@ func _ready():
 	btn_cerrar.pressed.connect(_cerrar)
 
 func _responder(elegida):
+	if GameState.trivia_hecha_hoy: return
 	for b in botones:
 		b.disabled = true
 	GameState.trivia_hecha_hoy = true
@@ -46,7 +47,9 @@ func _responder(elegida):
 		GameState.dinero += BONO
 		resultado.text = "¡Correcto! Ganaste S/ %d de bono." % BONO
 	else:
-		resultado.text = "Incorrecto. La respuesta correcta era: " + correcta
+		var cargo := mini(3, GameState.dinero)
+		GameState.dinero -= cargo
+		resultado.text = "−S/ %d. La respuesta correcta era: %s" % [cargo, correcta]
 	btn_cerrar.visible = true
 
 func _cerrar():

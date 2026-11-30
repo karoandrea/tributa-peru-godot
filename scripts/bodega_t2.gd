@@ -242,8 +242,9 @@ func responder_documento(es_valido: bool) -> void:
 		mensaje = "¡Correcto! " + str(doc["explicacion"])
 		mensaje_color = VERDE
 	else:
-		puntos = maxi(0, puntos - 5)
-		mensaje = "Revisa los datos: " + str(doc["explicacion"])
+		var descuento := mini(5, puntos)
+		puntos -= descuento
+		mensaje = "−%d puntos. " % descuento + str(doc["explicacion"])
 		mensaje_color = ROJO
 
 	modo = "respuesta_documento"
@@ -584,7 +585,9 @@ func clasificar_documento(i: int, destino_correcto: bool) -> void:
 
 	else:
 
-		mensaje = "¡Clasificación incorrecta! Revisa los datos del comprobante."
+		var descuento := mini(5, puntos)
+		puntos -= descuento
+		mensaje = "−%d puntos. Revisa el comprobante y pulsa ENTER." % descuento
 		mensaje_color = ROJO
 		modo = "clasifica_error"
 
@@ -793,46 +796,8 @@ func cajita(
 	draw_rect(r, borde, false, 2.0)
 
 
-func multilinea(
-	pos: Vector2,
-	content: String,
-	size: int,
-	limit: int,
-	color: Color,
-	altura: int = 25
-) -> void:
-
-	var partes: PackedStringArray = content.split(" ")
-	var linea := ""
-	var n := 0
-
-	for p in partes:
-
-		var palabra: String = str(p)
-
-		if linea.length() + palabra.length() + 1 > limit:
-
-			texto(
-				pos + Vector2(0, n * altura),
-				linea,
-				size,
-				color
-			)
-
-			n += 1
-			linea = palabra
-
-		else:
-
-			linea += (" " if linea != "" else "") + palabra
-
-	if linea != "":
-		texto(
-			pos + Vector2(0, n * altura),
-			linea,
-			size,
-			color
-		)
+func multilinea(pos: Vector2, contenido: String, tam: int, ancho: float, color: Color) -> void:
+	draw_multiline_string(font, pos, contenido, HORIZONTAL_ALIGNMENT_LEFT, ancho, tam, -1, color)
 
 
 # =========================================================
@@ -1000,7 +965,7 @@ func pantalla(
 	)
 
 	texto(Vector2(163, 202), titulo, 28, color)
-	multilinea(Vector2(157, 257), cuerpo, 20, 63, TINTA, 28)
+	multilinea(Vector2(157, 257), cuerpo, 20, 646, TINTA)
 	texto(Vector2(244, 426), pie, 19, MAR)
 
 
@@ -1038,9 +1003,8 @@ func _draw() -> void:
 					Vector2(108, 392),
 					mensaje,
 					18,
-					78,
-					mensaje_color,
-					26
+					744,
+					mensaje_color
 				)
 
 				texto(
@@ -1117,7 +1081,7 @@ func _draw() -> void:
 
 			texto(
 				Vector2(240, 387),
-				"¡Categoría incorrecta! Presiona ENTER para intentarlo otra vez.",
+				mensaje,
 				14,
 				ROJO
 			)

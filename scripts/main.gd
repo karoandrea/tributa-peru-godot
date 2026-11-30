@@ -377,7 +377,7 @@ func talk_to(id: String) -> void:
 		"justus":
 			open_message("JUSTUS", objective(), "")
 		"evasif":
-			open_message("EVASIF", "¿Para qué guardar las fichas? Nadie va a revisarlas… " + "En tu diario puedes comprobar qué documentos necesitas.", "")
+			open_quiz("Evasif · el atajo", "Evasif te ofrece descartar los documentos de una venta. ¿Qué haces?", ["Conservar el registro", "Seguir su consejo y ocultar la venta"], 0, "", "atajo")
 		"mara":
 			var guide_name := "MARA - ORIENTADORA" if hero == "maria" else "MARÍA - GUÍA"
 			if delivery_active:
@@ -444,12 +444,21 @@ func open_quiz(title: String, question: String, options: Array, correct: int, ex
 	quiz_action = action
 	quiz_error = ""
 
+func cobrar_error(costo: int = 3) -> String:
+	var cargo := mini(costo, maxi(0, coins))
+	coins -= cargo
+	save_game()
+	return "−%d monedas." % cargo if cargo > 0 else "Saldo: 0 monedas."
+
 func choose_answer(index: int) -> void:
-	if mode != "quiz":
+	if mode != "quiz" or index < 0 or index >= quiz_options.size():
 		return
 	if index != quiz_answer:
 		play_sound("wrong")
-		quiz_error = "Aun no. Piensa en la situacion y vuelve a intentarlo."
+		quiz_error = cobrar_error(8 if quiz_action == "atajo" or (quiz_action == "final_next" and final_index == 1) else 3) + " Revisa las opciones y vuelve a elegir."
+		return
+	if quiz_action == "atajo":
+		open_message("Decisión responsable", "Conservaste tus documentos y puedes continuar la misión.", "")
 		return
 	play_sound("success")
 	coins += 15
@@ -520,7 +529,7 @@ func choose_sequence(index: int) -> void:
 	# Orden didactico: definir la actividad > inscribirse en RUC > obtener Clave SOL.
 	var correct_order := [1, 2, 0]
 	if index != correct_order[sequence_index]:
-		sequence_tip = "Ese no es el siguiente paso. ¡Intenta otro!"
+		sequence_tip = cobrar_error() + " Ese no es el siguiente paso. ¡Intenta otro!"
 		play_sound("wrong")
 		return
 	sequence_index += 1
@@ -545,7 +554,7 @@ func choose_cashier(choice: int) -> void:
 		return
 	var expected := [0, 1, 0]
 	if choice != expected[cashier_index]:
-		cashier_feedback = "No corresponde a este cliente. Lee su pedido e intenta otra vez."
+		cashier_feedback = cobrar_error() + " Revisa el pedido del cliente."
 		play_sound("wrong")
 		return
 	play_sound("success")
@@ -911,14 +920,17 @@ func draw_quiz() -> void:
 	panel(Rect2(120, 92, 720, 368), CREAM, GOLD, 3.0)
 	draw_rect(Rect2(126, 98, 708, 45), NAVY)
 	write_text(Vector2(151, 129), quiz_title, 22, GOLD)
-	multiline(Vector2(158, 178), quiz_question, 19, 60, 26, INK, 2)
+	draw_multiline_string(font, Vector2(158, 176), quiz_question.replace(". ¿", ".\n¿"), HORIZONTAL_ALIGNMENT_LEFT, 644, 19, -1, INK)
 	for i in range(quiz_options.size()):
 		var y := 243 + i * 59
 		draw_rect(Rect2(176, y, 608, 49), Color("#d7e6dd"))
 		draw_rect(Rect2(176, y, 608, 49), Color("#4b7b7a"), false, 2)
 		draw_circle(Vector2(202, y + 24), 16, NAVY)
 		write_text(Vector2(197, y + 30), str(i + 1), 19, GOLD)
-		write_text(Vector2(230, y + 30), str(quiz_options[i]), 17, INK)
+		var opcion := str(quiz_options[i])
+		var lineas := font.get_multiline_string_size(opcion, HORIZONTAL_ALIGNMENT_LEFT, 540, 17)
+		var base := y + (49 - lineas.y) / 2.0 + font.get_ascent(17)
+		draw_multiline_string(font, Vector2(230, base), opcion, HORIZONTAL_ALIGNMENT_LEFT, 540, 17, -1, INK)
 	if quiz_error != "":
 		write_text(Vector2(191, 442), quiz_error, 14, Color("#bd4343"))
 	else:

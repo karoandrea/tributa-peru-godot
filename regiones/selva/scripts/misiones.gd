@@ -2,7 +2,7 @@ extends RefCounted
 ## Contenido y decisiones. El mapa y la interfaz no deciden la progresión.
 var state: RefCounted
 var questions := {
-	"sale_product": {"stage": 1, "title": "Registro · producto", "prompt": "Rosa vendió 2 cuadernos a S/ 6 cada uno. Selecciona el producto que debe registrar.", "answers": ["Cuadernos", "El color favorito del cliente", "El clima de hoy"], "correct": 0, "explain": "El comprobante describe lo vendido; permite reconocer la operación.", "next": "rosa"},
+	"sale_product": {"stage": 1, "title": "Registro · producto", "prompt": "Rosa vendió 2 cuadernos a S/ 6 cada uno. ¿Qué producto debe registrar?", "answers": ["Cuadernos", "El color favorito del cliente", "El clima de hoy"], "correct": 0, "explain": "El comprobante describe lo vendido; permite reconocer la operación.", "next": "rosa"},
 	"sale_quantity": {"stage": 1, "title": "Registro · cantidad", "prompt": "Se vendieron 2 cuadernos de S/ 6 cada uno. ¿Qué cantidad registramos?", "answers": ["6 unidades", "2 unidades", "12 unidades"], "correct": 1, "explain": "La cantidad es 2. El precio por unidad es S/ 6.", "next": "rosa"},
 	"sale_total": {"stage": 1, "title": "Registro · importe", "prompt": "Producto: cuaderno · Cantidad: 2 · Precio unitario: S/ 6. Completa el importe total.", "answers": ["S/ 6", "S/ 8", "S/ 12"], "correct": 2, "explain": "2 × S/ 6 = S/ 12. El comprobante deja constancia de la venta.", "next": "rosa"},
 	"public_answer": {"stage": 2, "title": "Un presupuesto para todos", "prompt": "La plaza necesita luz y la escuela requiere mantenimiento. ¿Qué decisión beneficia a la comunidad?", "answers": ["Destinar recursos públicos al mantenimiento de los servicios", "Reservarlos para un regalo personal", "Suponer que los servicios no cuestan"], "correct": 0, "explain": "Los tributos contribuyen al presupuesto público. Las instituciones administran esos recursos para servicios y obras; pedir boleta ayuda al registro de las operaciones.", "next": "elena"},
@@ -132,6 +132,17 @@ func trivia() -> Dictionary:
 	for i in range(3): options.append(option(q[1][i], "trivia:%d:%d" % [index, i]))
 	return message("Trivia opcional · %d de 5" % (index + 1), q[0], options)
 
+func consecuencia(atajo: bool = false) -> String:
+	var reserva := 0 if state.has_flag("paid") else 12
+	var cargo := mini(8 if atajo else 3, maxi(0, int(state.data["coins"]) - reserva))
+	state.data["coins"] -= cargo
+	var detalle := "Pierdes %d monedas." % cargo if cargo > 0 else "Conservas el saldo para los útiles."
+	if atajo or cargo == 0:
+		var perdida := mini(5 if atajo else 1, int(state.data["reputation"]))
+		state.data["reputation"] -= perdida
+		detalle += " Reputación: −%d." % perdida
+	return detalle
+
 func respond(action: String) -> Dictionary:
 	if action.begins_with("visit:"): return interact(action.trim_prefix("visit:"))
 	match action:
@@ -144,7 +155,9 @@ func respond(action: String) -> Dictionary:
 			state.mark("choice_receipt")
 			return finish(0, "Reservaste con comprobante. No gastaste monedas todavía. Rosa te enseñará a registrar una venta antes de recoger los útiles.")
 		"choose_informal", "no_receipt":
-			return message("Considera también el comprobante", "El precio menor no reemplaza la constancia de compra. Solicitar el comprobante ayuda a registrar la operación y a sustentar consultas o reclamos.", [option("Volver a decidir", "visit:rosa")])
+			if action == "choose_informal" and (state.mission() != 0 or not state.has_flag("offer_formal") or not state.has_flag("offer_informal")): return interact("rosa")
+			if action == "no_receipt" and (state.mission() != 4 or state.has_flag("paid")): return interact("rosa")
+			return message("Compra sin respaldo", consecuencia(true) + " Tendrás que volver a elegir. El precio menor no reemplaza la constancia de compra. Solicitar el comprobante ayuda a registrar la operación y a sustentar consultas o reclamos.", [option("Volver a decidir", "visit:rosa")])
 		"buy":
 			if state.mission() != 4 or state.has_flag("paid"): return interact("rosa")
 			if int(state.data["coins"]) < 12: return message("Saldo insuficiente", "Necesitas S/ 12 del juego. Las actividades opcionales permiten ganar monedas.")
@@ -161,7 +174,7 @@ func respond(action: String) -> Dictionary:
 		var active := interact(str(q["next"]))
 		if active.get("title", "") != q["title"]: return active
 		if int(parts[2]) != int(q["correct"]):
-			return message("Revisa la situación", "Esa opción no resuelve el objetivo. " + q["explain"], [option("Reintentar", "visit:" + str(q["next"]))])
+			return message("Revisa la situación", consecuencia() + " " + q["explain"], [option("Reintentar", "visit:" + str(q["next"]))])
 		state.mark(key)
 		if key == "sale_total": return finish(1, q["explain"] + " Ahora visita la plaza.")
 		if key == "public_answer": return finish(2, q["explain"] + " Diego necesita ayuda en el embarcadero.")
@@ -171,9 +184,9 @@ func respond(action: String) -> Dictionary:
 	if action.begins_with("sort:"):
 		var parts := action.split(":")
 		var kind: String = parts[2]
-		if parts[1] != "bin_" + kind: return message("Separa por material", "Ese residuo corresponde a otro contenedor. Lee el rótulo y vuelve a intentarlo.")
 		if not state.has_flag("recycle_" + kind): return message("Primero recoge el residuo", "Busca el papel, la botella y la cáscara señalados en el mapa.")
 		if state.has_flag("sorted_" + kind): return message("Residuo ya depositado", "Este material ya está en su contenedor.")
+		if parts[1] != "bin_" + kind: return message("Separa por material", consecuencia() + " Revisa el rótulo del contenedor.")
 		state.mark("sorted_" + kind)
 		if state.has_flag("sorted_paper") and state.has_flag("sorted_plastic") and state.has_flag("sorted_organic"):
 			state.mark("recycle_done")
@@ -185,7 +198,7 @@ func respond(action: String) -> Dictionary:
 		var index := int(parts[1])
 		if state.has_flag("trivia_done") or index != int(state.data["flags"].get("trivia_index", 0)): return trivia()
 		var q: Array = TRIVIA[index]
-		if int(parts[2]) != int(q[2]): return message("Piensa otra vez", q[3], [option("Reintentar", "visit:trivia")])
+		if int(parts[2]) != int(q[2]): return message("Piensa otra vez", consecuencia() + " " + q[3], [option("Reintentar", "visit:trivia")])
 		state.data["flags"]["trivia_index"] = index + 1
 		if index == 4:
 			state.mark("trivia_done")

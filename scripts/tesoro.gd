@@ -33,7 +33,10 @@ func elegir(i: int) -> void:
 		get_tree().change_scene_to_file("res://main.tscn")
 		return
 	if paso == 0 and i == 0:
-		mensaje = "Justus: Cuenta los bultos y compáralos con la guía antes de decidir."
+		var cargo := mini(8, maxi(0, RutaT2.monedas))
+		RutaT2.monedas -= cargo
+		RutaT2.guardar()
+		mensaje = "Carga retenida. −%d monedas. Revisa las doce cajas y corrige la guía." % cargo
 		queue_redraw()
 		return
 	if paso == 1:
