@@ -54,6 +54,9 @@ func _ready() -> void:
 	for building in BUILDINGS:
 		var r: Rect2 = building["rect"]
 		block(Rect2(r.position + Vector2(4, 25), r.size - Vector2(8, 25)))
+	# Los puestos y la glorieta ocupan el espacio entre su cubierta y su base.
+	for x in [180, 515]: block(Rect2(x - 9, 528, 158, 87))
+	block(Rect2(973, 548, 127, 69))
 	# Río, excepto puente y muelle. Las piezas forman una orilla continua.
 	for r in [Rect2(1600, 0, 320, 610), Rect2(1600, 690, 320, 250), Rect2(1800, 940, 120, 120), Rect2(1600, 1060, 320, 220)]: block(r)
 	for r in [Rect2(-30, -30, 1980, 30), Rect2(-30, 1280, 1980, 30), Rect2(-30, 0, 30, 1280), Rect2(1920, 0, 30, 1280)]: block(r)
@@ -117,6 +120,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x, 564, 6, 38), Color("#f5e4bc"))
 	draw_colored_polygon(PackedVector2Array([Vector2(973, 565), Vector2(1036, 536), Vector2(1100, 565)]), Color("#af573d"))
 	draw_rect(Rect2(973, 564, 127, 5), Color("#723f32"))
+	placa(Vector2(1036, 572), "PLAZA COMUNITARIA")
 	bench(Vector2(1130, 740))
 	bench(Vector2(930, 700))
 	# Río animado y ribera de arena húmeda.
@@ -138,15 +142,13 @@ func _draw() -> void:
 	for building in BUILDINGS: house(building)
 	# Mercado abierto: toldos, mesas, cajones y productos.
 	stall(Vector2(180, 550), Color("#d6a846"), "FRUTAS")
-	stall(Vector2(515, 550), Color("#b86c54"), "MERCADO")
+	stall(Vector2(515, 550), Color("#b86c54"), "MERCADO LOCAL")
 	for p in palms: palm(p)
 	# Cercas bajas decorativas, sin encerrar entradas.
 	for x in range(870, 1150, 28):
 		draw_rect(Rect2(x, 110, 7, 28), Color("#d2b27b"))
 	draw_rect(Rect2(870, 117, 282, 5), Color("#a98453"))
 	label_at(Vector2(360, 105), "NUEVA SEMILLA · SELVA PERUANA", 23, Color("#f9e6b2"))
-	label_at(Vector2(463, 1000), "MERCADO LOCAL", 18)
-	label_at(Vector2(1050, 963), "PLAZA COMUNITARIA", 18)
 	label_at(Vector2(1470, 1214), "SENDERO → SIERRA", 18)
 	label_at(Vector2(1715, 578), "PUENTE DEL RÍO", 14)
 	# Semáforo: icono y texto además del color.
@@ -242,7 +244,15 @@ func stall(p: Vector2, c: Color, title: String) -> void:
 	for x in range(6, 136, 22):
 		draw_rect(Rect2(p + Vector2(x, 26), Vector2(15, 14)), Color("#d4ac46"))
 		draw_rect(Rect2(p + Vector2(x + 3, 22), Vector2(9, 6)), Color("#7d9f47"))
-	label_at(p + Vector2(68, -31), title, 12)
+	placa(p + Vector2(70, 3), title)
+
+func placa(centro: Vector2, titulo: String) -> void:
+	var fuente := ThemeDB.fallback_font
+	var ancho := ceilf(fuente.get_string_size(titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) + 18
+	var tabla := Rect2((centro - Vector2(ancho / 2, 9)).round(), Vector2(ancho, 18))
+	draw_rect(tabla, Color("#513d2f"))
+	draw_rect(tabla.grow(-1), Color("#775036"))
+	draw_string(fuente, tabla.position + Vector2(0, 13), titulo, HORIZONTAL_ALIGNMENT_CENTER, ancho, 10, Color("#fff4d8"))
 
 func boat(p: Vector2) -> void:
 	var hull := PackedVector2Array([p + Vector2(-65, 0), p + Vector2(-43, 27), p + Vector2(46, 27), p + Vector2(70, 0), p + Vector2(43, -14), p + Vector2(-40, -14)])
