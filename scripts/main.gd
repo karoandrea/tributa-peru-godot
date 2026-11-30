@@ -49,6 +49,8 @@ var sounds: Dictionary = {}
 # Estudiantes jugables que acompañan al reparto de Misión Perú.
 const HEROES := ["mateo", "clarita"]
 var hero: String = "mateo"
+var distancia_pasos := 0.0
+var textura_caminata: Texture2D
 var hero_moving: bool = false
 var side_tasks: Dictionary = {}
 var delivery_active: bool = false
@@ -132,7 +134,8 @@ func _ready() -> void:
 	add_child(music)
 	music.finished.connect(music.play)
 	if DisplayServer.get_name() != "headless": music.play()
-	has_saved = FileAccess.file_exists(SAVE_PATH)
+	textura_caminata = load("res://assets/mision/%s_caminar.png" % RutaT2.personaje)
+	has_saved = FileAccess.file_exists(RutaT2.archivo_regional(SAVE_PATH))
 	if has_saved:
 		load_game()
 		hero = RutaT2.personaje
@@ -169,10 +172,13 @@ func _process(delta: float) -> void:
 			motion.y += 1.0
 		motion = motion.normalized()
 		if motion.length() > 0.0:
-			hero_moving = true
+			var anterior := player
 			facing = motion
 			try_move(Vector2(motion.x * SPEED * delta, 0))
 			try_move(Vector2(0, motion.y * SPEED * delta))
+			var recorrido := player.distance_to(anterior)
+			hero_moving = recorrido > 0.01
+			distancia_pasos += recorrido
 		check_coin_pickup()
 	camera = Vector2(clampf(player.x - SW / 2.0, 0.0, WW - SW), clampf(player.y - SH / 2.0, 0.0, WH - SH))
 	queue_redraw()
@@ -645,14 +651,14 @@ func save_game() -> void:
 		"delivery_active": delivery_active,
 		"delivery_seconds": delivery_seconds
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(RutaT2.archivo_regional(SAVE_PATH), FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify(data))
 		file.close()
 		has_saved = true
 
 func load_game() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(RutaT2.archivo_regional(SAVE_PATH), FileAccess.READ)
 	if file == null:
 		return
 	var data = JSON.parse_string(file.get_as_text())
@@ -799,13 +805,13 @@ func draw_world() -> void:
 			etiqueta_centrada(np + Vector2(0, 23), "[E] HABLAR", CREAM, 14)
 	# Personaje protagonista y sombra.
 	draw_circle(player + Vector2(0, -4), 15, Color(0.12, 0.25, 0.26, 0.22))
-	var walk_frame: int = [0, 1, 2, 1][int(elapsed * 8.0) % 4] if hero_moving else 1
+	var walk_frame: int = 1 + int(distancia_pasos / 9.0) % 8 if hero_moving else 0
 	var walk_dir: int = 0
 	if absf(facing.x) > absf(facing.y):
 		walk_dir = 1 if facing.x < 0.0 else 2
 	elif facing.y < 0.0:
 		walk_dir = 3
-	draw_hero(hero, Rect2(player.x - 38, player.y - 84, 76, 84), walk_dir, walk_frame)
+	draw_texture_rect_region(textura_caminata, Rect2(player.x - 38, player.y - 84, 76, 84), Rect2(walk_frame * 96, walk_dir * 96, 96, 96))
 	etiqueta_centrada(player + Vector2(0, -88), hero.to_upper(), CREAM, 14)
 	draw_set_transform(Vector2.ZERO)
 

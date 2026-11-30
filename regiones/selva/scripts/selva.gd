@@ -27,8 +27,9 @@ var travelled := false
 
 func _ready() -> void:
 	if save_enabled:
+		state.path = RutaT2.archivo_regional(Progress.SAVE_PATH)
 		restored = state.load_game()
-		if not restored and state.last_error.is_empty(): state.import_legacy_wallet()
+		if RutaT2.partida == 0 and not restored and state.last_error.is_empty(): state.import_legacy_wallet()
 	missions = Missions.new(state)
 	world = World.new()
 	add_child(world)

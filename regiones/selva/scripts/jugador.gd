@@ -8,7 +8,7 @@ var textures: Dictionary = {}
 
 func _ready() -> void:
 	for hero_name in HEROES:
-		textures[hero_name] = load("res://assets/mision/%s.png" % hero_name)
+		textures[hero_name] = load("res://assets/mision/%s_caminar.png" % hero_name)
 	var shape := CircleShape2D.new()
 	shape.radius = 10.0
 	var collision := CollisionShape2D.new()
@@ -33,14 +33,14 @@ func _physics_process(delta: float) -> void:
 	if direction != Vector2.ZERO:
 		if absf(direction.x) > absf(direction.y): facing = 2 if direction.x > 0 else 1
 		else: facing = 0 if direction.y > 0 else 3
-		clock += delta
-	else: clock = 0.0
 	move_and_slide()
+	var recorrido := get_position_delta().length()
+	clock = clock + recorrido if recorrido > 0.01 else 0.0
 	queue_redraw()
 
 func _draw() -> void:
 	draw_ellipse_shadow()
-	var frame: int = [0, 1, 2, 1][int(clock * 9.0) % 4] if clock > 0 else 1
+	var frame: int = 1 + int(clock / 8.0) % 8 if clock > 0 else 0
 	if textures.has(hero):
 		draw_texture_rect_region(textures[hero], Rect2(-28, -51, 56, 56), Rect2(frame * 96, facing * 96, 96, 96))
 

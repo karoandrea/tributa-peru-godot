@@ -6,6 +6,8 @@ const ETAPAS := ["res://regiones/selva/escenas/selva.tscn", "res://scenes/viaje_
 	"res://scenes/sierra.tscn", "res://scenes/viaje_condor.tscn", "res://scenes/camino_costa.tscn",
 	"res://scenes/bodega_t2.tscn", "res://esenas/mundo.tscn", "res://scenes/tesoro.tscn"]
 const AVATARES := ["mateo", "clarita"]
+var partida := 0
+var hay_partida := false
 var obra := ""
 var seleccion_inicial := false
 var etapa := 0
@@ -17,17 +19,35 @@ var camino_completado: bool = false
 var bodega_completada: bool = false
 var puntuacion_comprobantes: int = 0
 
+func archivo_regional(original: String) -> String:
+	return original if partida == 0 else original.get_basename() + "_%d.json" % partida
+
+func nueva_partida(id: String) -> void:
+	partida += 1
+	personaje = id
+	etapa = 0
+	obra = ""
+	monedas = 0
+	estrellas = 0
+	fondo = 0
+	camino_completado = false
+	bodega_completada = false
+	puntuacion_comprobantes = 0
+	GameState.reiniciar()
+	guardar()
+
 func guardar() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({
-			"ruta_version": 2, "obra": obra, "etapa": etapa, "personaje": personaje, "monedas": monedas,
+			"partida": partida, "ruta_version": 2, "obra": obra, "etapa": etapa, "personaje": personaje, "monedas": monedas,
 			"estrellas": estrellas, "fondo": fondo,
 			"camino_completado": camino_completado,
 			"bodega_completada": bodega_completada,
 			"puntuacion_comprobantes": puntuacion_comprobantes
 		}))
 		f.close()
+		hay_partida = true
 
 func cargar() -> void:
 	if not FileAccess.file_exists(PATH):
@@ -39,6 +59,8 @@ func cargar() -> void:
 	f.close()
 	if not data is Dictionary:
 		return
+	hay_partida = true
+	partida = maxi(0, int(data.get("partida", 0)))
 	etapa = clampi(int(data.get("etapa", 0)), 0, ETAPAS.size() - 1)
 	if int(data.get("ruta_version", 1)) == 1:
 		etapa = [0, 4, 5, 6, 2][clampi(etapa, 0, 4)]

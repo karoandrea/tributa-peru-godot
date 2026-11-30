@@ -22,6 +22,7 @@ var vy: float = 0.0
 var cam: float = 0.0
 var vidas: int = 3
 var invulnerable: float = 0.0
+var distancia_pasos := 0.0
 var avatar_camino: bool = false
 var dir_izq: bool = false
 var tiempo: float = 0.0
@@ -41,7 +42,7 @@ var estrellas: Array = [195.0, 440.0, 700.0, 975.0, 1220.0, 1490.0, 1775.0, 2020
 
 func _ready() -> void:
 	fuente = ThemeDB.fallback_font
-	sprite = load("res://assets/mision/%s.png" % RutaT2.personaje)
+	sprite = load("res://assets/mision/%s_caminar.png" % RutaT2.personaje)
 
 	cocos_inicio = cocos.duplicate()
 
@@ -93,12 +94,14 @@ func _process(delta: float) -> void:
 		eje += 1.0
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
 		eje -= 1.0
-	avatar_camino = absf(eje) > 0.0
+	var anterior := px
 	if eje < 0.0:
 		dir_izq = true
 	elif eje > 0.0:
 		dir_izq = false
 	px = clampf(px + eje * VELOCIDAD * delta, 37.0, MUNDO - 58.0)
+	avatar_camino = absf(px - anterior) > 0.01 and pies >= SUELO
+	if avatar_camino: distancia_pasos += absf(px - anterior)
 	vy += GRAVEDAD * delta
 	pies = minf(SUELO, pies + vy * delta)
 	if pies >= SUELO:
@@ -223,7 +226,7 @@ func _draw() -> void:
 		rect(Rect2(chk + 2, 299, 49, 30), Color("#e53935"))
 	# Sprite: atlas 3 columnas x 4 filas. Abajo, izquierda, derecha, arriba.
 	if sprite:
-		var frame: int = 1 if not avatar_camino else (0 if int(tiempo * 9.0) % 2 == 0 else 2)
+		var frame: int = 1 + int(distancia_pasos / 9.0) % 8 if avatar_camino else 0
 		var row: int = 1 if dir_izq else 2
 		var tint: Color = Color(1, 1, 1, 0.45) if invulnerable > 0.0 and int(tiempo * 13.0) % 2 == 0 else Color.WHITE
 		draw_texture_rect_region(sprite, Rect2(px - cam - 33.0, pies - 78.0, 66, 78), Rect2(frame * 96, row * 96, 96, 96), tint)
