@@ -25,24 +25,24 @@ func _ready() -> void:
 	add_child(root)
 	var hud := PanelContainer.new()
 	hud.position = Vector2(16, 12)
-	hud.size = Vector2(674, 103)
+	hud.size = Vector2(719, 75)
 	root.add_child(hud)
 	var hud_box := VBoxContainer.new()
 	hud_box.add_theme_constant_override("separation", 5)
 	hud.add_child(hud_box)
 	hud_title = make_label("SELVA · NUEVA SEMILLA", 20)
 	hud_title.add_theme_color_override("font_color", Color("#ffd16a"))
-	hud_box.add_child(hud_title)
+	var cabecera := HBoxContainer.new()
+	hud_box.add_child(cabecera)
+	hud_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecera.add_child(hud_title)
+	wallet = make_label("", 14)
+	wallet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cabecera.add_child(wallet)
 	hud_objective = make_label("", 15)
 	hud_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_objective.custom_minimum_size = Vector2(638, 45)
+	hud_objective.custom_minimum_size = Vector2(677, 20)
 	hud_box.add_child(hud_objective)
-	var wallet_panel := PanelContainer.new()
-	wallet_panel.position = Vector2(16, 121)
-	wallet_panel.size = Vector2(240, 103)
-	root.add_child(wallet_panel)
-	wallet = make_label("", 16)
-	wallet_panel.add_child(wallet)
 	hint = make_label("WASD / flechas · E conversar · J diario · H pista · K guardar · M música · ESC pausa", 14)
 	hint.position = Vector2(18, 510)
 	root.add_child(hint)
@@ -174,7 +174,7 @@ func update_hud(state: RefCounted) -> void:
 	var stage: int = state.mission()
 	hud_title.text = "SELVA · " + ("Región completada" if stage == 5 else "%d/5 · %s" % [stage + 1, state.TITLES[stage]])
 	hud_objective.text = state.objective()
-	wallet.text = "%s\nMonedas: %d    Estrellas: %d\nJ · Diario y recompensas" % [str(state.data["hero"]).capitalize(), int(state.data["coins"]), int(state.data["stars"])]
+	wallet.text = "%s   ·   %d monedas   ·   %d ★" % [str(state.data["hero"]).capitalize(), int(state.data["coins"]), int(state.data["stars"])]
 
 func toast(text: String) -> void:
 	toast_label.text = text

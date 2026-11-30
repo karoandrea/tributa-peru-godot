@@ -9,7 +9,7 @@ const BUILDINGS := [
 	{"rect": Rect2(510, 640, 240, 160), "label": "ROSA · LIBRERÍA", "color": "#478f79", "type": "shop"},
 	{"rect": Rect2(1290, 740, 230, 150), "label": "CONTROL DE MERCANCÍAS", "color": "#6e91a0", "type": "control"}]
 const POINTS := [
-	["ana", "Ana · vecina", Vector2(260, 380), "vecino", "ana"],
+	["ana", "Ana · vecina", Vector2(202, 373), "vecino", "ana"],
 	["docente", "Docente Sol", Vector2(980, 375), "vecino", "sol"],
 	["beto", "Beto · ofertas", Vector2(290, 845), "vecino", "beto"],
 	["rosa", "Rosa · librería", Vector2(630, 845), "vecino", "rosa"],
@@ -30,18 +30,18 @@ const POINTS := [
 	["bin_plastic", "Plástico", Vector2(1080, 885), "bin", "#e0b04b"],
 	["bin_organic", "Orgánico", Vector2(1180, 885), "bin", "#ae8354"],
 	["crossing", "Cruce seguro", Vector2(800, 550), "crossing", ""],
-	["mateo", "Mateo", Vector2(380, 375), "historieta", "mateo"],
-	["clarita", "Clarita", Vector2(476, 382), "historieta", "clarita"],
-	["justus", "Justus", Vector2(720, 384), "historieta", "justus"],
-	["evasif", "Evasif", Vector2(385, 842), "historieta", "evasif"],
-	["nina", "Nina", Vector2(345, 405), "explorador", "nina"],
-	["inti", "Inti · explorador", Vector2(580, 885), "explorador", "inti"],
+	["mateo", "Mateo", Vector2(726, 379), "historieta", "mateo"],
+	["clarita", "Clarita", Vector2(816, 379), "historieta", "clarita"],
+	["justus", "Justus", Vector2(660, 405), "historieta", "justus"],
+	["evasif", "Evasif", Vector2(402, 863), "historieta", "evasif"],
+	["nina", "Nina", Vector2(370, 383), "explorador", "nina"],
+	["inti", "Inti · explorador", Vector2(772, 872), "explorador", "inti"],
 	["killa", "Killa", Vector2(1020, 1080), "explorador", "killa"],
-	["inti_cacao", "Inti · cacao", Vector2(495, 887), "vecino", "inti"],
+	["inti_cacao", "Inti · cacao", Vector2(490, 863), "vecino", "inti"],
 	["kantu", "Kantu", Vector2(1190, 805), "vecino", "kantu"],
-	["valeria", "Valeria", Vector2(1180, 440), "vecino", "valeria"],
-	["luz", "Luz · frutas", Vector2(540, 575), "vecino", "luz"],
-	["bruno", "Bruno · dibujante", Vector2(865, 410), "vecino", "bruno"],
+	["valeria", "Valeria", Vector2(1270, 389), "vecino", "valeria"],
+	["luz", "Luz · frutas", Vector2(253, 636), "vecino", "luz"],
+	["bruno", "Bruno · dibujante", Vector2(891, 390), "vecino", "bruno"],
 	["yara", "Yara · huerto", Vector2(1220, 710), "vecino", "yara"],
 	["trivia", "Tomi · trivia", Vector2(1100, 1110), "vecino", "tomi"]]
 var obstacles: Array[Rect2] = []
@@ -144,16 +144,16 @@ func _draw() -> void:
 	for x in range(870, 1150, 28):
 		draw_rect(Rect2(x, 110, 7, 28), Color("#d2b27b"))
 	draw_rect(Rect2(870, 117, 282, 5), Color("#a98453"))
-	label_at(Vector2(105, 80), "NUEVA SEMILLA · SELVA PERUANA", 23, Color("#f9e6b2"))
-	label_at(Vector2(200, 1030), "MERCADO LOCAL", 18)
-	label_at(Vector2(920, 990), "PLAZA COMUNITARIA", 18)
-	label_at(Vector2(1300, 1210), "SENDERO → SIERRA", 18)
-	label_at(Vector2(1670, 570), "PUENTE DEL RÍO", 14)
+	label_at(Vector2(360, 105), "NUEVA SEMILLA · SELVA PERUANA", 23, Color("#f9e6b2"))
+	label_at(Vector2(463, 1000), "MERCADO LOCAL", 18)
+	label_at(Vector2(1050, 963), "PLAZA COMUNITARIA", 18)
+	label_at(Vector2(1470, 1214), "SENDERO → SIERRA", 18)
+	label_at(Vector2(1715, 578), "PUENTE DEL RÍO", 14)
 	# Semáforo: icono y texto además del color.
 	draw_rect(Rect2(850, 514, 5, 43), Color("#544d3b"))
 	draw_rect(Rect2(840, 510, 26, 29), Color("#173c35"))
 	draw_circle(Vector2(853, 524), 8, Color("#99e394") if pedestrian_green else Color("#f08069"))
-	label_at(Vector2(870, 532), "PASA" if pedestrian_green else "ESPERA", 12)
+	label_at(Vector2(899, 532), "PASA" if pedestrian_green else "ESPERA", 12)
 
 func path(r: Rect2) -> void:
 	draw_rect(r.grow(5), Color("#6e9052"))
@@ -165,6 +165,7 @@ func path(r: Rect2) -> void:
 func label_at(pos: Vector2, text: String, size: int = 14, color: Color = Color("#fdf4df")) -> void:
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	pos.x = roundf(pos.x - width / 2)
 	draw_rect(Rect2(pos + Vector2(-6, -size - 3), Vector2(width + 12, size + 10)), Color("#102e4b"))
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
@@ -206,7 +207,7 @@ func house(b: Dictionary) -> void:
 	if b["type"] == "school":
 		draw_rect(Rect2(r.position + Vector2(r.size.x / 2 - 42, 60), Vector2(84, 22)), Color("#2c655b"))
 		draw_string(ThemeDB.fallback_font, r.position + Vector2(r.size.x / 2 - 34, 76), "ESCUELA", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f8eac0"))
-	label_at(r.position + Vector2(5, -12), b["label"], 13)
+	label_at(Vector2(r.get_center().x, r.position.y - 10), b["label"], 13)
 
 func wood_deck(r: Rect2) -> void:
 	draw_rect(r.grow(5), Color("#664d34"))
@@ -241,7 +242,7 @@ func stall(p: Vector2, c: Color, title: String) -> void:
 	for x in range(6, 136, 22):
 		draw_rect(Rect2(p + Vector2(x, 26), Vector2(15, 14)), Color("#d4ac46"))
 		draw_rect(Rect2(p + Vector2(x + 3, 22), Vector2(9, 6)), Color("#7d9f47"))
-	label_at(p + Vector2(12, 83), title, 12)
+	label_at(p + Vector2(68, -31), title, 12)
 
 func boat(p: Vector2) -> void:
 	var hull := PackedVector2Array([p + Vector2(-65, 0), p + Vector2(-43, 27), p + Vector2(46, 27), p + Vector2(70, 0), p + Vector2(43, -14), p + Vector2(-40, -14)])

@@ -7,6 +7,7 @@ const ETAPAS := ["res://regiones/selva/escenas/selva.tscn", "res://scenes/viaje_
 	"res://scenes/bodega_t2.tscn", "res://esenas/mundo.tscn", "res://scenes/tesoro.tscn"]
 const AVATARES := ["mateo", "clarita"]
 var obra := ""
+var seleccion_inicial := false
 var etapa := 0
 var personaje: String = "mateo"
 var monedas: int = 0

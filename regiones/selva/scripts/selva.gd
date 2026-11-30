@@ -68,9 +68,11 @@ func _ready() -> void:
 	ui.update_hud(state)
 	if not state.last_error.is_empty():
 		ui.show_dialog(missions.message("Partida conservada · guardado desactivado", state.last_error + " Puedes explorar, pero esta sesión no sobrescribirá ese archivo.", [missions.option("Elegir personaje y explorar", "select")]), false)
-	elif restored:
-		ui.show_dialog(missions.message("Bienvenido a Nueva Semilla", "Tu partida de Selva está lista. Tu grupo puede continuar explorando y completar sus objetivos pendientes.", [missions.option("Continuar con " + player.hero.capitalize(), "resume"), missions.option("Elegir personaje", "select")]), false)
-	else: select_hero()
+	elif RutaT2.seleccion_inicial and save_enabled:
+		RutaT2.seleccion_inicial = false
+		_on_action("hero:" + RutaT2.personaje)
+	else:
+		select_hero()
 	refresh_markers()
 
 func select_hero() -> void:
@@ -149,6 +151,7 @@ func _on_action(action: String) -> void:
 	if action.begins_with("hero:"):
 		var hero := action.get_slice(":", 1)
 		if not Progress.HEROES.has(hero): return
+		RutaT2.seleccion_inicial = false
 		state.data["hero"] = hero
 		state.data["initialized"] = true
 		player.hero = hero
@@ -221,11 +224,11 @@ func destino_actual() -> String:
 	return "capitana"
 
 func refresh_markers() -> void:
-	var main_targets := [["mateo", "clarita", "ana", "docente", "beto", "rosa"], ["rosa"], ["elena", "service_light", "service_water", "service_school"], ["control", "estibador", "clue_cargo", "clue_manifest", "clue_route"], ["rosa"], ["capitana"]]
+	var objetivo := destino_actual()
 	for point in points:
 		point.visible = point.id != state.data["hero"]
 		point.completed = state.has_flag(point.id)
-		point.marker = "!" if main_targets[state.mission()].has(point.id) else ""
+		point.marker = "!" if point.id == objetivo else ""
 		if state.has_flag(point.id) and point.id.begins_with("clue_"): point.marker = ""
 		if state.has_flag(point.id) and point.id.begins_with("service_"): point.marker = ""
 		if point.id == "trivia" and not state.has_flag("trivia_done"): point.marker = "+"

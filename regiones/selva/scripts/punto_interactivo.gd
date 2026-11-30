@@ -87,9 +87,10 @@ func _draw() -> void:
 			draw_rect(Rect2(-16, -51, 32, 29), Color("#347899"))
 			draw_line(Vector2(-9, -29), Vector2(9, -45), Color("#f4edcf"), 3)
 	if not marker.is_empty():
-		var y := -74.0 + sin(clock * 3) * 3
+		var altura := 70.0 if kind in ["vecino", "historieta", "explorador", "light"] else 48.0
+		var y := -altura - 15.0 + sin(clock * 3) * 1.5
 		draw_circle(Vector2(0, y), 12, Color("#e9c66c") if marker == "!" else Color("#6ebcc0"))
-		draw_string(ThemeDB.fallback_font, Vector2(-4, y + 6), marker, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#173c35"))
+		draw_string(ThemeDB.fallback_font, Vector2(-12, y + 6), marker, HORIZONTAL_ALIGNMENT_CENTER, 24, 18, Color("#173c35"))
 	if highlighted or kind == "bin":
 		var font := ThemeDB.fallback_font
 		var text := ("E · " if highlighted else "") + title

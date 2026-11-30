@@ -782,12 +782,12 @@ func draw_world() -> void:
 			npc_display = "Mara"
 		if hero == "luis" and npc_id == "luis":
 			npc_display = "Guía RUC"
-		world_label(np + Vector2(-46, -108), npc_display + " · " + str(npc["role"]), INK, 13)
+		etiqueta_centrada(np + Vector2(0, -93), npc_display + " · " + str(npc["role"]), INK, 13)
 		if int(npc["stage"]) == level:
 			draw_circle(np + Vector2(0, -132 + sin(elapsed * 4.0) * 3.0), 13, GOLD)
-			world_label(np + Vector2(-4, -127 + sin(elapsed * 4.0) * 3.0), "!", INK, 19)
+			etiqueta_centrada(np + Vector2(0, -127 + sin(elapsed * 4.0) * 3.0), "!", INK, 19)
 		if player.distance_to(np) < 82:
-			world_label(np + Vector2(-25, 27), "[E] HABLAR", CREAM, 14)
+			etiqueta_centrada(np + Vector2(0, 23), "[E] HABLAR", CREAM, 14)
 	# Personaje protagonista y sombra.
 	draw_circle(player + Vector2(0, -4), 15, Color(0.12, 0.25, 0.26, 0.22))
 	var walk_frame: int = [0, 1, 2, 1][int(elapsed * 8.0) % 4] if hero_moving else 1
@@ -797,8 +797,12 @@ func draw_world() -> void:
 	elif facing.y < 0.0:
 		walk_dir = 3
 	draw_hero(hero, Rect2(player.x - 38, player.y - 84, 76, 84), walk_dir, walk_frame)
-	world_label(player + Vector2(-23, -88), hero.to_upper(), CREAM, 14)
+	etiqueta_centrada(player + Vector2(0, -88), hero.to_upper(), CREAM, 14)
 	draw_set_transform(Vector2.ZERO)
+
+func etiqueta_centrada(centro: Vector2, texto: String, color: Color, tam: int) -> void:
+	var ancho := font.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	world_label(centro - Vector2(roundf(ancho / 2), 0), texto, color, tam)
 
 func world_label(where: Vector2, content: String, color: Color, size: int) -> void:
 	draw_string(font, where + Vector2(1, 1), content, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("#182c42"))
