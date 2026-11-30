@@ -124,10 +124,13 @@ func _ready() -> void:
 	music.volume_db = -24.0
 	add_child(music)
 	music.finished.connect(music.play)
-	music.play()
+	if DisplayServer.get_name() != "headless": music.play()
 	has_saved = FileAccess.file_exists(SAVE_PATH)
 	if has_saved:
 		load_game()
+		mode = "ending" if level >= 6 else ""
+	else:
+		select_hero(HEROES.find(RutaT2.personaje))
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -223,11 +226,6 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var code: int = event.keycode
-	# F2 permite probar Tarea 2 sin repetir la Plaza.
-	if code == KEY_F2:
-		if level >= 6: abrir_camino_costa()
-		else:toast("Primero debes completar las cinco misiones de la Plaza con Mateo.") 
-		return
 	if mode == "title":
 		if code == KEY_ENTER or code == KEY_KP_ENTER or code == KEY_SPACE:
 			if not has_saved:
@@ -247,7 +245,7 @@ func _input(event: InputEvent) -> void:
 		elif code in [KEY_3, KEY_KP_3]:
 			select_hero(2)
 		elif code == KEY_ESCAPE:
-			mode = "title"
+			get_tree().change_scene_to_file("res://main.tscn")
 	elif mode == "":
 		if code == KEY_E or code == KEY_ENTER:
 			interact()
@@ -270,7 +268,7 @@ func _input(event: InputEvent) -> void:
 			save_game()
 			toast("Partida guardada")
 		elif code == KEY_N:
-			mode = "title"
+			get_tree().change_scene_to_file("res://main.tscn")
 		elif code == KEY_J:
 			journal_from_pause = true
 			mode = "journal"
@@ -310,8 +308,6 @@ func _input(event: InputEvent) -> void:
 				start_final_game()
 			elif next_event == "end":
 				mode = "ending"
-			elif next_event == "camino_costa":
-				abrir_camino_costa()
 	elif mode == "quiz":
 		if code in [KEY_1, KEY_KP_1]:
 			choose_answer(0)
@@ -334,7 +330,7 @@ func _input(event: InputEvent) -> void:
 			mode = ""
 			open_message("NUEVO COMIENZO", "¡Una nueva oportunidad para emprender! Dirigete a la oficina SUNAT y habla con Mara.", "")
 		elif code in [KEY_ESCAPE, KEY_ENTER]:
-			mode = "title"
+			get_tree().change_scene_to_file("res://main.tscn")
 	queue_redraw()
 
 func interact() -> void:
@@ -459,8 +455,8 @@ func choose_answer(index: int) -> void:
 		if level == 6:
 			open_message(
 				"¡PLAZA COMPLETADA!",
-				information + " ¡Has terminado las cinco misiones de la Plaza! Ahora se desbloquea la Bodega.",
-                "camino_costa"
+				information + " ¡Has terminado las cinco misiones de la Plaza! Completaste el recorrido por las tres regiones.",
+                "end"
 			)
 		elif action == "finish_1":
 			open_message(
@@ -500,8 +496,8 @@ func choose_answer(index: int) -> void:
 			complete_level()
 			open_message(
 				"¡PLAZA COMPLETADA!",
-				information + " ¡Felicitaciones! Has terminado las cinco misiones de la Plaza. Ahora se desbloquea el Nivel 2: Bodega.",
-                "camino_costa"
+				information + " ¡Felicitaciones! Has terminado las cinco misiones de la Plaza. Completaste el recorrido por las tres regiones.",
+                "end"
 			)
 		else:
 			open_message("¡RESPUESTA ACERTADA!", information + " Llega el ultimo desafio.", "final")
@@ -610,7 +606,7 @@ func active_npc_pos() -> Vector2:
 	return player
 
 func play_sound(sound_name: String) -> void:
-	if sounds.has(sound_name):
+	if sounds.has(sound_name) and DisplayServer.get_name() != "headless":
 		sounds[sound_name].play()
 
 func toast(text: String) -> void:
@@ -824,8 +820,8 @@ func multiline(where: Vector2, content: String, size: int, max_chars: int, line_
 
 func draw_hud() -> void:
 	panel(Rect2(12, 12, 551, 112), NAVY, GOLD)
-	write_text(Vector2(27, 38), "TRIBUTA PERU  /  " + hero.to_upper(), 21, GOLD)
-	var level_text := "AVENTURA COMPLETA" if level > 5 else "NIVEL %d  ·  %s" % [level, LEVEL_NAMES[level - 1]]
+	write_text(Vector2(27, 38), "SIERRA  /  " + hero.to_upper(), 21, GOLD)
+	var level_text := "AVENTURA COMPLETA" if level > 5 else "MISIÓN %d  ·  %s" % [level, LEVEL_NAMES[level - 1]]
 	write_text(Vector2(27, 65), level_text, 17, Color("#ffffff"))
 	multiline(Vector2(27, 91), objective(), 15, 59, 18, Color("#c9e9e3"), 2)
 	panel(Rect2(575, 12, 164, 55), NAVY, GOLD)
@@ -928,7 +924,7 @@ func draw_ending() -> void:
 	panel(Rect2(121, 63, 718, 409), NAVY, GOLD, 3.0)
 	draw_texture_rect(tex["logo"], Rect2(446, 83, 70, 70), false)
 	write_text(Vector2(273, 206), "¡EMPRENDEDOR RESPONSABLE!", 29, GOLD)
-	write_text(Vector2(325, 248), "COMPLETASTE LOS 5 NIVELES", 20, CREAM)
+	write_text(Vector2(325, 248), "COMPLETASTE LAS TRES REGIONES", 20, CREAM)
 	write_text(Vector2(336, 291), "Monedas: %d    Estrellas: %d" % [coins, stars], 21, GREEN)
 	multiline(Vector2(270, 331), "Aprendiste sobre SUNAT, RUC, comprobantes, IGV y cultura tributaria.", 17, 47, 25, CREAM, 3)
 	write_text(Vector2(270, 425), "N: volver a jugar   |   ENTER: menu", 17, GOLD)
@@ -947,7 +943,7 @@ func select_hero(index: int) -> void:
 	mode = ""
 	save_game()
 	play_sound("success")
-	open_message("¡HOLA, " + hero.to_upper() + "!", "Bienvenido a Villa Emprende. Explora la ciudad, recoge documentos y visita a María frente a la oficina azul. Habla con Juan en la plaza para descubrir retos extra.", "")
+	open_message("¡HOLA, " + hero.to_upper() + "!", "Llegaste a la Sierra para formalizar tu negocio en Villa Emprende. Explora la ciudad, recoge documentos y visita a María frente a la oficina azul. Habla con Juan en la plaza para descubrir retos extra.", "")
 
 func draw_select() -> void:
 	dim()
@@ -1086,17 +1082,3 @@ func draw_cashier() -> void:
 func toggle_music() -> void:
 	music.stream_paused = not music.stream_paused
 	toast("Música encendida" if not music.stream_paused else "Música en pausa")
-
-
-func abrir_camino_costa() -> void:
-	# La Bodega solo se desbloquea al completar las cinco misiones.
-	if level < 6:
-		toast("¡Completa primero las cinco misiones de la Plaza!")
-		return
-
-	RutaT2.personaje = hero
-	RutaT2.monedas = coins
-	RutaT2.estrellas = stars
-	RutaT2.guardar()
-
-	get_tree().change_scene_to_file("res://scenes/camino_costa.tscn")

@@ -4,12 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://bp2itjpe6l7g8" path="res://sprites/fondo_educativo.jpg" id="2_trrpq"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
-bg_color = Color(1, 0.973, 0.906, 1)
+bg_color = Color(0.992, 0.957, 0.875, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 10
-border_color = Color(0.435, 0.298, 0.827, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 36
 corner_radius_top_right = 36
 corner_radius_bottom_right = 36
@@ -19,204 +19,204 @@ shadow_size = 18
 shadow_offset = Vector2(0, 8)
 
 [sub_resource type="StyleBoxFlat" id="titulo"]
-bg_color = Color(0.435, 0.298, 0.827, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 6
-border_color = Color(0.294, 0.176, 0.6, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
 
 [sub_resource type="StyleBoxFlat" id="n1"]
-bg_color = Color(0.302, 0.588, 1, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.208, 0.412, 0.698, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="h1"]
-bg_color = Color(0.345, 0.675, 1, 1)
+bg_color = Color(0.13, 0.32, 0.42, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.208, 0.412, 0.698, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="p1"]
-bg_color = Color(0.302, 0.588, 1, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 2
-border_color = Color(0.208, 0.412, 0.698, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="d1"]
-bg_color = Color(0.302, 0.588, 1, 0.55)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.211, 0.412, 0.7, 0.55)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="n2"]
-bg_color = Color(1, 0.624, 0.11, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.698, 0.435, 0.075, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="h2"]
-bg_color = Color(1, 0.714, 0.125, 1)
+bg_color = Color(0.13, 0.32, 0.42, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.698, 0.435, 0.075, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="p2"]
-bg_color = Color(1, 0.624, 0.11, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 2
-border_color = Color(0.698, 0.435, 0.075, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="d2"]
-bg_color = Color(1, 0.624, 0.11, 0.55)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.7, 0.436, 0.077, 0.55)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="n3"]
-bg_color = Color(1, 0.42, 0.616, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.698, 0.29, 0.427, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="h3"]
-bg_color = Color(1, 0.482, 0.706, 1)
+bg_color = Color(0.13, 0.32, 0.42, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.698, 0.29, 0.427, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="p3"]
-bg_color = Color(1, 0.42, 0.616, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 2
-border_color = Color(0.698, 0.29, 0.427, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="d3"]
-bg_color = Color(1, 0.42, 0.616, 0.55)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.7, 0.294, 0.431, 0.55)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="nC"]
-bg_color = Color(0.42, 0.796, 0.467, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.29, 0.557, 0.325, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="hC"]
-bg_color = Color(0.482, 0.914, 0.533, 1)
+bg_color = Color(0.13, 0.32, 0.42, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.29, 0.557, 0.325, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="pC"]
-bg_color = Color(0.42, 0.796, 0.467, 1)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 2
-border_color = Color(0.29, 0.557, 0.325, 1)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="dC"]
-bg_color = Color(0.42, 0.796, 0.467, 0.55)
+bg_color = Color(0.063, 0.18, 0.294, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 8
-border_color = Color(0.294, 0.557, 0.327, 0.55)
+border_color = Color(1, 0.82, 0.416, 1)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
@@ -263,7 +263,7 @@ theme_override_constants/separation = 14
 [node name="Titulo" type="Label" parent="Panel/VBox"]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.957, 0.875, 1)
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("titulo")
 text = "⭐ ¡Trivia Tributaria! ⭐"
@@ -274,7 +274,7 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.2, 0.12, 0.42, 1)
+theme_override_colors/font_color = Color(0.063, 0.18, 0.294, 1)
 theme_override_font_sizes/font_size = 28
 text = "Pregunta"
 horizontal_alignment = 1
@@ -285,7 +285,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.957, 0.875, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.8)
@@ -302,7 +302,7 @@ text = "Opción 1"
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.957, 0.875, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.8)
@@ -319,7 +319,7 @@ text = "Opción 2"
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.957, 0.875, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_disabled_color = Color(1, 1, 1, 0.8)
@@ -335,7 +335,7 @@ text = "Opción 3"
 [node name="Resultado" type="Label" parent="Panel/VBox"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.12, 0.42, 1)
+theme_override_colors/font_color = Color(0.063, 0.18, 0.294, 1)
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -346,7 +346,7 @@ custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.957, 0.875, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.35)

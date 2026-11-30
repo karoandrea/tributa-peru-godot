@@ -1,12 +1,8 @@
-[gd_scene format=3 uid="uid://cm7ex507ygcfe"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://brv0oai82kxwu" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://regiones/selva/scripts/acceso_menu.gd" id="1"]
 
-[ext_resource type="Script" path="res://regiones/selva/scripts/acceso_menu.gd" id="2_menu"]
+[node name="Portada" type="Node2D"]
 
-[node name="TributaPeru" type="Node2D" unique_id=190045831]
-texture_filter = 1
-script = ExtResource("1_main")
-
-[node name="AccesoSelva" type="CanvasLayer" parent="."]
-script = ExtResource("2_menu")
+[node name="AccesoSelva" type="Node2D" parent="."]
+script = ExtResource("1")

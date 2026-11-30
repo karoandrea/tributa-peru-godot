@@ -2,6 +2,9 @@ extends Node
 ## Guardado independiente de la Tarea 2 para no sobrescribir el progreso del Nivel 1.
 const PATH := "user://tributa_tarea2.json"
 const RutaT2 := "user://tributa_tarea2_clon.json"
+const ETAPAS := ["res://regiones/selva/escenas/selva.tscn", "res://scenes/camino_costa.tscn",
+	"res://scenes/bodega_t2.tscn", "res://esenas/mundo.tscn", "res://scenes/sierra.tscn"]
+var etapa := 0
 var personaje: String = "juan"
 var monedas: int = 0
 var estrellas: int = 0
@@ -14,7 +17,7 @@ func guardar() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({
-			"personaje": personaje, "monedas": monedas,
+			"etapa": etapa, "personaje": personaje, "monedas": monedas,
 			"estrellas": estrellas, "fondo": fondo,
 			"camino_completado": camino_completado,
 			"bodega_completada": bodega_completada,
@@ -32,6 +35,7 @@ func cargar() -> void:
 	f.close()
 	if not data is Dictionary:
 		return
+	etapa = clampi(int(data.get("etapa", 0)), 0, ETAPAS.size() - 1)
 	personaje = str(data.get("personaje", "juan"))
 	if not ["maria", "juan", "luis"].has(personaje):
 		personaje = "juan"
@@ -44,3 +48,8 @@ func cargar() -> void:
 
 func _ready() -> void:
 	cargar()
+
+func avanzar(destino: int) -> void:
+	etapa = maxi(etapa, destino)
+	guardar()
+	get_tree().change_scene_to_file(ETAPAS[destino])

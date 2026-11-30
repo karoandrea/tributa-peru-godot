@@ -20,17 +20,6 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	var theme := Theme.new()
-	theme.default_font_size = 16
-	var panel_style := box(Color("#183e37"), Color("#628371"))
-	theme.set_stylebox("panel", "PanelContainer", panel_style)
-	for state_name in ["normal", "hover", "pressed", "focus"]:
-		var color := Color("#28574b") if state_name == "normal" else Color("#477763")
-		theme.set_stylebox(state_name, "Button", box(color, Color("#b3ac71")))
-	theme.set_color("font_color", "Button", Color("#fff0c8"))
-	theme.set_color("font_color", "Label", Color("#fff0c8"))
-	theme.set_color("default_color", "RichTextLabel", Color("#f0e6cc"))
-	root.theme = theme
 	var hud := PanelContainer.new()
 	hud.position = Vector2(16, 12)
 	hud.size = Vector2(674, 103)
@@ -39,6 +28,7 @@ func _ready() -> void:
 	hud_box.add_theme_constant_override("separation", 5)
 	hud.add_child(hud_box)
 	hud_title = make_label("SELVA · NUEVA SEMILLA", 20)
+	hud_title.add_theme_color_override("font_color", Color("#ffd16a"))
 	hud_box.add_child(hud_title)
 	hud_objective = make_label("", 15)
 	hud_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -73,6 +63,7 @@ func _ready() -> void:
 	dialog.add_child(content)
 	dialog_title = make_label("", 21)
 	dialog_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog_title.add_theme_color_override("font_color", Color("#ffd16a"))
 	content.add_child(dialog_title)
 	dialog_body = RichTextLabel.new()
 	dialog_body.bbcode_enabled = true
@@ -85,18 +76,6 @@ func _ready() -> void:
 	content.add_child(buttons)
 	var note := make_label("1–3 elegir · Ratón disponible · ENTER continuar · ESC cerrar", 12)
 	content.add_child(note)
-
-func box(fill: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	return style
 
 func make_label(text: String, font_size: int) -> Label:
 	var label := Label.new()

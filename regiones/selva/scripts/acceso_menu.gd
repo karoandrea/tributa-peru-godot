@@ -1,38 +1,20 @@
-extends CanvasLayer
-## Único enlace con el prototipo: un botón visible exclusivamente en su portada.
-var button: Button
+extends Node2D
+
+const LOGO := preload("res://assets/logo.png")
+const NOMBRES := ["Selva", "Costa · Malecón", "Costa · Bodega", "Costa · Negocio", "Sierra"]
 
 func _ready() -> void:
-	layer = 2
-	button = Button.new()
-	button.position = Vector2(709, 495)
-	button.size = Vector2(235, 36)
-	button.text = "Explorar nueva Selva"
-	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 16)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#245749")
-	style.border_color = Color("#e2c47a")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	button.add_theme_stylebox_override("normal", style)
-	button.add_theme_stylebox_override("hover", style)
-	button.add_theme_color_override("font_color", Color("#fff0c8"))
-	add_child(button)
-	button.pressed.connect(open_selva)
-	var costa := button.duplicate(0) as Button
-	costa.position.x -= 245
-	costa.text = "Explorar la Costa"
-	add_child(costa)
-	costa.pressed.connect(func():
-		GameState.reiniciar()
-		get_tree().change_scene_to_file("res://esenas/mundo.tscn")
-	)
-	visible = get_parent().get("mode") == "title"
+	var boton := Button.new()
+	boton.position = Vector2(300, 362)
+	boton.size = Vector2(360, 52)
+	boton.text = "Continuar en " + NOMBRES[RutaT2.etapa] if RutaT2.etapa > 0 else "Entrar a la Selva"
+	add_child(boton)
+	boton.pressed.connect(func(): get_tree().change_scene_to_file(RutaT2.ETAPAS[RutaT2.etapa]))
+	boton.grab_focus()
 
-func _process(_delta: float) -> void:
-	visible = get_parent().get("mode") == "title"
-
-func open_selva() -> void:
-	if get_parent().get("mode") != "title": return
-	get_tree().call_deferred("change_scene_to_file", "res://regiones/selva/escenas/selva.tscn")
+func _draw() -> void:
+	draw_rect(Rect2(0, 0, 960, 540), Color("#102e4b"))
+	draw_texture_rect(LOGO, Rect2(436, 70, 88, 88), false)
+	draw_string(ThemeDB.fallback_font, Vector2(0, 225), "Tributa Perú", HORIZONTAL_ALIGNMENT_CENTER, 960, 54, Color("#ffd16a"))
+	draw_string(ThemeDB.fallback_font, Vector2(0, 273), "La aventura de los tres amigos", HORIZONTAL_ALIGNMENT_CENTER, 960, 25, Color("#fdf4df"))
+	draw_string(ThemeDB.fallback_font, Vector2(0, 322), "1. Selva     →     2. Costa     →     3. Sierra", HORIZONTAL_ALIGNMENT_CENTER, 960, 20, Color("#ffd16a"))

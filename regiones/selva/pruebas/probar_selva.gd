@@ -118,6 +118,7 @@ func run() -> void:
 	# Cargar la escena real, su cámara, interfaz, físicas y los tres personajes.
 	var scene = load("res://regiones/selva/escenas/selva.tscn").instantiate()
 	scene.save_enabled = false
+	scene.costa_scene = "" # Prueba aislada de la señal de viaje.
 	root.add_child(scene)
 	await process_frame
 	await physics_frame

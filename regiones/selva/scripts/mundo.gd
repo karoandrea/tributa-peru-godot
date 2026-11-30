@@ -97,6 +97,13 @@ func _draw() -> void:
 			if (x + y) % 40 == 15: draw_rect(Rect2(x, y, 18, 18), Color("#d3c8a2"))
 	draw_rect(Rect2(970, 575, 150, 48), Color("#517c48"))
 	for x in range(982, 1110, 16): draw_rect(Rect2(x, 586, 7, 7), Color("#e7c46f"))
+	# Glorieta de la plaza: base de piedra, columnas claras y cubierta de tejas.
+	draw_rect(Rect2(974, 607, 124, 10), Color("#9f8b77"))
+	draw_rect(Rect2(980, 601, 112, 7), Color("#e6d5ab"))
+	for x in [988, 1014, 1054, 1080]:
+		draw_rect(Rect2(x, 564, 6, 38), Color("#f5e4bc"))
+	draw_colored_polygon(PackedVector2Array([Vector2(973, 565), Vector2(1036, 536), Vector2(1100, 565)]), Color("#af573d"))
+	draw_rect(Rect2(973, 564, 127, 5), Color("#723f32"))
 	bench(Vector2(1130, 740))
 	bench(Vector2(930, 700))
 	# Río animado y ribera de arena húmeda.
@@ -142,10 +149,10 @@ func path(r: Rect2) -> void:
 		for y in range(int(r.position.y + 10), int(r.end.y - 8), 32):
 			draw_rect(Rect2(x, y, 6, 3), Color("#a78b59"))
 
-func label_at(pos: Vector2, text: String, size: int = 14, color: Color = Color("#fcf0cb")) -> void:
+func label_at(pos: Vector2, text: String, size: int = 14, color: Color = Color("#fdf4df")) -> void:
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	draw_rect(Rect2(pos + Vector2(-6, -size - 3), Vector2(width + 12, size + 10)), Color("#244e3c"))
+	draw_rect(Rect2(pos + Vector2(-6, -size - 3), Vector2(width + 12, size + 10)), Color("#102e4b"))
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 func house(b: Dictionary) -> void:
@@ -174,6 +181,13 @@ func house(b: Dictionary) -> void:
 		draw_rect(w, Color("#326071"))
 		draw_rect(Rect2(x + 19, w.position.y, 4, 35), Color("#d2b982"))
 		draw_rect(Rect2(x, w.position.y + 16, 43, 3), Color("#d2b982"))
+	if b["type"] == "home":
+		# Balcones de madera sobre las fachadas que miran a la plaza.
+		for x in [r.position.x + 20, r.end.x - 76]:
+			draw_rect(Rect2(x, r.position.y + 101, 56, 5), Color("#704737"))
+			draw_rect(Rect2(x, r.position.y + 88, 56, 3), Color("#975e40"))
+			for i in range(0, 56, 8):
+				draw_rect(Rect2(x + i, r.position.y + 90, 3, 12), Color("#80513a"))
 	if b["type"] == "shop":
 		for i in range(8): draw_rect(Rect2(r.position.x - 8 + i * (r.size.x + 16) / 8, r.position.y + 50, (r.size.x + 16) / 8, 20), Color("#e8d6a2") if i % 2 else c.lightened(0.2))
 	if b["type"] == "school":

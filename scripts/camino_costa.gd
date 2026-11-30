@@ -9,9 +9,9 @@ const SUELO := 411.0
 const VELOCIDAD := 260.0
 const GRAVEDAD := 1540.0
 const SALTO := -660.0
-const AZUL := Color("#123854")
-const DORADO := Color("#ffe29a")
-const BLANCO := Color("#fff9eb")
+const AZUL := Color("#102e4b")
+const DORADO := Color("#ffd16a")
+const BLANCO := Color("#fdf4df")
 const COCO := Color("#8e5527")
 
 var fuente: Font
@@ -126,8 +126,7 @@ func _process(delta: float) -> void:
 	cam = clampf(px - 230.0, 0.0, MUNDO - W)
 	if px >= MUNDO - 105.0:
 		RutaT2.camino_completado = true
-		RutaT2.guardar()
-		get_tree().change_scene_to_file("res://scenes/bodega_t2.tscn")
+		RutaT2.avanzar(2)
 		return
 	queue_redraw()
 
@@ -241,9 +240,9 @@ func _draw() -> void:
 	if inicio:
 		rect(Rect2(113, 111, 735, 321), Color("#133c5c"))
 		draw_rect(Rect2(113, 111, 735, 321), DORADO, false, 4)
-		texto(Vector2(204, 162), "¡LA PLAZA QUEDÓ ATRÁS!", 28, DORADO)
+		texto(Vector2(204, 162), "¡BIENVENIDO A LA COSTA!", 28, DORADO)
 		texto(Vector2(169, 216), "MISIÓN: LLEGA A LA BODEGA DE LA COSTA", 21, BLANCO)
 		texto(Vector2(168, 259), "Salta cocos, recoge estrellas de mar y avanza", 20, BLANCO)
 		texto(Vector2(168, 292), "por el malecón. Las estrellas suman puntos.", 20, BLANCO)
-		texto(Vector2(168, 345), "Los retos de la bodega serán DISTINTOS al Nivel 1.", 18, DORADO)
+		texto(Vector2(168, 345), "Cruza el malecón y aprende a llevar tu negocio.", 18, DORADO)
 		texto(Vector2(312, 400), "ENTER PARA COMENZAR", 24, DORADO)

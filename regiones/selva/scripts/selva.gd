@@ -69,7 +69,7 @@ func _ready() -> void:
 	refresh_markers()
 
 func select_hero() -> void:
-	ui.show_dialog(missions.message("Selva · La aventura de los tres amigos", "Una compra escolar abre una aventura de ciudadanía junto al río. Elige a tu protagonista; los tres comparten las mismas oportunidades.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nLas actividades marcadas con + son opcionales.", [missions.option("María", "hero:maria"), missions.option("Juan", "hero:juan"), missions.option("Luis", "hero:luis")]), false)
+	ui.show_dialog(missions.message("Selva · La aventura de los tres amigos", "Nueva Semilla es una ciudad de la selva alta inspirada en Huánuco. Tu primera misión empieza en el barrio, camino al colegio. Elige a tu protagonista; los tres comparten las mismas oportunidades.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nLas actividades marcadas con + son opcionales.", [missions.option("María", "hero:maria"), missions.option("Juan", "hero:juan"), missions.option("Luis", "hero:luis")]), false)
 
 func _process(delta: float) -> void:
 	if ui == null: return
@@ -239,6 +239,11 @@ func request_costa() -> void:
 		travelled = true
 		costa_requested.emit(context)
 	if not costa_scene.is_empty() and ResourceLoader.exists(costa_scene):
+		RutaT2.personaje = context["hero"]
+		RutaT2.monedas = context["coins"]
+		RutaT2.estrellas = context["stars"]
+		RutaT2.etapa = maxi(RutaT2.etapa, 1)
+		RutaT2.guardar()
 		var result := get_tree().change_scene_to_file(costa_scene)
 		if result == OK: return
 	ui.show_dialog(missions.message("Costa · acceso habilitado", "Completaste Selva y habilitaste el viaje. Costa estará disponible próximamente. Mientras tanto, puedes continuar explorando y disfrutar las actividades del barrio."))

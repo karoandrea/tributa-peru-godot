@@ -40,6 +40,6 @@ func dormir():
 	durmiendo = false
 
 	if resultado == GameState.Resultado.COBRO:
-		HUD.mostrar_mensaje("La SUNAT cobró S/ %d. Empieza el mes %d" % [GameState.cobro_mes, GameState.mes], 4.0)
+		HUD.mostrar_mensaje("La municipalidad cobró S/ %d. Empieza el mes %d" % [GameState.cobro_mes, GameState.mes], 4.0)
 	else:
 		HUD.mostrar_mensaje("Día %d" % GameState.dia)

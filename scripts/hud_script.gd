@@ -39,7 +39,7 @@ func cambiar_escena(ruta, duracion = 0.4, con_estadisticas = true):
 	cambiando = false
 
 func _process(_delta):
-	etiqueta.text = "Dinero: S/ %d\nDía: %d/%d   Mes: %d/%d\nStock: %d   Clientes hoy: %d/%d\nCobro a fin de mes: S/ %d" % [
+	etiqueta.text = "COSTA · MI NEGOCIO\nDinero: S/ %d\nDía: %d/%d   Mes: %d/%d\nStock: %d   Clientes hoy: %d/%d\nCobro a fin de mes: S/ %d" % [
 		GameState.dinero,
 		GameState.dia, GameState.DIAS_POR_MES,
 		GameState.mes, GameState.MESES_PARA_GANAR,

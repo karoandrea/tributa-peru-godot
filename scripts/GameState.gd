@@ -12,7 +12,7 @@ var dinero = 100
 var dia = 1
 var mes = 1
 var stock = 10
-var cobro_mes = 500
+var cobro_mes = 90
 var ventas_hoy = 0
 var motivo_fin = ""
 var trivia_hecha_hoy = false
@@ -60,7 +60,7 @@ func reiniciar():
 	dia = 1
 	mes = 1
 	stock = 10
-	cobro_mes = 500
+	cobro_mes = 90
 	ventas_hoy = 0
 	motivo_fin = ""
 	tiene_spawn = false

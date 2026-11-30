@@ -8,10 +8,10 @@ extends Node2D
 const ANCHO := 960.0
 const ALTO := 540.0
 
-const TINTA := Color("#183952")
+const TINTA := Color("#183148")
 const MAR := Color("#196888")
-const CLARO := Color("#fff9ee")
-const DORADO := Color("#fbd581")
+const CLARO := Color("#fdf4df")
+const DORADO := Color("#ffd16a")
 const VERDE := Color("#18744e")
 const ROJO := Color("#a44043")
 
@@ -205,7 +205,7 @@ func _input(event: InputEvent) -> void:
 		if k == KEY_R:
 			get_tree().change_scene_to_file("res://scenes/camino_costa.tscn")
 		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
-			get_tree().change_scene_to_file("res://main.tscn")
+			RutaT2.avanzar(3)
 
 	if k == KEY_ESCAPE and modo != "victoria":
 		get_tree().change_scene_to_file("res://main.tscn")
@@ -1018,7 +1018,7 @@ func _draw() -> void:
 
 			pantalla(
 				"¡BIENVENIDO A LA BODEGA!",
-				"Terminaste el camino del malecón. Ahora deberás revisar comprobantes en 60 segundos, hacer memoria y clasificar documentos. Son retos diferentes a los de la Plaza.",
+				"Terminaste el camino del malecón. Ahora deberás revisar comprobantes en 60 segundos, hacer memoria y clasificar documentos. Después podrás atender tu propio negocio.",
 				"PRESIONA ENTER PARA EMPEZAR"
 			)
 
@@ -1142,6 +1142,6 @@ func _draw() -> void:
 			texto(Vector2(167, 180), "¡TAREA 2 COMPLETADA!", 32, VERDE)
 			texto(Vector2(155, 234), "Detectives + Memoria + Clasificación", 21, MAR)
 			texto(Vector2(222, 288), "PUNTOS EN BODEGA: %d" % puntos, 25, TINTA)
-			texto(Vector2(152, 341), "Siguiente destino: SUNAT (Nivel 3).", 21, TINTA)
+			texto(Vector2(152, 341), "Siguiente destino: tu negocio en la Costa.", 21, TINTA)
 			texto(Vector2(140, 394), "¡Has superado los tres minijuegos!", 19, MAR)
-			texto(Vector2(181, 450), "ENTER: volver al mapa · R: repetir camino", 17, MAR)
+			texto(Vector2(181, 450), "ENTER: abrir tu negocio · R: repetir camino", 17, MAR)
