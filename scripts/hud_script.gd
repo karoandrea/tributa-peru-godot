@@ -9,6 +9,12 @@ var cambiando = false
 
 func _ready():
 	oscuro.modulate.a = 0.0
+	hide()
+	get_tree().scene_changed.connect(_actualizar_visibilidad)
+
+func _actualizar_visibilidad():
+	var escena = get_tree().current_scene
+	visible = escena != null and escena.scene_file_path.begins_with("res://esenas/")
 
 func fundir_a_negro(duracion = 0.6):
 	var t = create_tween()

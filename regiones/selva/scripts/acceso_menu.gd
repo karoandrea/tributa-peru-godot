@@ -20,10 +20,18 @@ func _ready() -> void:
 	button.add_theme_color_override("font_color", Color("#fff0c8"))
 	add_child(button)
 	button.pressed.connect(open_selva)
-	button.visible = get_parent().get("mode") == "title"
+	var costa := button.duplicate(0) as Button
+	costa.position.x -= 245
+	costa.text = "Explorar la Costa"
+	add_child(costa)
+	costa.pressed.connect(func():
+		GameState.reiniciar()
+		get_tree().change_scene_to_file("res://esenas/mundo.tscn")
+	)
+	visible = get_parent().get("mode") == "title"
 
 func _process(_delta: float) -> void:
-	button.visible = get_parent().get("mode") == "title"
+	visible = get_parent().get("mode") == "title"
 
 func open_selva() -> void:
 	if get_parent().get("mode") != "title": return
