@@ -16,6 +16,7 @@ QUÉ CONTIENE ESTA VERSIÓN
 - NUEVO: Diario de misiones, aprendizajes y actividades completadas.
 - NUEVO: Melodía original generada para esta demo; tecla M para silenciar.
 - Guardado local automático y manual. No necesita internet.
+- NUEVO: minijuego automático en el emprendimiento elegido de la Región 2.
 
 PASOS PARA ABRIRLO
 1. Descomprime el ZIP COMPLETO en una carpeta distinta del proyecto anterior.
@@ -84,6 +85,15 @@ assets/heroes/*.png           Sprites de los tres personajes (PNG RGBA).
 assets/*.png                  Tiles, edificios, objetos, interfaz.
 assets/*.wav                  Música y efectos de sonido.
 VISTA_PREVIA_NUEVA.png        Diseño ilustrativo del juego (no captura real).
+
+REGIÓN 2 — LA CAJA DEL EMPRENDEDOR
+Al acercarte al establecimiento seleccionado se inicia automáticamente
+un reto de tres clientes. Calcula el vuelto correcto en cada pedido con
+las teclas 1, 2 o 3, o haciendo clic. Con dos respuestas correctas de
+tres, recibes S/ 300 de capital una sola vez. Puedes repetir el reto
+para practicar: al terminar, aléjate del local y vuelve a acercarte.
+El minijuego dibuja su interfaz con primitivas de Godot; no necesita
+archivos de imagen adicionales.
 
 VALIDACIÓN
 Este paquete se revisó en cuanto a estructura, recursos y referencias

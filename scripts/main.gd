@@ -62,6 +62,12 @@ var last_achievement: String = ""
 var cashier_feedback: String = ""
 var music: AudioStreamPlayer
 
+# Estado persistente de la Región 2.
+var region2_business: String = ""
+var region2_capital: int = 0
+var region2_game_rewarded: bool = false
+var region2_entering: bool = false
+var pending_region2_notice: bool = false
 
 const LEVEL_NAMES := [
 	"La plaza de los tributos",
@@ -128,6 +134,14 @@ func _ready() -> void:
 	has_saved = FileAccess.file_exists(SAVE_PATH)
 	if has_saved:
 		load_game()
+
+	if pending_region2_notice:
+		open_message(
+			"¡REGIÓN 2 DESBLOQUEADA!",
+			"¡Completaste el Camino Costa y los tres retos de la Bodega Costera! Ahora puedes viajar libremente entre Villa Emprende y la Región 2. Dirígete a la salida este para continuar.",
+			""
+		)
+
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -179,6 +193,8 @@ func try_move(step: Vector2) -> void:
 		if pbox.intersects(Rect2(t + Vector2(23, 49), Vector2(19, 17))):
 			return
 	player = new_pos
+	if level >= 6 and not region2_entering and player.x >= 1840.0 and player.y >= 580.0 and player.y <= 735.0:
+		abrir_camino_costa()
 
 func check_coin_pickup() -> void:
 	# Seis monedas escondidas en la plaza; su recogida se guarda automaticamente.
@@ -194,6 +210,10 @@ func check_coin_pickup() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
+		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and mode != "title" and Rect2(802, 500, 146, 30).has_point(event.position):
+			restart_from_level_one()
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and mode == "quiz":
 			var mp: Vector2 = event.position
 			for i in range(quiz_options.size()):
@@ -232,8 +252,6 @@ func _input(event: InputEvent) -> void:
 		if code == KEY_ENTER or code == KEY_KP_ENTER or code == KEY_SPACE:
 			if not has_saved:
 				mode = "select"
-			elif level >= 6:
-				mode = "ending"
 			else:
 				mode = ""
 		elif code == KEY_N:
@@ -458,9 +476,9 @@ func choose_answer(index: int) -> void:
 
 		if level == 6:
 			open_message(
-				"¡PLAZA COMPLETADA!",
-				information + " ¡Has terminado las cinco misiones de la Plaza! Ahora se desbloquea la Bodega.",
-                "camino_costa"
+				"¡REGIÓN 2 DESBLOQUEADA!",
+				information + " ¡Has completado las cinco misiones de Villa Emprende! Se ha abierto el camino hacia la Región 2. Busca la salida al este de la ciudad.",
+                ""
 			)
 		elif action == "finish_1":
 			open_message(
@@ -500,8 +518,8 @@ func choose_answer(index: int) -> void:
 			complete_level()
 			open_message(
 				"¡PLAZA COMPLETADA!",
-				information + " ¡Felicitaciones! Has terminado las cinco misiones de la Plaza. Ahora se desbloquea el Nivel 2: Bodega.",
-                "camino_costa"
+				information + " ¡Felicitaciones! Has completado las cinco misiones de Villa Emprende. Se ha abierto el camino hacia la Región 2. Busca la salida al este de la ciudad.",
+                ""
 			)
 		else:
 			open_message("¡RESPUESTA ACERTADA!", information + " Llega el ultimo desafio.", "final")
@@ -599,7 +617,12 @@ func objective() -> String:
 				return "Recoge la carpeta en la avenida central."
 			return "Habla con Mateo en el festival: %d/2 retos." % final_index
 		_:
-			return "¡Completaste las cinco etapas educativas!"
+			if not RutaT2.camino_completado:
+				return "Camina hacia la salida este para iniciar el Camino Costa."
+			elif not RutaT2.bodega_completada:
+				return "El Camino Costa está completado. Continúa hacia la Bodega Costera."
+			else:
+				return "¡Regiones disponibles! Camina hacia la salida este para entrar en la Región 2."
 
 func active_npc_pos() -> Vector2:
 	if level > 5:
@@ -631,7 +654,11 @@ func save_game() -> void:
 		"hero": hero,
 		"side_tasks": side_tasks,
 		"delivery_active": delivery_active,
-		"delivery_seconds": delivery_seconds
+		"delivery_seconds": delivery_seconds,
+		"region2_business": region2_business,
+		"region2_capital": region2_capital,
+		"region2_game_rewarded": region2_game_rewarded,
+		"main_scene_path": get_tree().current_scene.scene_file_path if get_tree().current_scene != null else "res://scenes/main.tscn"
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file != null:
@@ -662,6 +689,27 @@ func load_game() -> void:
 	side_tasks = data.get("side_tasks", {})
 	delivery_active = bool(data.get("delivery_active", false))
 	delivery_seconds = float(data.get("delivery_seconds", 0.0))
+	region2_business = str(data.get("region2_business", ""))
+	region2_capital = int(data.get("region2_capital", 0))
+	region2_game_rewarded = bool(data.get("region2_game_rewarded", false))
+	if bool(data.get("restart_to_level1", false)):
+		reset_game()
+		mode = "select"
+		return
+	if bool(data.get("return_to_region1", false)):
+		player = Vector2(1810.0, 655.0)
+		mode = ""
+
+		# Mostrar el aviso únicamente si la Bodega ya fue completada.
+		pending_region2_notice = RutaT2.bodega_completada
+
+		# El regreso solo debe ejecutarse una vez.
+		data.erase("return_to_region1")
+
+		var output := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		if output != null:
+			output.store_string(JSON.stringify(data))
+			output.close()
 
 func reset_game() -> void:
 	level = 1
@@ -678,6 +726,10 @@ func reset_game() -> void:
 	side_tasks.clear()
 	delivery_active = false
 	delivery_seconds = 0.0
+	region2_business = ""
+	region2_capital = 0
+	region2_game_rewarded = false
+	region2_entering = false
 	has_saved = false
 	# Se guarda solo cuando el jugador escoge su personaje.
 
@@ -728,6 +780,19 @@ func draw_world() -> void:
 	draw_circle(Vector2(911, 255), 24.0, Color("#6fcfe0"))
 	draw_circle(Vector2(911, 255), 7.0, Color("#e0f7e7"))
 	world_label(Vector2(858, 342), "PLAZA EMPRENDE", Color("#325b65"), 15)
+	# Salida visible hacia la nueva ciudad; solo aparece al completar las cinco misiones.
+	if level >= 6:
+		draw_rect(Rect2(1800, 548, 112, 62), Color("#174d60"))
+		draw_rect(Rect2(1800, 548, 112, 62), GOLD, false, 3.0)
+
+		var exit_label := "CAMINO COSTA"
+		if RutaT2.camino_completado and not RutaT2.bodega_completada:
+			exit_label = "BODEGA COSTERA"
+		elif RutaT2.bodega_completada:
+			exit_label = "REGIÓN 2"
+
+		world_label(Vector2(1808, 574), exit_label, CREAM, 13)
+		world_label(Vector2(1814, 595), "SALIDA  →", GOLD, 13)
 	for b in buildings:
 		var bp: Vector2 = b["pos"]
 		if Rect2(bp, Vector2(256, 220)).intersects(Rect2(camera, Vector2(SW, SH))):
@@ -825,7 +890,7 @@ func multiline(where: Vector2, content: String, size: int, max_chars: int, line_
 func draw_hud() -> void:
 	panel(Rect2(12, 12, 551, 112), NAVY, GOLD)
 	write_text(Vector2(27, 38), "TRIBUTA PERU  /  " + hero.to_upper(), 21, GOLD)
-	var level_text := "AVENTURA COMPLETA" if level > 5 else "NIVEL %d  ·  %s" % [level, LEVEL_NAMES[level - 1]]
+	var level_text := "REGIÓN 2 DESBLOQUEADA" if level >= 6 else "NIVEL %d  ·  %s" % [level, LEVEL_NAMES[level - 1]]
 	write_text(Vector2(27, 65), level_text, 17, Color("#ffffff"))
 	multiline(Vector2(27, 91), objective(), 15, 59, 18, Color("#c9e9e3"), 2)
 	panel(Rect2(575, 12, 164, 55), NAVY, GOLD)
@@ -848,6 +913,9 @@ func draw_hud() -> void:
 	draw_circle(pmini, 4.5, Color("#ec4448"))
 	panel(Rect2(14, 505, 682, 27), NAVY, Color("#5e8299"), 1)
 	write_text(Vector2(25, 524), "WASD: moverse    E: hablar    J: diario    H: pista    K: guardar    ESC: pausa", 14, CREAM)
+	if mode != "title":
+		panel(Rect2(802, 500, 146, 30), Color("#7b3038"), GOLD, 2)
+		write_text(Vector2(814, 520), "VOLVER AL NIVEL 1", 12, CREAM)
 	if delivery_active and mode != "title":
 		panel(Rect2(576, 76, 164, 44), NAVY, GOLD)
 		write_text(Vector2(588, 103), "ENTREGA: %ds" % int(ceil(delivery_seconds)), 16, GOLD)
@@ -1088,15 +1156,46 @@ func toggle_music() -> void:
 	toast("Música encendida" if not music.stream_paused else "Música en pausa")
 
 
+func restart_from_level_one() -> void:
+	reset_game()
+	mode = "select"
+	toast("Partida reiniciada. Elige tu personaje para comenzar.")
+	queue_redraw()
+
 func abrir_camino_costa() -> void:
-	# La Bodega solo se desbloquea al completar las cinco misiones.
 	if level < 6:
-		toast("¡Completa primero las cinco misiones de la Plaza!")
+		toast("¡Completa primero las cinco misiones de Villa Emprende!")
 		return
 
-	RutaT2.personaje = hero
-	RutaT2.monedas = coins
-	RutaT2.estrellas = stars
-	RutaT2.guardar()
+	if region2_entering:
+		return
 
-	get_tree().change_scene_to_file("res://scenes/camino_costa.tscn")
+	region2_entering = true
+
+	# Sincronizar el personaje seleccionado con la Tarea 2.
+	RutaT2.personaje = hero
+
+	if region2_capital <= 0:
+		region2_capital = 5000
+
+	RutaT2.guardar()
+	save_game()
+
+	var destino := "res://scenes/camino_costa.tscn"
+
+	if RutaT2.camino_completado:
+		if RutaT2.bodega_completada:
+			destino = "res://scenes/region2.tscn"
+		else:
+			destino = "res://scenes/bodega_t2.tscn"
+
+	if not ResourceLoader.exists(destino):
+		region2_entering = false
+		toast("No se encontró la escena: " + destino)
+		return
+
+	var error := get_tree().change_scene_to_file(destino)
+
+	if error != OK:
+		region2_entering = false
+		toast("No se pudo abrir la siguiente escena.")
