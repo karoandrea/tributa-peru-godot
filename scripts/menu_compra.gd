@@ -13,8 +13,8 @@ func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
 
-	btn_pequeno.text = "Comprar %d unidades (S/ %d)" % [PACK_PEQUENO.cantidad, PACK_PEQUENO.costo]
-	btn_grande.text = "Comprar %d unidades (S/ %d)" % [PACK_GRANDE.cantidad, PACK_GRANDE.costo]
+	btn_pequeno.text = "Comprar %d canastas (S/ %d)" % [PACK_PEQUENO.cantidad, PACK_PEQUENO.costo]
+	btn_grande.text = "Comprar %d canastas (S/ %d)" % [PACK_GRANDE.cantidad, PACK_GRANDE.costo]
 
 	btn_pequeno.pressed.connect(_comprar.bind(PACK_PEQUENO))
 	btn_grande.pressed.connect(_comprar.bind(PACK_GRANDE))
@@ -23,13 +23,13 @@ func _ready():
 
 func _comprar(pack):
 	if GameState.comprar(pack.cantidad, pack.costo):
-		mensaje.text = "Compraste %d unidades" % pack.cantidad
+		mensaje.text = "Compraste %d canastas" % pack.cantidad
 	else:
 		mensaje.text = "No te alcanza el dinero"
 	_actualizar()
 
 func _actualizar():
-	info.text = "Dinero: S/ %d     Stock: %d" % [GameState.dinero, GameState.stock]
+	info.text = "Dinero: S/ %d     Canastas: %d" % [GameState.dinero, GameState.stock]
 
 func _cerrar():
 	get_tree().paused = false

@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-const VELOCIDAD = 150.0
+const VELOCIDAD = 195.0
 @onready var animacion = $AnimatedSprite2D
 
 func _ready() -> void:
@@ -23,7 +23,12 @@ func _ready() -> void:
 		cuadros.add_frame(reposo, quieto)
 	animacion.sprite_frames = cuadros
 	animacion.animation = "abajo"
-	animacion.scale = Vector2(1.8, 1.8)
+	# Los tres escenarios escalan el nodo contenedor de forma diferente.
+	# Sitúa los pies sobre el cuerpo físico y conserva la proporción del atlas.
+	animacion.global_rotation = 0
+	animacion.global_scale = Vector2.ONE * 0.54
+	animacion.global_position = global_position + Vector2(0,-23)
+	$Camera2D.zoom = Vector2.ONE * 1.42
 
 func _physics_process(_delta):
 	var dir = Input.get_vector("IZQUIERDA", "DERECHA", "ARRIBA", "ABAJO")

@@ -2,6 +2,7 @@ extends Control
 
 var terreno := Rect2()
 var sitios := PackedVector2Array()
+var rotulos: Array[String] = []
 var jugador := Vector2.ZERO
 var destino := Vector2.ZERO
 var nombre := ""
@@ -42,3 +43,9 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([fin, fin-dir*10+dir.orthogonal()*4, fin-dir*10-dir.orthogonal()*4]), oro)
 	draw_arc(fin, 5, 0, TAU, 18, oro, 2)
 	draw_circle(inicio, 4, Color.WHITE)
+	for i in mini(rotulos.size(),sitios.size()):
+		var pos := proyectar(sitios[i],limites)
+		var ancho := ThemeDB.fallback_font.get_string_size(rotulos[i],HORIZONTAL_ALIGNMENT_LEFT,-1,10).x
+		var base := Vector2(clampf(pos.x-ancho/2,8,size.x-ancho-8),pos.y-6 if pos.y>49 else pos.y+13)
+		draw_rect(Rect2(base-Vector2(2,10),Vector2(ancho+4,13)),Color("#102e4b"))
+		draw_string(ThemeDB.fallback_font,base,rotulos[i],HORIZONTAL_ALIGNMENT_LEFT,-1,10,oro if rotulos[i]==nombre else Color.WHITE)

@@ -14,6 +14,7 @@ var mes = 1
 var stock = 10
 var cobro_mes = 90
 var ventas_hoy = 0
+var recibos_hoy: Array[Vector2i] = []
 var motivo_fin = ""
 var trivia_hecha_hoy = false
 
@@ -21,11 +22,13 @@ var trivia_hecha_hoy = false
 var tiene_spawn = false
 var spawn_pos = Vector2.ZERO
 
-func vender(precio) -> bool:
+func vender(precio: int, pago: int = -1) -> bool:
 	if stock <= 0 or ventas_hoy >= CLIENTES_POR_DIA:
 		return false
 	stock -= 1
 	ventas_hoy += 1
+	var recibido := precio if pago < 0 else pago
+	recibos_hoy.append(Vector2i(recibido, recibido - precio))
 	dinero += precio
 	return true
 
@@ -38,6 +41,7 @@ func comprar(cantidad, costo) -> bool:
 
 func pasar_dia() -> Resultado:
 	ventas_hoy = 0
+	recibos_hoy.clear()
 	trivia_hecha_hoy = false  
 	dia += 1
 	if dia <= DIAS_POR_MES:
@@ -62,6 +66,7 @@ func reiniciar():
 	stock = 10
 	cobro_mes = 90
 	ventas_hoy = 0
+	recibos_hoy.clear()
 	motivo_fin = ""
 	tiene_spawn = false
 	trivia_hecha_hoy = false

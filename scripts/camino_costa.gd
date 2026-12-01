@@ -229,7 +229,7 @@ func _draw() -> void:
 		var frame: int = 1 + int(distancia_pasos / 9.0) % 8 if avatar_camino else 0
 		var row: int = 1 if dir_izq else 2
 		var tint: Color = Color(1, 1, 1, 0.45) if invulnerable > 0.0 and int(tiempo * 13.0) % 2 == 0 else Color.WHITE
-		draw_texture_rect_region(sprite, Rect2(px - cam - 33.0, pies - 78.0, 66, 78), Rect2(frame * 96, row * 96, 96, 96), tint)
+		draw_texture_rect_region(sprite, Rect2(px - cam - 45.0, pies - 90.0, 90, 90), Rect2(frame * 96, row * 96, 96, 96), tint)
 	rect(Rect2(0, 0, W, 64), AZUL)
 	texto(Vector2(22, 30), "TRIBUTA PERÚ  /  CAMINO A LA BODEGA", 21, DORADO)
 	texto(Vector2(22, 55), "♥ %d    ★ %d recolectadas    +10 por cada estrella" % [vidas, recogidas.size()], 16, BLANCO)

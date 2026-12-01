@@ -12,6 +12,18 @@ var cambiando = false
 
 
 func _ready():
+	var fondo := StyleBoxFlat.new()
+	fondo.bg_color = Color("#102e4b")
+	fondo.set_content_margin_all(8)
+	etiqueta.add_theme_stylebox_override("normal", fondo)
+	etiqueta.position = Vector2(10,10)
+	mensaje.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	mensaje.offset_left = 15
+	mensaje.offset_right = -15
+	mensaje.offset_top = -53
+	mensaje.offset_bottom = -8
+	mensaje.scale = Vector2.ONE
+	mensaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(mapa)
 	mapa.hide()
 	oscuro.modulate.a = 0.0
@@ -29,15 +41,25 @@ func _actualizar_visibilidad():
 		var archivo: String = escena.scene_file_path.get_file()
 		var rutas: Dictionary = {"mundo.tscn": {"Tienda":"Area2D", "Proveedor":"Proveedor", "Casa":"Area2D2"},
 			"tienda.tscn":{"Mostrador":"Mostrador", "Salida":"Area2D"}, "casa.tscn":{"Cama":"Area_cama","Salida":"Area2D"}}[archivo]
+		mapa.rotulos.clear()
 		mapa.sitios.clear()
 		mapa.terreno = Rect2(avatar.global_position, Vector2.ONE)
 		for sitio in rutas:
 			var pos: Vector2 = escena.get_node(rutas[sitio] + "/CollisionShape2D").global_position
 			destinos[sitio] = pos
 			mapa.sitios.append(pos)
+			mapa.rotulos.append(sitio)
+			var senal := preload("res://scripts/senal_costa.gd").new()
+			senal.puerta = sitio in ["Tienda","Casa","Salida"]
+			senal.titulo = {"Tienda":"ENTRADA · MI TIENDA","Casa":"ENTRADA · MI CASA","Salida":"SALIDA","Proveedor":"PROVEEDOR","Mostrador":"CAJA · ATENDER","Cama":"DESCANSAR"}[sitio]
+			escena.add_child(senal)
+			senal.global_position = pos
+			senal.z_index = 12
 			mapa.terreno = mapa.terreno.expand(pos)
 		mapa.terreno = mapa.terreno.grow(45)
 		mapa.show()
+		if archivo == "mundo.tscn":
+			mostrar_mensaje("Las puertas con flecha dorada permiten entrar. Busca tu tienda en el mapa.",5.0)
 	visible = escena != null and escena.scene_file_path.begins_with("res://esenas/")
 
 func fundir_a_negro(duracion = 0.6):
@@ -73,7 +95,7 @@ func _process(_delta):
 		else:
 			objetivo = "Cama" if descansar else "Salida"
 		mapa.ubicar(avatar.global_position, destinos[objetivo], objetivo)
-	etiqueta.text = "COSTA · MI NEGOCIO\nDinero: S/ %d\nDía: %d/%d   Mes: %d/%d\nStock: %d   Clientes hoy: %d/%d\nCobro a fin de mes: S/ %d" % [
+	etiqueta.text = "COSTA · MI NEGOCIO\nDinero: S/ %d\nDía: %d/%d   Mes: %d/%d\nCanastas: %d   Clientes hoy: %d/%d\nCobro a fin de mes: S/ %d" % [
 		GameState.dinero,
 		GameState.dia, GameState.DIAS_POR_MES,
 		GameState.mes, GameState.MESES_PARA_GANAR,

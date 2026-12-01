@@ -1,0 +1,242 @@
+extends CanvasLayer
+## Una unidad de stock representa la canasta completa de un cliente.
+signal terminado(vendido: bool, detalle: String)
+const PAPEL := Color("#fff1cf")
+const TINTA := Color("#143748")
+const MAR := Color("#176879")
+const ORO := Color("#ffd273")
+const CORAL := Color("#ff9d82")
+const NOMBRES := ["Arroz", "Limón", "Caballa"]
+const PRECIOS := [4,2,5]
+const MONEDAS := [1,2,5,10]
+const CLIENTES := ["Rosa", "Diego", "Valeria"]
+const RETRATOS := [preload("res://assets/mision/vecinos/rosa.png"), preload("res://assets/mision/vecinos/diego.png"), preload("res://assets/mision/vecinos/valeria.png")]
+enum Paso { PEDIDO, VUELTO, BOLETA, ARQUEO }
+var paso := Paso.PEDIDO
+var pedido := [1,1,1]
+var empacado := [0,0,0]
+var historial: Array[int] = []
+var saldo_caja := [4,3,2,2]
+var total := 0
+var pago := 0
+var vuelto := 0
+var cliente := 0
+var declarado := ""
+var errores := 0
+var reloj := 0.0
+var cerrado := false
+var aviso := ""
+var lienzo := Control.new()
+var acciones := Control.new()
+
+func _ready() -> void:
+	layer = 15
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	cliente = GameState.ventas_hoy
+	var variante: int = (cliente + GameState.dia + GameState.mes) % 3
+	for i in 3:
+		pedido[i] = 1 + int(i == variante) + int(GameState.mes >= 2 and i == (variante+1)%3) + int(GameState.mes == 3 and cliente == i)
+		total += pedido[i] * PRECIOS[i]
+	pago = 30 if total <= 20 else 50
+	add_child(lienzo)
+	lienzo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lienzo.draw.connect(dibujar)
+	lienzo.add_child(acciones)
+	get_tree().paused = true
+	configurar()
+
+func boton(t: String, caja: Rect2, accion: Callable) -> void:
+	var b := Button.new()
+	b.text = t
+	b.position = caja.position
+	b.size = caja.size
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size",17)
+	b.pressed.connect(accion)
+	acciones.add_child(b)
+
+func configurar() -> void:
+	for b in acciones.get_children():
+		acciones.remove_child(b)
+		b.queue_free()
+	boton("Salir · Esc",Rect2(785,22,131,43),cerrar.bind(false,"Pedido pendiente. Puedes volver a atenderlo."))
+	if paso == Paso.PEDIDO:
+		for i in 3: boton("%d   %s  +" % [i+1,NOMBRES[i]],Rect2(324+i*191,294,168,46),elegir.bind(i))
+	elif paso == Paso.VUELTO:
+		for i in 4: boton("%d   S/ %d" % [i+1,MONEDAS[i]],Rect2(325+i*140,294,124,46),elegir.bind(i))
+	if paso == Paso.ARQUEO:
+		for i in 10:
+			boton(str(i),Rect2(325+(i%5)*58,282+floori(i/5.0)*42,52,38),digito.bind(i))
+	if paso != Paso.BOLETA:
+		boton("Deshacer", Rect2(326,391,158,50),deshacer)
+	boton(["Entregar canasta","Entregar vuelto","Sellar boleta","Cerrar el turno"][paso], Rect2(530,391,268,50),confirmar)
+	lienzo.queue_redraw()
+
+func elegir(i: int) -> void:
+	if cerrado: return
+	if paso == Paso.PEDIDO and i < 3:
+		if empacado[i] >= 5: return
+		empacado[i] += 1
+	elif paso == Paso.VUELTO and i < 4:
+		if saldo_caja[i] == 0: return
+		saldo_caja[i] -= 1
+		vuelto += MONEDAS[i]
+	else: return
+	historial.append(i)
+	aviso = ""
+	lienzo.queue_redraw()
+
+func digito(n: int) -> void:
+	if declarado.length()<3:
+		declarado += str(n)
+		aviso = ""
+
+func deshacer() -> void:
+	if paso == Paso.ARQUEO:
+		declarado = declarado.left(-1)
+		return
+	if cerrado or historial.is_empty(): return
+	var i: int = historial.pop_back()
+	if paso == Paso.PEDIDO: empacado[i] -= 1
+	elif paso == Paso.VUELTO:
+		saldo_caja[i] += 1
+		vuelto -= MONEDAS[i]
+	lienzo.queue_redraw()
+
+func invalidar(texto: String) -> void:
+	errores += 1
+	aviso = texto
+	if errores >= 3: cerrar(false,"El cliente pidió rehacer el pedido. Reintenta desde el mostrador.")
+
+func turno_boleta() -> int:
+	return floori(reloj / intervalo()) % 3
+
+func intervalo() -> float:
+	return 2.15 - 0.22 * (GameState.mes-1)
+
+func confirmar() -> void:
+	if cerrado: return
+	match paso:
+		Paso.PEDIDO:
+			if empacado != pedido:
+				invalidar("Revisa las cantidades de la lista.")
+				return
+			paso = Paso.VUELTO
+		Paso.VUELTO:
+			if vuelto != pago-total:
+				invalidar("El vuelto debe ser el pago menos el total.")
+				return
+			paso = Paso.BOLETA
+			reloj = 0
+		Paso.BOLETA:
+			if turno_boleta() != (cliente+GameState.dia)%3:
+				invalidar("Comprueba el cliente y el total antes de sellar.")
+				return
+			if cliente+1 < GameState.CLIENTES_POR_DIA:
+				registrar_venta()
+				return
+			paso = Paso.ARQUEO
+		Paso.ARQUEO:
+			var ventas := total
+			for recibo in GameState.recibos_hoy: ventas += recibo.x-recibo.y
+			if declarado.is_empty() or declarado.to_int()!=ventas:
+				declarado = ""
+				invalidar("Suma los pagos y resta los vueltos de los tres clientes.")
+			else: registrar_venta()
+			return
+	historial.clear()
+	aviso = ""
+	configurar()
+
+func registrar_venta() -> void:
+	var propina := maxi(0,3-errores)
+	if GameState.vender(total,pago):
+		GameState.dinero += propina
+		cerrar(true,"Boleta emitida · venta S/ %d + propina S/ %d." % [total,propina])
+	else: cerrar(false,"La caja no pudo registrar la venta.")
+
+func cerrar(ok: bool, detalle: String) -> void:
+	if cerrado: return
+	cerrado = true
+	hide()
+	get_tree().paused = false
+	terminado.emit(ok,detalle)
+	queue_free()
+
+func _process(delta: float) -> void:
+	if paso == Paso.BOLETA: reloj += delta
+	lienzo.queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if cerrado or not event is InputEventKey or not event.pressed or event.echo: return
+	get_viewport().set_input_as_handled()
+	var teclas := [KEY_1,KEY_2,KEY_3,KEY_4]
+	if paso == Paso.ARQUEO and event.keycode >= KEY_0 and event.keycode <= KEY_9: digito(event.keycode-KEY_0)
+	elif paso == Paso.ARQUEO and event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9: digito(event.keycode-KEY_KP_0)
+	elif event.keycode in teclas: elegir(teclas.find(event.keycode))
+	elif event.keycode == KEY_BACKSPACE: deshacer()
+	elif event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]: confirmar()
+	elif event.keycode == KEY_ESCAPE: cerrar(false,"Pedido pendiente. Puedes volver a atenderlo.")
+
+func texto(x: float,y: float,t: String,tam: int,color: Color=PAPEL) -> void:
+	lienzo.draw_string(ThemeDB.fallback_font,Vector2(x,y),t,HORIZONTAL_ALIGNMENT_LEFT,-1,tam,color)
+
+func producto(i: int,p: Vector2) -> void:
+	match i:
+		0:
+			lienzo.draw_colored_polygon(PackedVector2Array([p+Vector2(-15,-23),p+Vector2(14,-23),p+Vector2(22,18),p+Vector2(-22,18)]),Color("#e0b480"))
+			lienzo.draw_line(p+Vector2(-14,-17),p+Vector2(14,-17),TINTA,3)
+			for j in 4: lienzo.draw_line(p+Vector2(-9+j*5,5),p+Vector2(-6+j*5,0),PAPEL,3)
+		1:
+			lienzo.draw_circle(p,19,Color("#b1c85b"))
+			lienzo.draw_line(p+Vector2(0,-16),p+Vector2(12,-25),Color("#568556"),6)
+		2:
+			lienzo.draw_colored_polygon(PackedVector2Array([p+Vector2(-26,-13),p+Vector2(-26,13),p+Vector2(-9,0)]),Color("#78b4bf"))
+			lienzo.draw_circle(p,16,Color("#8ac1c5"))
+			lienzo.draw_circle(p+Vector2(7,-4),3,TINTA)
+
+func dibujar() -> void:
+	if cerrado: return
+	lienzo.draw_rect(Rect2(Vector2.ZERO,lienzo.size),TINTA)
+	texto(45,54,"Bodega del malecón",32,ORO)
+	texto(46,96,"Cliente %d de 3   ·   Mes %d   ·   %s" % [cliente+1,GameState.mes,["Preparar el pedido","Cuadrar la caja","Emitir el comprobante","Arqueo del turno"][paso]],19)
+	lienzo.draw_rect(Rect2(46,121,245,332),PAPEL)
+	lienzo.draw_texture_rect_region(RETRATOS[cliente],Rect2(105,132,112,112),Rect2(0,0,256,256))
+	texto(72,265,CLIENTES[cliente]+" · Pedido",21,TINTA)
+	for i in 3: texto(72,301+i*31,"%d × %s   ·   S/ %d c/u" % [pedido[i],NOMBRES[i],PRECIOS[i]],16,TINTA)
+	texto(72,422,"Total    S/ %d" % total,23,TINTA)
+	lienzo.draw_rect(Rect2(307,121,607,332),MAR)
+	match paso:
+		Paso.PEDIDO:
+			texto(327,165,"Arma una canasta según la lista.",22)
+			for i in 3:
+				var x := 406+i*191
+				producto(i,Vector2(x,222))
+				texto(x-40,274,"Listos: %d" % empacado[i],18)
+		Paso.VUELTO:
+			texto(327,166,"Pago recibido: S/ %d" % pago,24,ORO)
+			texto(327,210,"Vuelto en la bandeja: S/ %d" % vuelto,22)
+			for i in 4:
+				var x := 381+i*140
+				lienzo.draw_circle(Vector2(x,253),20,ORO)
+				texto(x-9,260,str(MONEDAS[i]),17,TINTA)
+				texto(x-40,287,"Quedan %d" % saldo_caja[i],15)
+		Paso.BOLETA:
+			texto(327,162,"Sella la boleta de este cliente con el total exacto.",19)
+			var turno := turno_boleta()
+			var correcto: int = (cliente+GameState.dia)%3
+			var variante := posmod(turno-correcto,3)
+			lienzo.draw_rect(Rect2(410,180,402,147),PAPEL)
+			texto(435,215,"BOLETA DE VENTA",20,TINTA)
+			texto(435,254,"Cliente: "+CLIENTES[(cliente+int(variante==1))%3],21,TINTA)
+			texto(435,300,"Total: S/ %d" % (total+2*int(variante==2)),25,TINTA)
+			lienzo.draw_rect(Rect2(410,331,402*(1-fmod(reloj,intervalo())/intervalo()),5),ORO)
+		Paso.ARQUEO:
+			texto(327,155,"Cierre del turno · declara las ventas sin propinas.",19,ORO)
+			var recibos := GameState.recibos_hoy.duplicate()
+			recibos.append(Vector2i(pago,vuelto))
+			for i in recibos.size():
+				texto(332,188+i*31,"%s    ·    Pagó S/ %d    ·    Vuelto S/ %d" % [CLIENTES[i],recibos[i].x,recibos[i].y],17)
+			texto(637,331,"Ventas: S/ "+("___" if declarado.is_empty() else declarado),22,ORO)
+	texto(48,488,"Errores: %d / 3" % errores,17,ORO)
+	texto(49,520,aviso if not aviso.is_empty() else ("0–9: escribir    ·    Retroceso: borrar    ·    Enter: cerrar" if paso==Paso.ARQUEO else "1–4: elegir    ·    Retroceso: deshacer    ·    Enter: confirmar"),17,CORAL if not aviso.is_empty() else PAPEL)
