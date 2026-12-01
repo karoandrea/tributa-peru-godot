@@ -15,7 +15,7 @@ func _ready():
 		HUD.mostrar_mensaje("Registro incompleto: −S/ %d por corregir la venta." % cargo, 4.0)
 	)
 	add_child(oferta)
-	for ficha in [["justus", "Justus", Vector2(144, -22)], ["evasif", "Evasif", Vector2(264, -84)]]:
+	for ficha in [["justus", "Justus", Vector2(96, 25)], ["evasif", "Evasif", Vector2(264, -84)]]:
 		var guia := Punto.new()
 		guia.setup([ficha[0], ficha[1], ficha[2], "historieta", ficha[0]])
 		guia.scale = Vector2(0.65, 0.65)

@@ -6,6 +6,7 @@ const VELOCIDAD = 195.0
 var camara_ciudad: Camera2D
 var pie_anterior := Vector2.ZERO
 const DESFASE_VISUAL := Vector2(0,-23)
+const PIES_CIUDAD := Vector2(0,-33)
 
 func preparar_ciudad(limites: Rect2) -> void:
 	var pies := CircleShape2D.new()
@@ -15,6 +16,10 @@ func preparar_ciudad(limites: Rect2) -> void:
 	colision.shape = pies
 	pie_anterior = global_position
 	camara_ciudad = $Camera2D
+	# Mismo encuadre 1:1 de la Sierra, conservando el tamaño visible del héroe.
+	camara_ciudad.zoom = Vector2.ONE
+	animacion.global_scale = Vector2.ONE * 0.76
+	animacion.global_position = global_position + PIES_CIUDAD
 	camara_ciudad.top_level = true
 	camara_ciudad.global_position = global_position
 	camara_ciudad.process_callback = Camera2D.CAMERA2D_PROCESS_IDLE
@@ -27,10 +32,9 @@ func preparar_ciudad(limites: Rect2) -> void:
 func _process(_delta: float) -> void:
 	if not camara_ciudad: return
 	# Interpolar el dibujo y la cámara juntos entre los pasos físicos.
-	var pie := pie_anterior.lerp(global_position, Engine.get_physics_interpolation_fraction())
-	animacion.global_position = pie + DESFASE_VISUAL
-	var margen := get_viewport_rect().size * Vector2(0.15,0.12) / camara_ciudad.zoom
-	camara_ciudad.global_position = camara_ciudad.global_position.clamp(pie-margen,pie+margen)
+	var pie := pie_anterior.lerp(global_position, Engine.get_physics_interpolation_fraction()).round()
+	animacion.global_position = pie + PIES_CIUDAD
+	camara_ciudad.global_position = pie
 	camara_ciudad.force_update_scroll()
 
 func _ready() -> void:
