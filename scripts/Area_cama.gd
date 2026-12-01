@@ -22,6 +22,9 @@ func _unhandled_input(event):
 		dormir()
 
 func dormir():
+	if GameState.apertura < 2:
+		HUD.mostrar_mensaje("Tu primer turno empieza al abrir la bodega. Visita " + GameState.objetivo_apertura() + ".")
+		return
 	durmiendo = true
 	HUD.ocultar_mensaje()
 	await HUD.fundir_a_negro()

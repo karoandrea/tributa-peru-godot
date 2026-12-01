@@ -21,7 +21,9 @@ func _on_body_exited(body: Node) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not jugador_cerca or atendiendo or not event.is_action_pressed("INTERACTUAR"): return
 	get_viewport().set_input_as_handled()
-	if GameState.stock <= 0: HUD.mostrar_mensaje("Compra canastas al proveedor.")
+	if GameState.apertura != GameState.Apertura.ABIERTA:
+		HUD.mostrar_mensaje("Primero abre tu negocio. Visita " + GameState.objetivo_apertura() + ".", 4)
+	elif GameState.stock <= 0: HUD.mostrar_mensaje("Compra canastas al proveedor.")
 	elif GameState.ventas_hoy >= GameState.CLIENTES_POR_DIA: HUD.mostrar_mensaje("Terminaste el turno. Vuelve a casa a descansar.")
 	else:
 		atendiendo = true

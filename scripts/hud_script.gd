@@ -40,7 +40,7 @@ func _actualizar_visibilidad():
 	if escena != null and escena.scene_file_path in ["res://esenas/mundo.tscn", "res://esenas/tienda.tscn", "res://esenas/casa.tscn"]:
 		avatar = escena.get_node("Player/Player")
 		var archivo: String = escena.scene_file_path.get_file()
-		var rutas: Dictionary = {"mundo.tscn": {"Tienda":"Area2D", "Proveedor":"Proveedor", "Casa":"Area2D2"},
+		var rutas: Dictionary = {"mundo.tscn": {"Tienda":"Area2D", "Proveedor":"Proveedor", "Casa":"Area2D2","SUNAT":"SUNAT","Municipalidad":"Municipalidad"},
 			"tienda.tscn":{"Mostrador":"Mostrador", "Salida":"Area2D"}, "casa.tscn":{"Cama":"Area_cama","Salida":"Area2D"}}[archivo]
 		mapa.rotulos.clear()
 		mapa.sitios.clear()
@@ -52,7 +52,7 @@ func _actualizar_visibilidad():
 			mapa.rotulos.append(sitio)
 			var senal := preload("res://scripts/senal_costa.gd").new()
 			senal.puerta = sitio in ["Tienda","Casa","Salida"]
-			senal.titulo = {"Tienda":"ENTRADA · MI TIENDA","Casa":"ENTRADA · MI CASA","Salida":"SALIDA","Proveedor":"PROVEEDOR","Mostrador":"CAJA · ATENDER","Cama":"DESCANSAR"}[sitio]
+			senal.titulo = {"Tienda":"ENTRADA · MI TIENDA","Casa":"ENTRADA · MI CASA","Salida":"SALIDA","SUNAT":"SUNAT · RUC","Municipalidad":"MUNICIPALIDAD · LICENCIAS","Proveedor":"PROVEEDOR","Mostrador":"CAJA · ATENDER","Cama":"DESCANSAR"}[sitio]
 			escena.add_child(senal)
 			senal.global_position = pos
 			senal.z_index = 12
@@ -60,7 +60,7 @@ func _actualizar_visibilidad():
 		mapa.terreno = mapa.terreno.grow(45)
 		mapa.show()
 		if archivo == "mundo.tscn":
-			mostrar_mensaje("Las puertas con flecha dorada permiten entrar. Busca tu tienda en el mapa.",5.0)
+			mostrar_mensaje("Abre la bodega familiar. Sigue el minimapa hasta " + GameState.objetivo_apertura() + "." if GameState.apertura < 2 else "Busca tu tienda en el minimapa.",5.0)
 	visible = escena != null and escena.scene_file_path.begins_with("res://esenas/")
 
 func fundir_a_negro(duracion = 0.6):
@@ -92,8 +92,9 @@ func _process(_delta):
 		var objetivo := ""
 		if destinos.has("Tienda"):
 			objetivo = "Casa" if descansar else ("Proveedor" if GameState.stock <= 0 else "Tienda")
+			if GameState.apertura < 2: objetivo = GameState.objetivo_apertura()
 		elif destinos.has("Mostrador"):
-			objetivo = "Salida" if descansar or GameState.stock <= 0 else "Mostrador"
+			objetivo = "Salida" if descansar or GameState.stock <= 0 or GameState.apertura < 2 else "Mostrador"
 		else:
 			objetivo = "Cama" if descansar else "Salida"
 		mapa.ubicar(avatar.global_position, destinos[objetivo], objetivo)

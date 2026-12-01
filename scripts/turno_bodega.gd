@@ -6,20 +6,15 @@ const TINTA := Color("#143748")
 const MAR := Color("#176879")
 const ORO := Color("#ffd273")
 const CORAL := Color("#ff9d82")
-const NOMBRES := ["Arroz", "Limón", "Caballa"]
-const PRECIOS := [4,2,5]
-# Un pago por cliente y día. Reintentar conserva la misma operación.
-const PAGOS_DEL_MES := [
-	[20,25,22,35,50,26,40,23,30],
-	[35,28,40,32,50,27,45,34,55],
-	[52,40,33,48,55,37,60,46,50]
-]
+var nombres: Array[String] = []
+var clientes_hoy: Array[int] = []
+var precios := [4,2,5]
 const MONEDAS := [1,2,5,10]
 const EFECTIVO := [preload("res://assets/mision/efectivo/soles_1.svg"), preload("res://assets/mision/efectivo/soles_2.svg"), preload("res://assets/mision/efectivo/soles_5.svg"), preload("res://assets/mision/efectivo/soles_10.svg")]
 const DENOMINACIONES := ["1 sol","2 soles","5 soles","10 soles"]
 var selectores: Array[Button] = []
-const CLIENTES := ["Rosa", "Diego", "Valeria"]
-const RETRATOS := [preload("res://assets/mision/vecinos/rosa.png"), preload("res://assets/mision/vecinos/diego.png"), preload("res://assets/mision/vecinos/valeria.png")]
+const CLIENTES := ["Rosa", "Diego", "Valeria", "Elena", "Bruno", "Inés"]
+const RETRATOS := [preload("res://assets/mision/vecinos/rosa.png"), preload("res://assets/mision/vecinos/diego.png"), preload("res://assets/mision/vecinos/valeria.png"), preload("res://assets/mision/vecinos/elena.png"), preload("res://assets/mision/vecinos/bruno.png"), preload("res://assets/mision/vecinos/ines.png")]
 enum Paso { PEDIDO, VUELTO, BOLETA, ARQUEO }
 var paso := Paso.PEDIDO
 enum Preparacion { EMPACAR, RETIRAR, ETIQUETAR }
@@ -46,17 +41,27 @@ func _ready() -> void:
 	layer = 15
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	cliente = GameState.ventas_hoy
-	var variante: int = (cliente + GameState.dia + GameState.mes) % 3
+	var dia_total: int = (GameState.mes-1)*GameState.DIAS_POR_MES + GameState.dia-1
+	var rng := GameState.azar_costa(1,dia_total*3+cliente)
+	nombres = preload("res://scripts/producto_costero.gd").surtir(rng)
+	var visitas := GameState.azar_costa(6,dia_total)
+	var vecinos := [0,1,2,3,4,5]
 	for i in 3:
-		pedido[i] = 1 + int(i == variante) + int(GameState.mes >= 2 and i == (variante+1)%3) + int(GameState.mes == 3 and cliente == i)
-		total += pedido[i] * PRECIOS[i]
-	preparacion = (cliente + GameState.dia - 1 + GameState.mes - 1) % 3
+		clientes_hoy.append(vecinos.pop_at(visitas.randi_range(0,vecinos.size()-1)))
+	var variante := rng.randi_range(0,2)
+	for i in 3:
+		pedido[i] = rng.randi_range(1,GameState.mes+1)
+		precios[i] += rng.randi_range(-1,2)
+		total += pedido[i] * precios[i]
+	# Cada jornada usa los tres retos en un orden que depende de la partida.
+	var orden := GameState.azar_costa(2,dia_total)
+	preparacion = (orden.randi_range(0,2) + cliente*(1+orden.randi_range(0,1))) % 3
 	if preparacion == Preparacion.RETIRAR:
 		empacado = pedido.duplicate()
 		empacado[variante] += 1
 		empacado[(variante+1)%3] += 1
 	if preparacion == Preparacion.ETIQUETAR: preparar_precios()
-	pago = PAGOS_DEL_MES[GameState.mes-1][(GameState.dia-1)*GameState.CLIENTES_POR_DIA + cliente]
+	pago = total + rng.randi_range(1, 10 + 6*GameState.mes)
 	add_child(lienzo)
 	lienzo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lienzo.draw.connect(dibujar)
@@ -78,8 +83,8 @@ func boton(t: String, caja: Rect2, accion: Callable) -> Button:
 func preparar_precios() -> void:
 	if etiquetas.size() >= 3: return
 	var i := etiquetas.size()
-	var precio: int = pedido[i]*PRECIOS[i]
-	opciones_precio = [precio, precio+PRECIOS[i], maxi(1, precio-1)]
+	var precio: int = pedido[i]*precios[i]
+	opciones_precio = [precio, precio+precios[i], maxi(1, precio-1)]
 	opciones_precio.shuffle()
 
 func configurar() -> void:
@@ -90,7 +95,7 @@ func configurar() -> void:
 	boton("Salir · Esc",Rect2(785,22,131,43),cerrar.bind(false,"Pedido pendiente. Puedes volver a atenderlo."))
 	if paso == Paso.PEDIDO:
 		for i in 3:
-			var rotulo: String = NOMBRES[i] + ("  −" if preparacion == Preparacion.RETIRAR else "  +")
+			var rotulo: String = nombres[i] + ("  −" if preparacion == Preparacion.RETIRAR else "  +")
 			if preparacion == Preparacion.ETIQUETAR:
 				if etiquetas.size() == 3: break
 				rotulo = "S/ %d" % opciones_precio[i]
@@ -139,7 +144,7 @@ func elegir(i: int) -> void:
 			Preparacion.ETIQUETAR:
 				var fila := etiquetas.size()
 				if fila >= 3: return
-				if opciones_precio[i] != pedido[fila]*PRECIOS[fila]:
+				if opciones_precio[i] != pedido[fila]*precios[fila]:
 					invalidar("Multiplica las unidades de la línea por su precio.")
 					return
 				etiquetas.append(opciones_precio[i])
@@ -274,9 +279,9 @@ func dibujar() -> void:
 	texto(45,54,"Bodega del malecón",32,ORO)
 	texto(46,96,"Cliente %d de 3   ·   Mes %d   ·   %s" % [cliente+1,GameState.mes,["Preparar el pedido","Cuadrar la caja","Emitir el comprobante","Arqueo del turno"][paso]],19)
 	lienzo.draw_rect(Rect2(46,121,245,332),PAPEL)
-	lienzo.draw_texture_rect_region(RETRATOS[cliente],Rect2(105,132,112,112),Rect2(0,0,256,256))
-	texto(72,265,CLIENTES[cliente]+" · Pedido",21,TINTA)
-	for i in 3: texto(72,301+i*31,"%d × %s   ·   S/ %d c/u" % [pedido[i],NOMBRES[i],PRECIOS[i]],16,TINTA)
+	lienzo.draw_texture_rect_region(RETRATOS[clientes_hoy[cliente]],Rect2(105,132,112,112),Rect2(0,0,256,256))
+	texto(72,265,CLIENTES[clientes_hoy[cliente]]+" · Pedido",21,TINTA)
+	for i in 3: texto(72,301+i*31,"%d × %s   ·   S/ %d c/u" % [pedido[i],nombres[i],precios[i]],16,TINTA)
 	texto(72,422,"Total    S/ %d" % total,23,TINTA)
 	lienzo.draw_rect(Rect2(307,121,607,332),MAR)
 	match paso:
@@ -285,15 +290,15 @@ func dibujar() -> void:
 				texto(327,162,"Etiqueta cada línea para preparar la boleta.",21)
 				if etiquetas.size() < 3:
 					var fila := etiquetas.size()
-					preload("res://scripts/producto_costero.gd").dibujar(lienzo,fila,Vector2(371,228))
-					texto(420,232,"%s: %d × S/ %d = ¿cuánto?" % [NOMBRES[fila],pedido[fila],PRECIOS[fila]],22,ORO)
+					preload("res://scripts/producto_costero.gd").dibujar(lienzo,fila,Vector2(371,228),nombres[fila])
+					texto(420,232,"%s: %d × S/ %d = ¿cuánto?" % [nombres[fila],pedido[fila],precios[fila]],22,ORO)
 				else: texto(350,238,"Tres importes listos. Entrega la canasta.",22,ORO)
 				texto(327,373,"Líneas etiquetadas: %d / 3" % etiquetas.size(),17)
 			else:
 				texto(327,165,"Retira lo que sobra hasta igualar la lista." if preparacion == Preparacion.RETIRAR else "Arma una canasta según la lista.",22)
 				for i in 3:
 					var x := 406+i*191
-					preload("res://scripts/producto_costero.gd").dibujar(lienzo,i,Vector2(x,222))
+					preload("res://scripts/producto_costero.gd").dibujar(lienzo,i,Vector2(x,222),nombres[i])
 					texto(x-40,274,"Listos: %d" % empacado[i],18)
 		Paso.VUELTO:
 			texto(327,166,"Pago recibido: S/ %d" % pago,24,ORO)
@@ -311,7 +316,7 @@ func dibujar() -> void:
 			var variante := posmod(turno-correcto,3)
 			lienzo.draw_rect(Rect2(410,180,402,147),PAPEL)
 			texto(435,215,"BOLETA DE VENTA",20,TINTA)
-			texto(435,254,"Cliente: "+CLIENTES[(cliente+int(variante==1))%3],21,TINTA)
+			texto(435,254,"Cliente: "+CLIENTES[clientes_hoy[(cliente+int(variante==1))%3]],21,TINTA)
 			texto(435,300,"Total: S/ %d" % (total+2*int(variante==2)),25,TINTA)
 			lienzo.draw_rect(Rect2(410,331,402*(1-fmod(reloj,intervalo())/intervalo()),5),ORO)
 		Paso.ARQUEO:
@@ -319,7 +324,7 @@ func dibujar() -> void:
 			var recibos := GameState.recibos_hoy.duplicate()
 			recibos.append(Vector2i(pago,vuelto))
 			for i in recibos.size():
-				texto(332,188+i*31,"%s    ·    Pagó S/ %d    ·    Vuelto S/ %d" % [CLIENTES[i],recibos[i].x,recibos[i].y],17)
+				texto(332,188+i*31,"%s    ·    Pagó S/ %d    ·    Vuelto S/ %d" % [CLIENTES[clientes_hoy[i]],recibos[i].x,recibos[i].y],17)
 			texto(637,331,"Ventas: S/ "+("___" if declarado.is_empty() else declarado),22,ORO)
 	texto(48,488,"Errores: %d / 3" % errores,17,ORO)
 	texto(49,520,aviso if not aviso.is_empty() else ("0–9: escribir    ·    Retroceso: borrar    ·    Enter: cerrar" if paso==Paso.ARQUEO else ("Teclas 1–3: elegir" if paso == Paso.PEDIDO else "Haz clic o usa la tecla indicada" if paso == Paso.VUELTO else "Observa el nombre y el total")+"    ·    Enter: confirmar"),17,CORAL if not aviso.is_empty() else PAPEL)

@@ -11,7 +11,23 @@ const NUM_NPCS_TRIVIA = 4
 var dinero = 100
 var dia = 1
 var mes = 1
+enum Apertura { SIN_RUC, CON_RUC, ABIERTA }
+var apertura := Apertura.SIN_RUC
+var semilla: int = randi()
 var compras := 0
+
+func azar_costa(serie: int, indice: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([semilla, serie, indice])
+	return rng
+
+func objetivo_apertura() -> String:
+	return "SUNAT" if apertura == Apertura.SIN_RUC else "Municipalidad"
+
+func acreditar(paso: int) -> void:
+	if apertura != paso or apertura == Apertura.ABIERTA: return
+	apertura += 1
+	RutaT2.guardar()
 var stock = 10
 var cobro_mes = 90
 var ventas_hoy = 0
@@ -24,7 +40,7 @@ var tiene_spawn = false
 var spawn_pos = Vector2.ZERO
 
 func vender(precio: int, pago: int = -1) -> bool:
-	if stock <= 0 or ventas_hoy >= CLIENTES_POR_DIA:
+	if apertura != Apertura.ABIERTA or stock <= 0 or ventas_hoy >= CLIENTES_POR_DIA:
 		return false
 	stock -= 1
 	ventas_hoy += 1
@@ -62,6 +78,8 @@ func pasar_dia() -> Resultado:
 	return Resultado.COBRO
 
 func reiniciar():
+	apertura = Apertura.SIN_RUC
+	semilla = randi()
 	compras = 0
 	dinero = 100
 	dia = 1

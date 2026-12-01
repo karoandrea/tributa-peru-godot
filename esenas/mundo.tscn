@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3 uid="uid://dxiejk2gqqfq7"]
+[gd_scene load_steps=39 format=3 uid="uid://dxiejk2gqqfq7"]
 
 [ext_resource type="Texture2D" path="res://assets/mision/barrio_malecon.png" id="1_1lv31"]
 [ext_resource type="Script" path="res://scripts/mundo.gd" id="1_rbfjj"]
@@ -16,6 +16,11 @@
 [ext_resource type="Texture2D" uid="uid://ctu3c06abu7k8" path="res://sprites/mini_chest/mini_chest_open_2.png" id="11_5cmrw"]
 [ext_resource type="Texture2D" uid="uid://dd63syd1duki1" path="res://sprites/mini_chest/mini_chest_open_3.png" id="12_5v5di"]
 [ext_resource type="Texture2D" uid="uid://cf2q16xc4mbiy" path="res://sprites/mini_chest/mini_chest_open_4.png" id="13_gscvx"]
+
+[ext_resource type="Script" path="res://scripts/ventanilla_costa.gd" id="oficina"]
+
+[sub_resource type="CircleShape2D" id="atencion"]
+radius = 26.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0pv15"]
 size = Vector2(16.5, 6)
@@ -920,6 +925,21 @@ frames = SubResource("SpriteFrames_uy48a")
 direccion = "Arriba"
 quieto = false
 espejar = true
+
+[node name="SUNAT" type="Area2D" parent="."]
+position = Vector2(-207, 123)
+script = ExtResource("oficina")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SUNAT"]
+shape = SubResource("atencion")
+
+[node name="Municipalidad" type="Area2D" parent="."]
+position = Vector2(395, 122)
+script = ExtResource("oficina")
+municipal = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Municipalidad"]
+shape = SubResource("atencion")
 
 [connection signal="body_entered" from="Area2D" to="Area2D" method="_on_body_entered"]
 [connection signal="body_entered" from="Area2D2" to="Area2D2" method="_on_body_entered"]

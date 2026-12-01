@@ -40,6 +40,7 @@ func guardar() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({
+			"apertura": GameState.apertura, "semilla_costa": GameState.semilla,
 			"partida": partida, "ruta_version": 2, "obra": obra, "etapa": etapa, "personaje": personaje, "monedas": monedas,
 			"estrellas": estrellas, "fondo": fondo,
 			"camino_completado": camino_completado,
@@ -64,6 +65,8 @@ func cargar() -> void:
 	etapa = clampi(int(data.get("etapa", 0)), 0, ETAPAS.size() - 1)
 	if int(data.get("ruta_version", 1)) == 1:
 		etapa = [0, 4, 5, 6, 2][clampi(etapa, 0, 4)]
+	GameState.apertura = clampi(int(data.get("apertura", 2 if etapa > 6 else 0)), 0, 2)
+	GameState.semilla = int(data.get("semilla_costa", GameState.semilla))
 	obra = str(data.get("obra", ""))
 	personaje = str(data.get("personaje", "mateo"))
 	if not AVATARES.has(personaje):

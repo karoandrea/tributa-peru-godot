@@ -17,7 +17,7 @@ const ROJO := Color("#a44043")
 
 var font: Font
 var documentos: Array = []
-var orden: Array = [3, 0, 5, 2, 1, 4]
+var orden: Array = [0, 1, 2, 3, 4, 5]
 
 var modo: String = "intro"
 var indice: int = 0
@@ -218,6 +218,17 @@ func _input(event: InputEvent) -> void:
 # =========================================================
 
 func iniciar_detectives() -> void:
+	orden.shuffle()
+	var articulos := ["Arroz", "Limón", "Quinua", "Lentejas", "Caballa", "Bonito", "Jurel", "Manzana"]
+	articulos.shuffle()
+	for i in documentos.size():
+		var doc: Dictionary = documentos[i]
+		var cantidad := randi_range(1,8)
+		var precio := randi_range(2,9)
+		doc["detalle"] = "%d × %s a S/ %d" % [cantidad, articulos[i], precio]
+		doc["total"] = "S/ %d.00" % (cantidad*precio)
+		doc["fecha"] = "%02d/%02d/2026" % [randi_range(1,28),randi_range(1,12)]
+		if doc["valido"]: doc["numero"] = "%06d" % randi_range(1,99999)
 
 	indice = 0
 	aciertos = 0
@@ -271,9 +282,9 @@ func siguiente_documento() -> void:
 func iniciar_memoria() -> void:
 
 	cartas = [
-		{"clave":"boleta", "texto":"BOLETA\nB001-000125"},
+		{"clave":"boleta", "texto":"BOLETA\nB001-%s" % documentos[0]["numero"]},
 		{"clave":"boleta", "texto":"CONSUMO\nFINAL"},
-		{"clave":"factura", "texto":"FACTURA\nF001-000083"},
+		{"clave":"factura", "texto":"FACTURA\nF001-%s" % documentos[1]["numero"]},
 		{"clave":"factura", "texto":"COMPRA\nEMPRESARIAL"},
 		{"clave":"ruc", "texto":"RUC DEL\nEMISOR"},
 		{"clave":"ruc", "texto":"IDENTIFICA AL\nVENDEDOR"}
@@ -983,7 +994,7 @@ func _draw() -> void:
 
 			pantalla(
 				"¡BIENVENIDO A LA BODEGA!",
-				"Terminaste el camino del malecón. Ahora deberás revisar comprobantes en 60 segundos, hacer memoria y clasificar documentos. Después podrás atender tu propio negocio.",
+				"Terminaste el camino del malecón. Ahora deberás revisar comprobantes en 60 segundos, hacer memoria y clasificar documentos. Después visita SUNAT y la municipalidad para abrir tu bodega.",
 				"PRESIONA ENTER PARA EMPEZAR"
 			)
 
@@ -1106,6 +1117,6 @@ func _draw() -> void:
 			texto(Vector2(167, 180), "¡TAREA 2 COMPLETADA!", 32, VERDE)
 			texto(Vector2(155, 234), "Detectives + Memoria + Clasificación", 21, MAR)
 			texto(Vector2(222, 288), "PUNTOS EN BODEGA: %d" % puntos, 25, TINTA)
-			texto(Vector2(152, 341), "Siguiente destino: tu negocio en la Costa.", 21, TINTA)
+			texto(Vector2(152, 341), "Siguiente destino: SUNAT en el barrio del malecón.", 21, TINTA)
 			texto(Vector2(140, 394), "¡Has superado los tres minijuegos!", 19, MAR)
-			texto(Vector2(181, 450), "ENTER: abrir tu negocio · R: repetir camino", 17, MAR)
+			texto(Vector2(181, 450), "ENTER: visitar el barrio · R: repetir camino", 17, MAR)

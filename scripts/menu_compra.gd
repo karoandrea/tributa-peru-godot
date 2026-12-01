@@ -1,9 +1,9 @@
 extends CanvasLayer
 
-const PRODUCTOS := ["Arroz", "Limón", "Caballa"]
+var productos: Array[String] = []
 const ESTANTES := ["Despensa", "Frutero", "Refrigerador"]
-const CAJAS := [5, 10]
-const COSTOS := [25, 45]
+var cajas := [5, 10]
+var costos := [25, 45]
 enum Fase { PEDIR, FACTURA, CONTAR, ARCHIVAR, ESTANTES, LISTO }
 
 var fase := Fase.PEDIR
@@ -22,6 +22,10 @@ var ultima_caja := -1
 var pilas: Array = []
 
 func _ready() -> void:
+	var rng := GameState.azar_costa(3, GameState.compras + GameState.dia*100 + GameState.mes*1000)
+	productos = preload("res://scripts/producto_costero.gd").surtir(rng)
+	cajas = [rng.randi_range(4,6),rng.randi_range(8,12)]
+	costos = [cajas[0]*5+rng.randi_range(-2,2),cajas[1]*4+rng.randi_range(0,3)]
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
 	add_child(lienzo)
@@ -45,8 +49,8 @@ func actualizar() -> void:
 		b.queue_free()
 	boton("Salir · Esc", Rect2(790,24,126,44), cerrar)
 	if fase == Fase.PEDIR:
-		for i in CAJAS.size():
-			boton("%d canastas   ·   S/ %d" % [CAJAS[i], COSTOS[i]], Rect2(155+335*i,290,305,82), elegir.bind(i))
+		for i in cajas.size():
+			boton("%d canastas   ·   S/ %d" % [cajas[i], costos[i]], Rect2(155+335*i,290,305,82), elegir.bind(i))
 	elif fase == Fase.LISTO:
 		boton("Volver al barrio", Rect2(305,313,350,60), cerrar)
 	else:
@@ -55,26 +59,28 @@ func actualizar() -> void:
 	lienzo.queue_redraw()
 
 func iniciar(i: int) -> void:
-	if GameState.dinero < COSTOS[i]:
+	if GameState.dinero < costos[i]:
 		aviso = "Saldo insuficiente para este lote."
 		return
 	lote = i
 	turno = 0
-	var variante: int = (GameState.compras + GameState.dia - 1 + GameState.mes - 1) % 3
+	var orden := GameState.azar_costa(4, floori(GameState.compras/3.0))
+	var variante: int = (orden.randi_range(0,2) + GameState.compras*(1+orden.randi_range(0,1))) % 3
 	fase = [Fase.FACTURA, Fase.CONTAR, Fase.ARCHIVAR][variante]
 	match fase:
 		Fase.FACTURA:
-			opciones = ["Factura\n%d canastas · S/ %d" % [CAJAS[i], COSTOS[i]], "Factura\n%d canastas · S/ %d" % [CAJAS[i], COSTOS[i]+5], "Cotización\n%d canastas · S/ %d" % [CAJAS[i], COSTOS[i]]]
+			opciones = ["Factura\n%d canastas · S/ %d" % [cajas[i], costos[i]], "Factura\n%d canastas · S/ %d" % [cajas[i], costos[i]+5], "Cotización\n%d canastas · S/ %d" % [cajas[i], costos[i]]]
 			var buena: String = opciones[0]
 			opciones.shuffle()
 			correcto = opciones.find(buena)
 		Fase.CONTAR:
-			var a := randi_range(1,3)
-			pilas = [a, CAJAS[i]-a-1, 1]
+			var a := randi_range(1,cajas[i]-2)
+			var b := randi_range(1,cajas[i]-a-1)
+			pilas = [a, b, cajas[i]-a-b]
 			pilas.shuffle()
-			opciones = [CAJAS[i]-1, CAJAS[i], CAJAS[i]+1]
+			opciones = [cajas[i]-1, cajas[i], cajas[i]+1]
 			opciones.shuffle()
-			correcto = opciones.find(CAJAS[i])
+			correcto = opciones.find(cajas[i])
 		Fase.ARCHIVAR:
 			cola = [0,1,2]
 			cola.shuffle()
@@ -93,7 +99,7 @@ func elegir(i: int) -> void:
 	aviso = ""
 	match fase:
 		Fase.PEDIR:
-			if i >= CAJAS.size(): return
+			if i >= cajas.size(): return
 			iniciar(i)
 		Fase.FACTURA, Fase.CONTAR:
 			if i != correcto:
@@ -106,7 +112,7 @@ func elegir(i: int) -> void:
 				if turno == cola.size(): abrir_estantes()
 		Fase.ESTANTES:
 			if viaje < 1.0: return
-			if i != cola[turno]: aviso = ["El arroz va en la despensa.", "El limón va en el frutero.", "La caballa necesita frío."][cola[turno]]
+			if i != cola[turno]: aviso = "%s va en %s." % [productos[cola[turno]], ESTANTES[cola[turno]]]
 			else:
 				ultima_caja = i
 				viaje = 0.0
@@ -120,7 +126,7 @@ func _process(delta: float) -> void:
 		colocados[ultima_caja] += 1
 		turno += 1
 		if turno == cola.size():
-			if GameState.comprar(CAJAS[lote], COSTOS[lote]):
+			if GameState.comprar(cajas[lote], costos[lote]):
 				fase = Fase.LISTO
 			else:
 				fase = Fase.PEDIR
@@ -156,7 +162,7 @@ func dibujar() -> void:
 			texto(76,201,"Diego acaba de llegar al muelle.",25,oro)
 			texto(76,249,"Elige un lote. Lo pagarás al terminar de revisar y guardar la entrega.",19)
 		Fase.FACTURA:
-			texto(76,203,"Pedido acordado: %d canastas por S/ %d." % [CAJAS[lote], COSTOS[lote]],24,oro)
+			texto(76,203,"Pedido acordado: %d canastas por S/ %d." % [cajas[lote], costos[lote]],24,oro)
 			texto(76,257,"Guarda la factura de esta compra. Revisa la cantidad y el importe.",19)
 		Fase.CONTAR:
 			texto(76,187,"La carga llegó en tres pilas. Marca cuántas canastas recibiste.",20)
@@ -171,17 +177,17 @@ func dibujar() -> void:
 		Fase.ESTANTES:
 			var prod: int = cola[turno]
 			texto(76,179,"Elige el estante de la caja que llega.   %d / %d" % [turno,cola.size()],20)
-			texto(76,228,"En descarga: "+PRODUCTOS[prod],22,oro)
+			texto(76,228,"En descarga: "+productos[prod],22,oro)
 			for j in 3:
 				var p := Vector2(205+j*276,302)
 				lienzo.draw_line(p-Vector2(68,0),p+Vector2(68,0),Color("#e4b378"),7)
-				for n in colocados[j]: preload("res://scripts/producto_costero.gd").dibujar(lienzo,j,p+Vector2(-35+n*43,-22))
+				for n in colocados[j]: preload("res://scripts/producto_costero.gd").dibujar(lienzo,j,p+Vector2(-35+n*43,-22),productos[j])
 			var pos := Vector2(472,215)
 			if viaje < 1:
 				pos = pos.lerp(Vector2(170+ultima_caja*276+colocados[ultima_caja]*43,280),viaje)-Vector2(0,sin(PI*viaje)*34)
-			preload("res://scripts/producto_costero.gd").dibujar(lienzo,prod,pos)
+			preload("res://scripts/producto_costero.gd").dibujar(lienzo,prod,pos,productos[prod])
 		Fase.LISTO:
-			texto(76,211,"%d canastas listas para vender." % CAJAS[lote],26,oro)
-			texto(76,250,"Compra registrada por S/ %d. Conserva la factura del proveedor." % COSTOS[lote],19)
+			texto(76,211,"%d canastas listas para vender." % cajas[lote],26,oro)
+			texto(76,250,"Compra registrada por S/ %d. Conserva la factura del proveedor." % costos[lote],19)
 			texto(76,282,"Puedes consultar la validez del comprobante electrónico en el portal de SUNAT.",17)
 	texto(50,476,aviso if aviso else ("Selecciona una opción con el ratón o con su número, de izquierda a derecha." if fase != Fase.LISTO else "Enter: volver al barrio"),17,oro)

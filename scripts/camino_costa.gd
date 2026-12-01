@@ -44,6 +44,8 @@ func _ready() -> void:
 	fuente = ThemeDB.fallback_font
 	sprite = load("res://assets/mision/%s_caminar.png" % RutaT2.personaje)
 
+	for i in cocos.size(): cocos[i] += randf_range(-24.0,24.0)
+	for i in estrellas.size(): estrellas[i] += randf_range(-18.0,18.0)
 	cocos_inicio = cocos.duplicate()
 
 	for i in range(cocos.size()):
