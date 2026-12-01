@@ -20687,7 +20687,7 @@ scale = Vector2(0.284513, 0.267213)
 scale = Vector2(1.79678, 1.15767)
 script = ExtResource("4_or1vn")
 next_scene_path = "res://esenas/mundo.tscn"
-spawn_destino = Vector2(122, 143)
+spawn_destino = Vector2(120, 158)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
 position = Vector2(223.526, 450.042)

@@ -25,6 +25,27 @@ func _ready():
 	if GameState.tiene_spawn:
 		$Player.global_position = GameState.spawn_pos
 		GameState.tiene_spawn = false
+	var mapa: TileMap = $TileMap
+	var celdas := mapa.get_used_rect()
+	var tam := Vector2(mapa.tile_set.tile_size)
+	var limites := Rect2(mapa.to_global(mapa.map_to_local(celdas.position) - tam/2), Vector2(celdas.size)*tam)
+	$Player/Player.preparar_ciudad(limites)
+	# Cuatro paredes externas dejan todo el tablero transitable hasta el borde.
+	var borde := StaticBody2D.new()
+	add_child(borde)
+	var mitad := limites.get_center()
+	for x in [limites.position.x-8,limites.end.x+8]:
+		agregar_pared(borde,Vector2(x,mitad.y),Vector2(16,limites.size.y+32))
+	for y in [limites.position.y-8,limites.end.y+8]:
+		agregar_pared(borde,Vector2(mitad.x,y),Vector2(limites.size.x+32,16))
+
+func agregar_pared(borde: StaticBody2D, centro: Vector2, tam: Vector2) -> void:
+	var rect := RectangleShape2D.new()
+	rect.size = tam
+	var pared := CollisionShape2D.new()
+	pared.shape = rect
+	pared.position = centro
+	borde.add_child(pared)
 
 
 

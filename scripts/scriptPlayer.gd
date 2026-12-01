@@ -3,6 +3,36 @@ extends CharacterBody2D
 const VELOCIDAD = 195.0
 @onready var animacion = $AnimatedSprite2D
 
+var camara_ciudad: Camera2D
+var pie_anterior := Vector2.ZERO
+const DESFASE_VISUAL := Vector2(0,-23)
+
+func preparar_ciudad(limites: Rect2) -> void:
+	var pies := CircleShape2D.new()
+	pies.radius = 5.0
+	var colision: CollisionShape2D = $CollisionShape2D
+	colision.transform = Transform2D.IDENTITY
+	colision.shape = pies
+	pie_anterior = global_position
+	camara_ciudad = $Camera2D
+	camara_ciudad.top_level = true
+	camara_ciudad.global_position = global_position
+	camara_ciudad.process_callback = Camera2D.CAMERA2D_PROCESS_IDLE
+	camara_ciudad.limit_left = roundi(limites.position.x)
+	camara_ciudad.limit_top = roundi(limites.position.y)
+	camara_ciudad.limit_right = roundi(limites.end.x)
+	camara_ciudad.limit_bottom = roundi(limites.end.y)
+	camara_ciudad.force_update_scroll()
+
+func _process(_delta: float) -> void:
+	if not camara_ciudad: return
+	# Interpolar el dibujo y la cámara juntos entre los pasos físicos.
+	var pie := pie_anterior.lerp(global_position, Engine.get_physics_interpolation_fraction())
+	animacion.global_position = pie + DESFASE_VISUAL
+	var margen := get_viewport_rect().size * Vector2(0.15,0.12) / camara_ciudad.zoom
+	camara_ciudad.global_position = camara_ciudad.global_position.clamp(pie-margen,pie+margen)
+	camara_ciudad.force_update_scroll()
+
 func _ready() -> void:
 	var textura: Texture2D = load("res://assets/mision/%s_caminar.png" % RutaT2.personaje)
 	var cuadros := SpriteFrames.new()
@@ -27,12 +57,13 @@ func _ready() -> void:
 	# Sitúa los pies sobre el cuerpo físico y conserva la proporción del atlas.
 	animacion.global_rotation = 0
 	animacion.global_scale = Vector2.ONE * 0.54
-	animacion.global_position = global_position + Vector2(0,-23)
+	animacion.global_position = global_position + DESFASE_VISUAL
 	$Camera2D.zoom = Vector2.ONE * 1.42
 
 func _physics_process(_delta):
 	var dir = Input.get_vector("IZQUIERDA", "DERECHA", "ARRIBA", "ABAJO")
 	velocity = dir * VELOCIDAD
+	pie_anterior = global_position
 	move_and_slide()
 
 	if get_position_delta().length_squared() < 0.0001:
