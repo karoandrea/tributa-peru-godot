@@ -14,6 +14,10 @@ const CREAM := Color("#fdf4df")
 const GOLD := Color("#ffd16a")
 const GREEN := Color("#53be8f")
 
+const VALLE := preload("res://assets/mision/valle_sierra.png")
+const TALLER := preload("res://scripts/taller_sierra.gd")
+const MIRADOR := Vector2(1694, 1052)
+var taller: Control
 var tex: Dictionary = {}
 var font: Font
 var player: Vector2 = Vector2(480, 655)
@@ -74,10 +78,10 @@ const LEVEL_NAMES := [
 ]
 
 var buildings: Array = [
-	{"pos": Vector2(230, 200), "tex": "sunat", "title": "ORIENTACION SUNAT", "stage": 1},
+	{"pos": Vector2(230, 200), "tex": "sunat", "title": "ORIENTACIÓN SUNAT", "stage": 1},
 	{"pos": Vector2(1145, 200), "tex": "registro", "title": "PUNTO DE REGISTRO", "stage": 2},
 	{"pos": Vector2(235, 836), "tex": "tienda", "title": "BODEGA DE ROSA", "stage": 3},
-	{"pos": Vector2(1135, 836), "tex": "contaduria", "title": "ASESORIA CONTABLE", "stage": 4},
+	{"pos": Vector2(1135, 836), "tex": "contaduria", "title": "ASESORÍA CONTABLE", "stage": 4},
 	{"pos": Vector2(1530, 475), "tex": "municipio", "title": "FESTIVAL", "stage": 5}
 ]
 var npcs: Array = [
@@ -88,6 +92,7 @@ var npcs: Array = [
 	{"id": "alcalde", "name": "Simón", "role": "Organizador", "pos": Vector2(1667, 772), "stage": 5},
 	{"id": "justus", "name": "Justus", "role": "Pistas", "pos": Vector2(560, 704), "stage": -1},
 	{"id": "evasif", "name": "Evasif", "role": "Atajos", "pos": Vector2(874, 721), "stage": -1},
+	{"id": "guia", "name": "Sol", "role": "Guía del mirador", "pos": MIRADOR, "stage": 6},
 	{"id": "juan", "name": "Juan", "role": "Club de retos", "pos": Vector2(1065, 493), "stage": 0}
 ]
 var objects: Array = [
@@ -116,8 +121,8 @@ func _ready() -> void:
 	font = ThemeDB.fallback_font
 	for name in ["grass", "road", "paving", "flower", "tree", "alex", "mara", "luis", "rosa", "elena", "alcalde", "sunat", "registro", "tienda", "contaduria", "municipio", "paper", "coin", "chest", "logo"]:
 		tex[name] = load("res://assets/%s.png" % name)
-	for id in ["rosa", "elena", "alcalde"]:
-		var archivo: String = {"rosa": "rosa", "elena": "elena", "alcalde": "beto"}[id]
+	for id in ["rosa", "elena", "alcalde", "guia"]:
+		var archivo: String = {"rosa": "rosa", "elena": "elena", "alcalde": "beto", "guia": "sol"}[id]
 		tex["vecino_" + id] = load("res://assets/mision/vecinos/%s.png" % archivo)
 	for hero_name in ["maria", "juan", "luis"]:
 		tex["hero_" + hero_name] = load("res://assets/heroes/%s.png" % hero_name)
@@ -139,7 +144,7 @@ func _ready() -> void:
 	if has_saved:
 		load_game()
 		hero = RutaT2.personaje
-		mode = "ending" if level >= 6 else ""
+		mode = ""
 	else:
 		select_hero(HEROES.find(RutaT2.personaje))
 	queue_redraw()
@@ -187,7 +192,9 @@ func try_move(step: Vector2) -> void:
 	var new_pos: Vector2 = player + step
 	new_pos.x = clampf(new_pos.x, 20.0, WW - 20.0)
 	new_pos.y = clampf(new_pos.y, 25.0, WH - 22.0)
+	if en_rio(new_pos): return
 	var pbox := Rect2(new_pos - Vector2(11, 5), Vector2(22, 22))
+	if pbox.intersects(Rect2(866, 238, 100, 37)): return
 	for b in buildings:
 		var blocked: Rect2 = Rect2(b["pos"] + Vector2(10, 27), Vector2(234, 181))
 		if pbox.intersects(blocked):
@@ -196,6 +203,10 @@ func try_move(step: Vector2) -> void:
 		if pbox.intersects(Rect2(t + Vector2(23, 49), Vector2(19, 17))):
 			return
 	player = new_pos
+
+func en_rio(pos: Vector2) -> bool:
+	var orilla := 2.0 * (354 + int(6 * sin(pos.y / 108.0)))
+	return pos.x >= orilla and pos.x <= orilla+58 and absf(pos.y-270)>22 and absf(pos.y-658)>50 and absf(pos.y-996)>23
 
 func check_coin_pickup() -> void:
 	# Seis monedas escondidas en la plaza; su recogida se guarda automaticamente.
@@ -210,6 +221,11 @@ func check_coin_pickup() -> void:
 			save_game()
 
 func _input(event: InputEvent) -> void:
+	if taller != null: return
+	if mode == "ending" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if Rect2(235,382,310,53).has_point(event.position): partir()
+		elif Rect2(560,382,165,53).has_point(event.position): mode = ""
+		return
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and mode == "quiz":
 			var mp: Vector2 = event.position
@@ -244,8 +260,6 @@ func _input(event: InputEvent) -> void:
 		if code == KEY_ENTER or code == KEY_KP_ENTER or code == KEY_SPACE:
 			if not has_saved:
 				mode = "select"
-			elif level >= 6:
-				mode = "ending"
 			else:
 				mode = ""
 		elif code == KEY_N:
@@ -318,8 +332,8 @@ func _input(event: InputEvent) -> void:
 				start_igv_game()
 			elif next_event == "final":
 				start_final_game()
-			elif next_event == "end":
-				mode = "ending"
+			elif next_event == "imprenta":
+				abrir_taller()
 	elif mode == "quiz":
 		if code in [KEY_1, KEY_KP_1]:
 			choose_answer(0)
@@ -337,10 +351,16 @@ func _input(event: InputEvent) -> void:
 		elif code == KEY_ESCAPE:
 			mode = ""
 	elif mode == "ending":
-		if code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and level >= 6:
-			RutaT2.personaje = hero
-			RutaT2.avanzar(3)
+		if code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]: partir()
+		elif code == KEY_ESCAPE: mode = ""
 	queue_redraw()
+
+func partir() -> void:
+	if mode != "ending" or level < 6 or player.distance_to(MIRADOR) >= 82: return
+	mode = "viajando"
+	save_game()
+	RutaT2.personaje = hero
+	RutaT2.avanzar(3)
 
 func interact() -> void:
 	for ob in objects:
@@ -380,6 +400,11 @@ func count_objects(prefix: String) -> int:
 
 func talk_to(id: String) -> void:
 	match id:
+		"guia":
+			if level >= 6 and player.distance_to(MIRADOR) < 82:
+				mode = "ending"
+			else:
+				open_message("Sol · guía del mirador", "Cuido al cóndor de este valle. Cuando termines las cinco misiones, vuelve al mirador y volaremos a la Costa.", "")
 		"justus":
 			open_message("JUSTUS", objective(), "")
 		"evasif":
@@ -399,7 +424,7 @@ func talk_to(id: String) -> void:
 				if count_objects("p") < 3:
 					open_message(guide_name, "¡Hola! Aprenderemos juntos para qué sirve la SUNAT. Busca los tres documentos brillantes de la avenida y vuelve conmigo para resolver el primer reto.", "")
 				else:
-					open_quiz("PRIMER RETO: CONOCE LA SUNAT", "¿Cual de estas es una funcion de la SUNAT?", ["Construir todas las carreteras", "Administrar tributos nacionales", "Vender productos de la tienda"], 1, "La SUNAT es la administracion tributaria y aduanera del Peru. Los tributos contribuyen a financiar bienes y servicios publicos.", "finish_1")
+					open_message("María · imprenta de la plaza", "Trajiste las tres fichas. Pasa por la imprenta y alinea el sello de cada documento para completar el archivo.", "imprenta")
 			else:
 				open_message(guide_name, "¡Buen trabajo! La SUNAT administra los tributos nacionales y realiza funciones aduaneras. Continúa explorando para descubrir otras misiones.", "")
 		"luis":
@@ -477,8 +502,8 @@ func choose_answer(index: int) -> void:
 		if level == 6:
 			open_message(
 				"¡PLAZA COMPLETADA!",
-				information + " ¡Has terminado las cinco misiones de la Plaza! El cóndor te espera para viajar a la Costa.",
-                "end"
+				information + " ¡Has terminado las cinco misiones de la Plaza! Sigue el minimapa al mirador del sureste y habla con Sol junto al cóndor.",
+                ""
 			)
 		elif action == "finish_1":
 			open_message(
@@ -518,8 +543,8 @@ func choose_answer(index: int) -> void:
 			complete_level()
 			open_message(
 				"¡PLAZA COMPLETADA!",
-				information + " ¡Felicitaciones! Has terminado las cinco misiones de la Plaza. El cóndor te espera para viajar a la Costa.",
-                "end"
+				information + " ¡Felicitaciones! Has terminado las cinco misiones de la Plaza. Sigue el minimapa al mirador del sureste y habla con Sol junto al cóndor.",
+                ""
 			)
 		else:
 			open_message("¡RESPUESTA ACERTADA!", information + " Llega el ultimo desafio.", "final")
@@ -577,16 +602,50 @@ func choose_cashier(choice: int) -> void:
 func start_igv_game() -> void:
 	if level != 4:
 		return
-	if igv_index == 0:
-		open_quiz("CALCULA EL IGV - RETO 1", "En un ejemplo de operacion gravada, el valor sin IGV es S/ 100. Si el IGV es 18%, ¿cuanto es el precio total?", ["S/ 100", "S/ 118", "S/ 180"], 1, "18% de S/ 100 es S/ 18. Precio total: S/ 118.", "igv_next")
-	else:
-		open_quiz("CALCULA EL IGV - RETO 2", "En una operacion gravada, el valor sin IGV es S/ 50. Con IGV de 18%, ¿cuanto se paga en total?", ["S/ 59", "S/ 68", "S/ 50"], 0, "18% de S/ 50 es S/ 9. Precio total: S/ 59.", "igv_next")
+	abrir_taller()
+
+func abrir_taller() -> void:
+	if taller != null or level not in [1,4,5]: return
+	mode = "taller"
+	taller = TALLER.new()
+	taller.mision = level
+	taller.ronda = igv_index
+	add_child(taller)
+	taller.victoria.connect(completar_taller)
+	taller.salir.connect(cerrar_taller)
+	taller.fallo.connect(func(): taller.aviso += " " + cobrar_error(); play_sound("wrong"))
+
+func cerrar_taller() -> void:
+	taller.hide()
+	taller.queue_free()
+	taller = null
+	mode = ""
+
+func completar_taller() -> void:
+	cerrar_taller()
+	coins += 15
+	stars += 1
+	match level:
+		1:
+			complete_level()
+			open_message("Archivo de la plaza completo", "Sellaste las tres fichas. La SUNAT administra tributos nacionales. Ahora busca a Luis en el registro.", "")
+		4:
+			igv_index += 1
+			if igv_index == 2:
+				complete_level()
+				open_message("Caja cuadrada", "S/ 50 de valor de venta y S/ 9 de IGV suman S/ 59. Simón te espera en el festival.", "")
+			else:
+				open_message("Primera caja cuadrada", "S/ 100 de valor de venta y S/ 18 de IGV suman S/ 118. Prepara la segunda caja.", "igv")
+		5:
+			final_index = 1
+			open_message("Carpeta entregada", "Los tres puestos recibieron la carpeta. Queda una decisión para cerrar el festival.", "final")
+	save_game()
 
 func start_final_game() -> void:
 	if level != 5:
 		return
 	if final_index == 0:
-		open_quiz("FESTIVAL - PRUEBA 1 DE 2", "Una persona quiere registrarse como contribuyente. ¿Cuantos digitos tiene el RUC en el Peru?", ["8 digitos", "11 digitos", "16 digitos"], 1, "El RUC es un numero de once digitos que identifica al contribuyente.", "final_next")
+		abrir_taller()
 	else:
 		open_quiz("FESTIVAL - PRUEBA 2 DE 2", "Evasif ofrece un descuento si la venta queda sin registrar. ¿Qué haces?", ["Pedir tu comprobante de pago", "Evitar pedir boleta", "Eliminar el registro de la venta"], 0, "Solicitar comprobantes contribuye a la transparencia y al cumplimiento tributario.", "final_next")
 
@@ -602,8 +661,8 @@ func objective() -> String:
 	match level:
 		1:
 			if count_objects("p") < 3:
-				return "Busca tres pistas en la avenida (%d/3). Habla con Mara." % count_objects("p")
-			return "¡Tres pistas! Regresa con Mara (edificio azul)."
+				return "Busca tres pistas en la avenida (%d/3). Habla con María." % count_objects("p")
+			return "¡Tres pistas! Regresa a la imprenta con María."
 		2:
 			if count_objects("d") < 3:
 				return "Busca tres fichas cerca del registro (%d/3)." % count_objects("d")
@@ -611,17 +670,17 @@ func objective() -> String:
 		3:
 			return "Atiende en la bodega de Rosa: %d/3 clientes." % cashier_index
 		4:
-			return "Visita a Elena y resuelve %d/2 ejercicios de IGV." % igv_index
+			return "Cuadra la caja del IGV con Elena (%d/2)." % igv_index
 		5:
 			if not obtained.has("f1"):
 				return "Recoge la carpeta en la avenida central."
 			return "Habla con Simón en el festival: %d/2 retos." % final_index
 		_:
-			return "¡Completaste las cinco etapas educativas!"
+			return "Ve al mirador del sureste y habla con Sol junto al cóndor."
 
 func active_npc_pos() -> Vector2:
 	if level > 5:
-		return player
+		return MIRADOR
 	for npc in npcs:
 		if int(npc["stage"]) == level:
 			return npc["pos"]
@@ -669,6 +728,7 @@ func load_game() -> void:
 	coins = int(data.get("coins", 100))
 	stars = int(data.get("stars", 0))
 	player = Vector2(float(data.get("x", 480)), float(data.get("y", 655)))
+	if en_rio(player): player.x = 686
 	obtained = data.get("obtained", {})
 	chests = data.get("chests", {})
 	cashier_index = int(data.get("cashier_index", 0))
@@ -721,38 +781,14 @@ func _draw() -> void:
 
 func draw_world() -> void:
 	draw_set_transform(-camera)
-	var start_x: int = maxi(0, int(camera.x / 32) - 1)
-	var start_y: int = maxi(0, int(camera.y / 32) - 1)
-	var stop_x: int = mini(60, int((camera.x + SW) / 32) + 3)
-	var stop_y: int = mini(40, int((camera.y + SH) / 32) + 3)
-	for yy in range(start_y, stop_y):
-		for xx in range(start_x, stop_x):
-			var center := Vector2(xx * 32 + 16, yy * 32 + 16)
-			var key := "grass"
-			if center.y >= 596 and center.y <= 720:
-				key = "road"
-			if (absf(center.x - 372.0) <= 62.0 or absf(center.x - 1263.0) <= 59.0) and center.y > 415 and center.y < 1180:
-				key = "road"
-			if absf(center.x - 1667.0) <= 60.0 and center.y >= 682 and center.y <= 920:
-				key = "road"
-			if xx >= 24 and xx <= 34 and yy >= 2 and yy <= 11:
-				key = "paving"
-			draw_texture_rect(tex[key], Rect2(xx * 32, yy * 32, 32, 32), false)
-			if key == "grass" and (xx * 17 + yy * 29) % 41 == 7:
-				draw_texture(tex["flower"], Vector2(xx * 32, yy * 32))
-	# Plaza central, fuente e indicaciones.
-	draw_rect(Rect2(853, 216, 115, 80), Color("#88b9c3"))
-	draw_rect(Rect2(863, 226, 95, 60), Color("#55b4cc"))
-	draw_circle(Vector2(911, 255), 24.0, Color("#6fcfe0"))
-	draw_circle(Vector2(911, 255), 7.0, Color("#e0f7e7"))
-	world_label(Vector2(858, 342), "PLAZA EMPRENDE", Color("#325b65"), 15)
+	draw_texture(VALLE,Vector2.ZERO)
+	etiqueta_centrada(Vector2(925,369),"PLAZA DEL VALLE",CREAM,14)
+	etiqueta_centrada(Vector2(1710,1110),"MIRADOR DEL CÓNDOR",CREAM,15)
 	for b in buildings:
 		var bp: Vector2 = b["pos"]
-		if Rect2(bp, Vector2(256, 220)).intersects(Rect2(camera, Vector2(SW, SH))):
-			draw_texture(tex[b["tex"]], bp)
-			world_label(bp + Vector2(31, 285 - 220), str(b["title"]), CREAM, 13)
-			# Camino de entrada.
-			draw_rect(Rect2(bp.x + 111, bp.y + 205, 35, 42), Color("#d6ae78"))
+		etiqueta_centrada(bp + Vector2(121,113), str(b["title"]), CREAM, 13)
+	var ave := MIRADOR + Vector2(70,-41 + sin(elapsed*2.6)*3)
+	draw_texture_rect_region(preload("res://assets/mision/condor.png"),Rect2(ave-Vector2(56,40),Vector2(112,80)),Rect2(int(elapsed*1.7)%2*448,0,448,320))
 	for t in decor_trees:
 		if Rect2(t, Vector2(64, 70)).intersects(Rect2(camera, Vector2(SW, SH))):
 			draw_texture(tex["tree"], t)
@@ -778,7 +814,7 @@ func draw_world() -> void:
 	for npc in npcs:
 		var np: Vector2 = npc["pos"]
 		var npc_id := str(npc["id"])
-		var paso := int(elapsed * 2.5 + float(npc_id.hash() % 5)) % 3
+		var paso := posmod(int(elapsed * 2.5) + npc_id.hash() % 5, 3)
 		if npc_id in ["justus", "evasif"]:
 			var atlas: Texture2D = preload("res://assets/mision/vecinos/justus.png") if npc_id == "justus" else preload("res://assets/mision/vecinos/evasif.png")
 			draw_texture_rect_region(atlas, Rect2(np - Vector2(34, 60), Vector2(68, 68)), Rect2(int(elapsed * 1.4) % 3 * 256, 0, 256, 256))
@@ -817,7 +853,9 @@ func draw_world() -> void:
 
 func etiqueta_centrada(centro: Vector2, texto: String, color: Color, tam: int) -> void:
 	var ancho := font.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
-	world_label(centro - Vector2(roundf(ancho / 2), 0), texto, color, tam)
+	var pos := centro - Vector2(roundf(ancho / 2), 0)
+	draw_rect(Rect2(pos-Vector2(5,tam),Vector2(ancho+10,tam+5)),NAVY)
+	world_label(pos, texto, CREAM if color == INK else color, tam)
 
 func world_label(where: Vector2, content: String, color: Color, size: int) -> void:
 	draw_string(font, where + Vector2(1, 1), content, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("#182c42"))
@@ -850,8 +888,8 @@ func multiline(where: Vector2, content: String, size: int, max_chars: int, line_
 
 func draw_hud() -> void:
 	panel(Rect2(12, 12, 551, 112), NAVY, GOLD)
-	write_text(Vector2(27, 38), "SIERRA  /  " + hero.to_upper(), 21, GOLD)
-	var level_text := "AVENTURA COMPLETA" if level > 5 else "MISIÓN %d  ·  %s" % [level, LEVEL_NAMES[level - 1]]
+	write_text(Vector2(27, 38), "SIERRA  /  VALLE DE HUÁNUCO  ·  " + hero.to_upper(), 21, GOLD)
+	var level_text := "SIERRA COMPLETADA" if level > 5 else "MISIÓN %d  ·  %s" % [level, LEVEL_NAMES[level - 1]]
 	write_text(Vector2(27, 65), level_text, 17, Color("#ffffff"))
 	multiline(Vector2(27, 91), objective(), 15, 59, 18, Color("#c9e9e3"), 2)
 	panel(Rect2(575, 12, 164, 55), NAVY, GOLD)
@@ -861,12 +899,7 @@ func draw_hud() -> void:
 	panel(Rect2(750, 12, 198, 147), NAVY, GOLD)
 	write_text(Vector2(762, 32), "MINIMAPA · OBJETIVO", 14, GOLD)
 	var mr := Rect2(763, 41, 172, 107)
-	draw_rect(mr, Color("#8ac77e"))
-	draw_rect(Rect2(mr.position + Vector2(0, 600.0 / WH * 107.0), Vector2(172, 12)), Color("#e8ce9e"))
-	for b in buildings:
-		var bp: Vector2 = b["pos"]
-		var p := mr.position + Vector2(bp.x / WW * mr.size.x, bp.y / WH * mr.size.y)
-		draw_rect(Rect2(p, Vector2(22, 13)), Color("#405f79"))
+	draw_texture_rect(VALLE, mr, false)
 	var target := active_npc_pos()
 	var distancia := INF
 	for objeto in objects:
@@ -972,7 +1005,10 @@ func draw_ending() -> void:
 	write_text(Vector2(325, 248), "SIERRA COMPLETADA", 20, CREAM)
 	write_text(Vector2(336, 291), "Monedas: %d    Estrellas: %d" % [coins, stars], 21, GREEN)
 	multiline(Vector2(270, 331), "Aprendiste sobre SUNAT, RUC, comprobantes, IGV y cultura tributaria.", 17, 47, 25, CREAM, 3)
-	write_text(Vector2(270, 425), "ENTER: viajar con el cóndor a la Costa", 17, GOLD)
+	panel(Rect2(235,382,310,53), Color("#295b60"), GOLD)
+	write_text(Vector2(252,415),"Enter · Volar con el cóndor",19,CREAM)
+	panel(Rect2(560,382,165,53), NAVY, CREAM)
+	write_text(Vector2(575,415),"Esc · Quedarme",17,CREAM)
 
 
 # =================== VERSION AMPLIADA: PERSONAJES Y RETOS ===================
@@ -988,7 +1024,7 @@ func select_hero(index: int) -> void:
 	mode = ""
 	save_game()
 	play_sound("success")
-	open_message("¡HOLA, " + hero.to_upper() + "!", "Llegaste a la Sierra para formalizar tu negocio en Villa Emprende. Explora la ciudad, recoge documentos y visita a María frente a la oficina azul. Habla con Juan en la plaza para descubrir retos extra.", "")
+	open_message("¡HOLA, " + hero.to_upper() + "!", "Llegaste a la Sierra para formalizar tu negocio en Villa Emprende. Explora la ciudad, recoge documentos y visita a María en la oficina de orientación. Habla con Juan en la plaza para descubrir retos extra.", "")
 
 func draw_select() -> void:
 	dim()
