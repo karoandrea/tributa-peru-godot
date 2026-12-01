@@ -8,6 +8,12 @@ const ORO := Color("#ffd273")
 const CORAL := Color("#ff9d82")
 const NOMBRES := ["Arroz", "Limón", "Caballa"]
 const PRECIOS := [4,2,5]
+# Un pago por cliente y día. Reintentar conserva la misma operación.
+const PAGOS_DEL_MES := [
+	[20,25,22,35,50,26,40,23,30],
+	[35,28,40,32,50,27,45,34,55],
+	[52,40,33,48,55,37,60,46,50]
+]
 const MONEDAS := [1,2,5,10]
 const EFECTIVO := [preload("res://assets/mision/efectivo/soles_1.svg"), preload("res://assets/mision/efectivo/soles_2.svg"), preload("res://assets/mision/efectivo/soles_5.svg"), preload("res://assets/mision/efectivo/soles_10.svg")]
 const DENOMINACIONES := ["1 sol","2 soles","5 soles","10 soles"]
@@ -40,7 +46,7 @@ func _ready() -> void:
 	for i in 3:
 		pedido[i] = 1 + int(i == variante) + int(GameState.mes >= 2 and i == (variante+1)%3) + int(GameState.mes == 3 and cliente == i)
 		total += pedido[i] * PRECIOS[i]
-	pago = 30 if total <= 20 else 50
+	pago = PAGOS_DEL_MES[GameState.mes-1][(GameState.dia-1)*GameState.CLIENTES_POR_DIA + cliente]
 	add_child(lienzo)
 	lienzo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lienzo.draw.connect(dibujar)

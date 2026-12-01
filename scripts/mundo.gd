@@ -15,20 +15,18 @@ func _ready():
 		HUD.mostrar_mensaje("Registro incompleto: −S/ %d por corregir la venta." % cargo, 4.0)
 	)
 	add_child(oferta)
-	for ficha in [["justus", "Justus", Vector2(96, 25)], ["evasif", "Evasif", Vector2(264, -84)]]:
+	for ficha in [["justus", "Justus", Vector2(68, -14)], ["evasif", "Evasif", Vector2(281, -18)]]:
 		var guia := Punto.new()
 		guia.setup([ficha[0], ficha[1], ficha[2], "historieta", ficha[0]])
-		guia.scale = Vector2(0.65, 0.65)
+		guia.scale = Vector2(1.18, 1.18)
 		guia.z_index = 5
 		add_child(guia)
 		guias.append(guia)
 	if GameState.tiene_spawn:
 		$Player.global_position = GameState.spawn_pos
 		GameState.tiene_spawn = false
-	var mapa: TileMap = $TileMap
-	var celdas := mapa.get_used_rect()
-	var tam := Vector2(mapa.tile_set.tile_size)
-	var limites := Rect2(mapa.to_global(mapa.map_to_local(celdas.position) - tam/2), Vector2(celdas.size)*tam)
+	var fondo: Sprite2D = $Fondo
+	var limites := Rect2(fondo.global_position, fondo.texture.get_size())
 	$Player/Player.preparar_ciudad(limites)
 	# Cuatro paredes externas dejan todo el tablero transitable hasta el borde.
 	var borde := StaticBody2D.new()

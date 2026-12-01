@@ -17,9 +17,9 @@ var jugador_cerca = false
 func _ready():
 	var vecinos := ["bruno", "luz", "sol", "yara", "tomi"]
 	var textura: Texture2D = load("res://assets/mision/vecinos/%s.png" % vecinos[posmod(id_npc, vecinos.size())])
-	preload("res://scripts/animacion_vecino.gd").aplicar(sprite, textura, 58, id_npc)
-	sprite.position.y -= 10
-	marca.position.y -= 16
+	preload("res://scripts/animacion_vecino.gd").aplicar(sprite, textura, 80, id_npc)
+	sprite.position = $Area2D/CollisionShape2D.position - Vector2(0,38)
+	marca.position.y = -88
 	sprite.flip_h = espejar
 	marca.play("Exclamation")
 

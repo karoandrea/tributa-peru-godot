@@ -7,8 +7,8 @@ var jugador_cerca = false
 @onready var cofre = $AnimatedSprite2D2
 
 func _ready():
-	preload("res://scripts/animacion_vecino.gd").aplicar(sprite, preload("res://assets/mision/vecinos/diego.png"), 45.0, 1)
-	sprite.position.y -= 7
+	preload("res://scripts/animacion_vecino.gd").aplicar(sprite, preload("res://assets/mision/vecinos/diego.png"), 80.0, 1)
+	sprite.position = $CollisionShape2D.position - Vector2(0,38)
 	cofre.play("cofre")
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
