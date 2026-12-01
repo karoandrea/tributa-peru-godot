@@ -9,6 +9,7 @@ var destinos := {}
 var avatar: Node2D
 var id_mensaje = 0
 var cambiando = false
+var ultimo_estado := PackedInt32Array()
 
 
 func _ready():
@@ -85,6 +86,7 @@ func cambiar_escena(ruta, duracion = 0.4, con_estadisticas = true):
 	cambiando = false
 
 func _process(_delta):
+	if not visible: return
 	if is_instance_valid(avatar):
 		var descansar: bool = GameState.ventas_hoy >= GameState.CLIENTES_POR_DIA
 		var objetivo := ""
@@ -95,6 +97,9 @@ func _process(_delta):
 		else:
 			objetivo = "Cama" if descansar else "Salida"
 		mapa.ubicar(avatar.global_position, destinos[objetivo], objetivo)
+	var estado := PackedInt32Array([GameState.dinero,GameState.dia,GameState.mes,GameState.stock,GameState.ventas_hoy,GameState.cobro_mes])
+	if estado == ultimo_estado: return
+	ultimo_estado = estado
 	etiqueta.text = "COSTA · MI NEGOCIO\nDinero: S/ %d\nDía: %d/%d   Mes: %d/%d\nCanastas: %d   Clientes hoy: %d/%d\nCobro a fin de mes: S/ %d" % [
 		GameState.dinero,
 		GameState.dia, GameState.DIAS_POR_MES,

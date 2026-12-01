@@ -8,12 +8,15 @@ var pie_anterior := Vector2.ZERO
 const DESFASE_VISUAL := Vector2(0,-23)
 const PIES_CIUDAD := Vector2(0,-33)
 
-func preparar_ciudad(limites: Rect2) -> void:
+func ajustar_colision_pies() -> void:
 	var pies := CircleShape2D.new()
 	pies.radius = 5.0
 	var colision: CollisionShape2D = $CollisionShape2D
 	colision.transform = Transform2D.IDENTITY
 	colision.shape = pies
+
+func preparar_ciudad(limites: Rect2) -> void:
+	ajustar_colision_pies()
 	pie_anterior = global_position
 	camara_ciudad = $Camera2D
 	# Mismo encuadre 1:1 de la Sierra, conservando el tamaño visible del héroe.
@@ -34,8 +37,8 @@ func _process(_delta: float) -> void:
 	# Interpolar el dibujo y la cámara juntos entre los pasos físicos.
 	var pie := pie_anterior.lerp(global_position, Engine.get_physics_interpolation_fraction()).round()
 	animacion.global_position = pie + PIES_CIUDAD
-	camara_ciudad.global_position = pie
-	camara_ciudad.force_update_scroll()
+	if camara_ciudad.global_position != pie:
+		camara_ciudad.global_position = pie
 
 func _ready() -> void:
 	var textura: Texture2D = load("res://assets/mision/%s_caminar.png" % RutaT2.personaje)

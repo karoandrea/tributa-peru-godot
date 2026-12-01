@@ -18586,7 +18586,8 @@ texture = ExtResource("1_ycaa7")
 29:62/0/physics_layer_3/angular_velocity = 0.0
 
 [sub_resource type="TileSet" id="TileSet_1f888"]
-physics_layer_0/collision_layer = 1
+physics_layer_0/collision_layer = 0
+physics_layer_0/collision_mask = 0
 physics_layer_1/collision_layer = 1
 physics_layer_2/collision_layer = 1
 physics_layer_3/collision_layer = 1
@@ -30754,7 +30755,6 @@ layer_0/tile_data = PackedInt32Array(131151, 524288, 157, 196687, 524288, 158, 1
 
 [node name="Player" parent="." instance=ExtResource("2_xq5xv")]
 position = Vector2(929, 351)
-scale = Vector2(0.316237, 0.277797)
 
 [node name="Area2D" type="Area2D" parent="."]
 script = ExtResource("4_up5dn")
@@ -30769,7 +30769,13 @@ shape = SubResource("RectangleShape2D_7v186")
 script = ExtResource("6_iwmc7")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Mostrador"]
-position = Vector2(1255, 377)
+position = Vector2(1218, 371)
 shape = SubResource("RectangleShape2D_j4v6c")
+
+[node name="Paredes" type="StaticBody2D" parent="."]
+
+[node name="Contorno" type="CollisionPolygon2D" parent="Paredes"]
+build_mode = 1
+polygon = PackedVector2Array(766, 96, 1356, 96, 1356, 444, 766, 444)
 
 [connection signal="body_entered" from="Area2D" to="Area2D" method="_on_body_entered"]

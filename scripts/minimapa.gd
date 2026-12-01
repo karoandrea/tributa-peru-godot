@@ -16,6 +16,7 @@ func _ready() -> void:
 	offset_bottom = 125
 
 func ubicar(actual: Vector2, meta: Vector2, titulo: String) -> void:
+	if jugador == actual and destino == meta and nombre == titulo: return
 	jugador = actual
 	destino = meta
 	nombre = titulo

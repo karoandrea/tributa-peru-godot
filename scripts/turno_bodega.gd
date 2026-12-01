@@ -9,6 +9,9 @@ const CORAL := Color("#ff9d82")
 const NOMBRES := ["Arroz", "Limón", "Caballa"]
 const PRECIOS := [4,2,5]
 const MONEDAS := [1,2,5,10]
+const EFECTIVO := [preload("res://assets/mision/efectivo/soles_1.svg"), preload("res://assets/mision/efectivo/soles_2.svg"), preload("res://assets/mision/efectivo/soles_5.svg"), preload("res://assets/mision/efectivo/soles_10.svg")]
+const DENOMINACIONES := ["1 sol","2 soles","5 soles","10 soles"]
+var selectores: Array[Button] = []
 const CLIENTES := ["Rosa", "Diego", "Valeria"]
 const RETRATOS := [preload("res://assets/mision/vecinos/rosa.png"), preload("res://assets/mision/vecinos/diego.png"), preload("res://assets/mision/vecinos/valeria.png")]
 enum Paso { PEDIDO, VUELTO, BOLETA, ARQUEO }
@@ -45,7 +48,7 @@ func _ready() -> void:
 	get_tree().paused = true
 	configurar()
 
-func boton(t: String, caja: Rect2, accion: Callable) -> void:
+func boton(t: String, caja: Rect2, accion: Callable) -> Button:
 	var b := Button.new()
 	b.text = t
 	b.position = caja.position
@@ -54,16 +57,25 @@ func boton(t: String, caja: Rect2, accion: Callable) -> void:
 	b.add_theme_font_size_override("font_size",17)
 	b.pressed.connect(accion)
 	acciones.add_child(b)
+	return b
 
 func configurar() -> void:
+	selectores.clear()
 	for b in acciones.get_children():
 		acciones.remove_child(b)
 		b.queue_free()
 	boton("Salir · Esc",Rect2(785,22,131,43),cerrar.bind(false,"Pedido pendiente. Puedes volver a atenderlo."))
 	if paso == Paso.PEDIDO:
-		for i in 3: boton("%d   %s  +" % [i+1,NOMBRES[i]],Rect2(324+i*191,294,168,46),elegir.bind(i))
+		for i in 3: boton(NOMBRES[i] + "  +",Rect2(324+i*191,294,168,46),elegir.bind(i))
 	elif paso == Paso.VUELTO:
-		for i in 4: boton("%d   S/ %d" % [i+1,MONEDAS[i]],Rect2(325+i*140,294,124,46),elegir.bind(i))
+		for i in 4:
+			var b := boton(DENOMINACIONES[i],Rect2(325+i*140,218,128,98),elegir.bind(i))
+			b.icon = EFECTIVO[i]
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			b.disabled = saldo_caja[i] == 0
+			selectores.append(b)
 	if paso == Paso.ARQUEO:
 		for i in 10:
 			boton(str(i),Rect2(325+(i%5)*58,282+floori(i/5.0)*42,52,38),digito.bind(i))
@@ -71,6 +83,23 @@ func configurar() -> void:
 		boton("Deshacer", Rect2(326,391,158,50),deshacer)
 	boton(["Entregar canasta","Entregar vuelto","Sellar boleta","Cerrar el turno"][paso], Rect2(530,391,268,50),confirmar)
 	lienzo.queue_redraw()
+
+func animar_efectivo(i: int) -> void:
+	var pieza := TextureRect.new()
+	pieza.texture = EFECTIVO[i]
+	pieza.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pieza.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pieza.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pieza.size = Vector2(80,50)
+	pieza.pivot_offset = pieza.size/2
+	pieza.position = selectores[i].position + Vector2(24,4)
+	lienzo.add_child(pieza)
+	var vuelo := pieza.create_tween().set_parallel(true)
+	vuelo.tween_property(pieza,"position",Vector2(655,165),0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	vuelo.tween_property(pieza,"rotation",0.14 if i==3 else -0.3,0.28)
+	vuelo.tween_property(pieza,"scale",Vector2(0.64 if i==3 else 0.25,0.66),0.31)
+	vuelo.tween_property(pieza,"modulate:a",0.0,0.15).set_delay(0.22)
+	vuelo.chain().tween_callback(pieza.queue_free)
 
 func elegir(i: int) -> void:
 	if cerrado: return
@@ -81,6 +110,8 @@ func elegir(i: int) -> void:
 		if saldo_caja[i] == 0: return
 		saldo_caja[i] -= 1
 		vuelto += MONEDAS[i]
+		animar_efectivo(i)
+		selectores[i].disabled = saldo_caja[i] == 0
 	else: return
 	historial.append(i)
 	aviso = ""
@@ -89,11 +120,13 @@ func elegir(i: int) -> void:
 func digito(n: int) -> void:
 	if declarado.length()<3:
 		declarado += str(n)
+		lienzo.queue_redraw()
 		aviso = ""
 
 func deshacer() -> void:
 	if paso == Paso.ARQUEO:
 		declarado = declarado.left(-1)
+		lienzo.queue_redraw()
 		return
 	if cerrado or historial.is_empty(): return
 	var i: int = historial.pop_back()
@@ -101,9 +134,11 @@ func deshacer() -> void:
 	elif paso == Paso.VUELTO:
 		saldo_caja[i] += 1
 		vuelto -= MONEDAS[i]
+		selectores[i].disabled = false
 	lienzo.queue_redraw()
 
 func invalidar(texto: String) -> void:
+	lienzo.queue_redraw()
 	errores += 1
 	aviso = texto
 	if errores >= 3: cerrar(false,"El cliente pidió rehacer el pedido. Reintenta desde el mostrador.")
@@ -164,8 +199,9 @@ func cerrar(ok: bool, detalle: String) -> void:
 	queue_free()
 
 func _process(delta: float) -> void:
-	if paso == Paso.BOLETA: reloj += delta
-	lienzo.queue_redraw()
+	if paso == Paso.BOLETA:
+		reloj += delta
+		lienzo.queue_redraw()
 
 func _input(event: InputEvent) -> void:
 	if cerrado or not event is InputEventKey or not event.pressed or event.echo: return
@@ -217,10 +253,10 @@ func dibujar() -> void:
 			texto(327,166,"Pago recibido: S/ %d" % pago,24,ORO)
 			texto(327,210,"Vuelto en la bandeja: S/ %d" % vuelto,22)
 			for i in 4:
-				var x := 381+i*140
-				lienzo.draw_circle(Vector2(x,253),20,ORO)
-				texto(x-9,260,str(MONEDAS[i]),17,TINTA)
-				texto(x-40,287,"Quedan %d" % saldo_caja[i],15)
+				var x := 325+i*140
+				texto(x+4,338,"Queda 1" if saldo_caja[i] == 1 else "Quedan %d" % saldo_caja[i],15)
+				lienzo.draw_rect(Rect2(x+3,349,81,22),TINTA)
+				texto(x+11,365,"Tecla %d" % (i+1),14,PAPEL)
 		Paso.BOLETA:
 			texto(327,162,"Sella la boleta de este cliente con el total exacto.",19)
 			var turno := turno_boleta()
@@ -239,4 +275,4 @@ func dibujar() -> void:
 				texto(332,188+i*31,"%s    ·    Pagó S/ %d    ·    Vuelto S/ %d" % [CLIENTES[i],recibos[i].x,recibos[i].y],17)
 			texto(637,331,"Ventas: S/ "+("___" if declarado.is_empty() else declarado),22,ORO)
 	texto(48,488,"Errores: %d / 3" % errores,17,ORO)
-	texto(49,520,aviso if not aviso.is_empty() else ("0–9: escribir    ·    Retroceso: borrar    ·    Enter: cerrar" if paso==Paso.ARQUEO else "1–4: elegir    ·    Retroceso: deshacer    ·    Enter: confirmar"),17,CORAL if not aviso.is_empty() else PAPEL)
+	texto(49,520,aviso if not aviso.is_empty() else ("0–9: escribir    ·    Retroceso: borrar    ·    Enter: cerrar" if paso==Paso.ARQUEO else ("Teclas 1–3: productos" if paso == Paso.PEDIDO else "Haz clic o usa la tecla indicada" if paso == Paso.VUELTO else "Observa el nombre y el total")+"    ·    Enter: confirmar"),17,CORAL if not aviso.is_empty() else PAPEL)
