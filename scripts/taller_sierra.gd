@@ -22,6 +22,8 @@ var importe := 0
 var fichas: Array[int] = []
 var casilla := Vector2i.ZERO
 var entregas := 0
+var pasos := 0
+const LIMITE_PASOS := 21
 var cerrado := false
 var aviso := ""
 var pausa := 0.0
@@ -64,15 +66,18 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func puntero() -> float:
-	return 192 + 576 * pingpong(tiempo * (0.43 + sellos * 0.12), 1.0)
+	return 192 + 576 * pingpong(tiempo * (0.52 + sellos * 0.14), 1.0)
 
 func marca() -> float:
 	return [385.0, 620.0, 460.0][mini(sellos,2)]
 
+func margen_sello() -> int:
+	return 40 - 7 * sellos
+
 func estampar() -> void:
 	if cerrado or pausa > 0: return
 	pausa = 0.55
-	if absf(puntero()-marca()) > 51:
+	if absf(puntero()-marca()) > margen_sello():
 		aviso = "Fuera de la marca. Espera la siguiente pasada."
 		fallo.emit()
 	else:
@@ -81,7 +86,10 @@ func estampar() -> void:
 		if sellos == 3: ganar()
 
 func agregar(valor: int) -> void:
-	if cerrado or fichas.size() >= 20: return
+	if cerrado: return
+	if fichas.size() >= (4 if ronda == 0 else 3):
+		aviso = "Bandeja llena. Retira una moneda y prueba otra combinación."
+		return
 	fichas.append(valor)
 	importe += valor
 	aviso = ""
@@ -103,9 +111,18 @@ func mover(paso: Vector2i) -> void:
 	var destino := casilla + paso
 	if not Rect2i(0,0,6,4).has_point(destino) or destino in CALLEJONES: return
 	casilla = destino
+	pasos += 1
 	if casilla == PUESTOS[entregas]:
 		entregas += 1
-		if entregas == PUESTOS.size(): ganar()
+		if entregas == PUESTOS.size():
+			ganar()
+			return
+	if pasos >= LIMITE_PASOS:
+		pasos = 0
+		entregas = 0
+		casilla = Vector2i.ZERO
+		aviso = "Se acabaron los pasos. Planea una ruta más corta."
+		fallo.emit()
 
 func _gui_input(event: InputEvent) -> void:
 	if mision == 5 and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -148,14 +165,14 @@ func _draw() -> void:
 			draw_rect(Rect2(148,180,664,174),CREMA)
 			texto(Vector2(177,219),["Ficha de impuestos","Ficha de servicios públicos","Ficha del contribuyente"][mini(sellos,2)],24,NOCHE)
 			draw_line(Vector2(190,300),Vector2(770,300),Color("#a99b7a"),5)
-			draw_rect(Rect2(marca()-51,273,102,54), Color("#d5a34f"))
+			draw_rect(Rect2(marca()-margen_sello(),273,2*margen_sello(),54), Color("#d5a34f"))
 			var x := puntero()
 			draw_rect(Rect2(x-8,239,16,24),NOCHE)
 			draw_rect(Rect2(x-22,260,44,11),NOCHE)
 			texto(Vector2(169,339),"Archivo de la plaza    ·    %d / 3 sellos" % sellos,16,NOCHE)
 		4:
 			var base := 100 if ronda == 0 else 50
-			texto(Vector2(65,112),"Separa el IGV en la bandeja. Puedes retirar la última moneda.",21)
+			texto(Vector2(65,112),"Forma el impuesto con un máximo de %d monedas." % (4 if ronda == 0 else 3) + " Puedes retirar la última.",21)
 			texto(Vector2(122,197),"Valor de venta   S/ %d        IGV del ejemplo   18 %%" % base,24)
 			texto(Vector2(122,243),"Bandeja del impuesto    S/ %d" % importe,25,ORO)
 			texto(Vector2(122,281),"Total con impuesto    S/ %d" % (base+importe),20)
@@ -175,5 +192,5 @@ func _draw() -> void:
 						draw_circle(p+Vector2(28,28),16,AGUA if n < entregas else ORO)
 						texto(p+Vector2(22,35),str(n+1),18,NOCHE)
 			draw_texture_rect_region(avatar,Rect2(ORIGEN+Vector2(casilla)*PASO+Vector2(3,-3),Vector2(50,55)),Rect2(96,0,96,96))
-			texto(Vector2(83,482),"Próxima entrega: "+str(NOMBRES[mini(entregas,2)])+"    ·    %d / 3" % entregas,20)
+			texto(Vector2(83,482),"Próxima entrega: "+str(NOMBRES[mini(entregas,2)])+"    ·    %d / 3    ·    Pasos restantes: %d" % [entregas,LIMITE_PASOS-pasos],20)
 	if not aviso.is_empty(): texto(Vector2(83,517),aviso,17,ORO)

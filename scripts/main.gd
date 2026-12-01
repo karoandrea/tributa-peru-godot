@@ -15,6 +15,7 @@ const GOLD := Color("#ffd16a")
 const GREEN := Color("#53be8f")
 
 const VALLE := preload("res://assets/mision/valle_sierra.png")
+const RETO_FERIA := preload("res://scripts/retos_feria_sierra.gd")
 const TALLER := preload("res://scripts/taller_sierra.gd")
 const MIRADOR := Vector2(1694, 1052)
 var taller: Control
@@ -125,7 +126,7 @@ func _ready() -> void:
 		var archivo: String = {"rosa": "rosa", "elena": "elena", "alcalde": "beto", "guia": "sol"}[id]
 		tex["vecino_" + id] = load("res://assets/mision/vecinos/%s.png" % archivo)
 	for hero_name in ["maria", "juan", "luis"]:
-		tex["hero_" + hero_name] = load("res://assets/heroes/%s.png" % hero_name)
+		tex["hero_" + hero_name] = load("res://assets/mision/vecinos/%s.png" % hero_name)
 	for hero_name in HEROES:
 		tex["hero_" + hero_name] = load("res://assets/mision/%s.png" % hero_name)
 	for s in ["pickup", "success", "wrong"]:
@@ -227,6 +228,16 @@ func _input(event: InputEvent) -> void:
 		elif Rect2(560,382,165,53).has_point(event.position): mode = ""
 		return
 	if event is InputEventMouseButton:
+		if mode == "club" and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			for i in 4:
+				if Rect2(198,259+i*34,562,33).has_point(event.position):
+					match i:
+						0: begin_memory()
+						1: begin_delivery()
+						2: abrir_taller(6)
+						3: abrir_taller(7)
+					get_viewport().set_input_as_handled()
+					return
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and mode == "quiz":
 			var mp: Vector2 = event.position
 			for i in range(quiz_options.size()):
@@ -306,8 +317,9 @@ func _input(event: InputEvent) -> void:
 			begin_memory()
 		elif code in [KEY_2, KEY_KP_2]:
 			begin_delivery()
-		elif code in [KEY_3, KEY_KP_3, KEY_ESCAPE]:
-			mode = ""
+		elif code in [KEY_3, KEY_KP_3]: abrir_taller(6)
+		elif code in [KEY_4, KEY_KP_4]: abrir_taller(7)
+		elif code == KEY_ESCAPE: mode = ""
 	elif mode == "cashier":
 		if code in [KEY_1, KEY_KP_1]:
 			choose_cashier(0)
@@ -433,9 +445,8 @@ func talk_to(id: String) -> void:
 				if count_objects("d") < 3:
 					open_message(ruc_guide, "¡Yo te acompaño! Para formalizar un negocio hay datos importantes. Busca las tres fichas cercanas a esta oficina y luego ordenemos los pasos juntos.", "")
 				else:
-					sequence_index = 0
-					sequence_tip = "Presiona los numeros en el orden adecuado."
-					mode = "sequence"
+					if obtained.has("archivo_armado"): iniciar_secuencia()
+					else: abrir_taller()
 			else:
 				open_message(ruc_guide, "El RUC identifica a los contribuyentes ante la SUNAT y tiene 11 dígitos. Los requisitos dependen de la actividad y la situación de cada persona.", "")
 		"rosa":
@@ -554,6 +565,11 @@ func choose_answer(index: int) -> void:
 
 	save_game()
    
+func iniciar_secuencia() -> void:
+	sequence_index = 0
+	sequence_tip = "Presiona los números en el orden adecuado."
+	mode = "sequence"
+
 func choose_sequence(index: int) -> void:
 	if mode != "sequence":
 		return
@@ -576,6 +592,9 @@ func choose_sequence(index: int) -> void:
 
 func start_cash_game() -> void:
 	if level != 3:
+		return
+	if not obtained.has("pesado_%d" % cashier_index):
+		abrir_taller()
 		return
 	mode = "cashier"
 	cashier_feedback = ""
@@ -604,12 +623,13 @@ func start_igv_game() -> void:
 		return
 	abrir_taller()
 
-func abrir_taller() -> void:
-	if taller != null or level not in [1,4,5]: return
+func abrir_taller(opcional: int = 0) -> void:
+	var tipo := opcional if opcional in [6,7] else level
+	if taller != null or tipo not in [1,2,3,4,5,6,7]: return
 	mode = "taller"
-	taller = TALLER.new()
-	taller.mision = level
-	taller.ronda = igv_index
+	taller = RETO_FERIA.new() if tipo in [2,3,6,7] else TALLER.new()
+	taller.mision = tipo
+	taller.ronda = cashier_index if tipo == 3 else igv_index
 	add_child(taller)
 	taller.victoria.connect(completar_taller)
 	taller.salir.connect(cerrar_taller)
@@ -622,7 +642,28 @@ func cerrar_taller() -> void:
 	mode = ""
 
 func completar_taller() -> void:
+	var tipo: int = taller.mision
 	cerrar_taller()
+	if tipo in [6,7]:
+		var tarea := "pregon" if tipo == 6 else "inspeccion"
+		var primera := not side_tasks.has(tarea)
+		if primera:
+			side_tasks[tarea] = true
+			coins += 25
+			stars += 1
+			save_game()
+		open_message("Reto del club completado", "Juan te entrega 25 monedas y una estrella." if primera else "¡Buen entrenamiento! Ya recibiste el premio de este reto.", "")
+		return
+	if tipo == 2:
+		obtained["archivo_armado"] = true
+		save_game()
+		iniciar_secuencia()
+		return
+	if tipo == 3:
+		obtained["pesado_%d" % cashier_index] = true
+		save_game()
+		start_cash_game()
+		return
 	coins += 15
 	stars += 1
 	match level:
@@ -666,9 +707,9 @@ func objective() -> String:
 		2:
 			if count_objects("d") < 3:
 				return "Busca tres fichas cerca del registro (%d/3)." % count_objects("d")
-			return "Habla con Luis y ordena los pasos del RUC."
+			return "Arma el archivo con Luis y ordena los pasos del RUC."
 		3:
-			return "Atiende en la bodega de Rosa: %d/3 clientes." % cashier_index
+			return "Pesa los pedidos y atiende a Rosa: %d/3 clientes." % cashier_index
 		4:
 			return "Cuadra la caja del IGV con Elena (%d/2)." % igv_index
 		5:
@@ -1016,7 +1057,8 @@ func draw_hero(who: String, target: Rect2, direction: int = 0, frame: int = 1) -
 	var key := "hero_" + who
 	if not tex.has(key):
 		return
-	var area := Rect2(float(frame * 96), float(direction * 96), 96.0, 96.0)
+	var lado := 96 if who in HEROES else 256
+	var area := Rect2(frame * lado, direction * lado, lado, lado)
 	draw_texture_rect_region(tex[key], target, area)
 
 func select_hero(index: int) -> void:
@@ -1048,9 +1090,11 @@ func draw_club() -> void:
 	draw_hero("juan", Rect2(188, 149, 89, 104), 0, 1)
 	write_text(Vector2(297, 170), "JUAN · CLUB DE RETOS", 27, GOLD)
 	multiline(Vector2(298, 207), "¿Te animas a ayudar al pueblo? Estos retos opcionales dan monedas y estrellas.", 17, 43, 26, CREAM, 3)
-	write_text(Vector2(212, 294), "1  MEMORIA TRIBUTARIA" + ("  ✓" if side_tasks.has("memory") else ""), 20, CREAM)
-	write_text(Vector2(212, 337), "2  ENTREGA EXPRESS" + ("  ✓" if side_tasks.has("delivery") else ""), 20, CREAM)
-	write_text(Vector2(212, 381), "3  VOLVER A EXPLORAR", 19, GOLD)
+	var nombres := ["Memoria tributaria","Entrega exprés","Pregones de la feria","Inspección del almacén"]
+	var claves := ["memory","delivery","pregon","inspeccion"]
+	for i in 4:
+		write_text(Vector2(212,284+i*34), "%d   %s%s" % [i+1,nombres[i],"   ✓" if side_tasks.has(claves[i]) else ""],19,CREAM)
+	write_text(Vector2(212,425),"Esc · Volver a explorar",15,GOLD)
 
 func begin_memory() -> void:
 	memory_cards = ["RUC", "IGV", "BOLETA", "RUC", "IGV", "BOLETA"]
@@ -1130,7 +1174,7 @@ func draw_journal() -> void:
 		var checked := "✓" if level > i + 1 else "·"
 		write_text(Vector2(148, 167 + i * 43), checked + "  " + info[i], 17, INK)
 	draw_rect(Rect2(149, 393, 661, 46), Color("#e5ecdf"))
-	write_text(Vector2(162, 413), "Extra: memoria " + ("✓" if side_tasks.has("memory") else "-") + "  /  entrega " + ("✓" if side_tasks.has("delivery") else "-"), 16, INK)
+	write_text(Vector2(162, 420), "Club de Juan · %d de 4 retos completados" % side_tasks.size(), 16, INK)
 	write_text(Vector2(175, 458), "ENTER, J o ESC: volver", 14, INK)
 
 
