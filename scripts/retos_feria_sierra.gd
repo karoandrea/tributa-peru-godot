@@ -4,7 +4,15 @@ const DOCUMENTOS := ["Actividad", "Titular", "Domicilio", "Contacto", "Revisión
 const PESOS := [2,3,5]
 const PEDIDOS := [10,12,13]
 const VOCES := ["Maíz","Café","Papa","Cacao"]
-var tablero := [1,2,3,4,5,0]
+const PRODUCTOS := [
+	preload("res://assets/mision/mercado/maiz.svg"),
+	preload("res://assets/mision/mercado/cafe.svg"),
+	preload("res://assets/mision/mercado/papa.svg")
+]
+var tablero := [0,1,3,4,2,5]
+var primer_movimiento := true
+var llegadas: Array[float] = []
+var inclinacion := -15.0
 var controles: Array[Button] = []
 var patron: Array[int] = []
 var respuesta := 0
@@ -21,22 +29,13 @@ func _ready() -> void:
 	boton("Volver al mapa",Rect2(745,19,153,43),cancelar)
 	match mision:
 		2:
-			# Mezclar mediante movimientos legales garantiza una solución.
-			while tablero == [1,2,3,4,5,0]:
-				var anterior := -1
-				for paso in 17:
-					var hueco := tablero.find(0)
-					var candidatos := []
-					for i in 6:
-						if vecino(i,hueco) and i != anterior: candidatos.append(i)
-					var elegido: int = candidatos.pick_random()
-					tablero[hueco] = tablero[elegido]
-					tablero[elegido] = 0
-					anterior = hueco
 			for i in 6:
-				casilla_boton(i, Rect2(144+(i%3)*227,193+floori(i/3.0)*86,213,72))
+				casilla_boton(i, Rect2(144+(i%3)*227,206+floori(i/3.0)*78,213,65))
 		3:
-			for i in 3: casilla_boton(i,Rect2(196+i*190,289,174,57))
+			for i in 3:
+				casilla_boton(i,Rect2(166+i*215,277,198,70))
+				controles[i].icon = PRODUCTOS[i]
+				controles[i].add_theme_constant_override("icon_max_width", 55)
 			boton("Retirar último",Rect2(229,370,221,45),quitar_saco)
 			boton("Despachar",Rect2(510,370,221,45),verificar_peso)
 		6:
@@ -60,8 +59,9 @@ func refrescar() -> void:
 		match mision:
 			2:
 				var n: int = tablero[i]
-				b.text = "%d · %s" % [n,DOCUMENTOS[n-1]] if n else "Hueco"
+				b.text = "%d · %s" % [n,DOCUMENTOS[n-1]] if n else "Libre"
 				b.disabled = not vecino(i,tablero.find(0))
+				b.add_theme_color_override("font_disabled_color", Color("#cfe3dd"))
 			3: b.text = "%s · %d kg" % [["Maíz","Café","Papa"][i],PESOS[i]]
 			6:
 				b.text = VOCES[i]
@@ -97,6 +97,10 @@ func nueva_revision() -> void:
 
 func _process(delta: float) -> void:
 	pausa=maxf(0,pausa-delta)
+	if mision == 3:
+		inclinacion = move_toward(inclinacion, clampf((bultos-PEDIDOS[ronda])*1.5,-15,15), delta*70)
+		for i in llegadas.size():
+			llegadas[i] = minf(1.0, llegadas[i]+delta*3.2)
 	if mostrando:
 		reloj+=delta
 		if reloj>=patron.size()*0.76: mostrando=false
@@ -114,12 +118,14 @@ func elegir(i: int) -> void:
 		2:
 			var hueco := tablero.find(0)
 			if not vecino(i,hueco): return
+			primer_movimiento = false
 			tablero[hueco]=tablero[i]
 			tablero[i]=0
 			if tablero==[1,2,3,4,5,0]: ganar(); return
 		3:
 			if fichas.size()>=3: return
 			fichas.append(PESOS[i])
+			llegadas.append(0.0)
 			bultos+=PESOS[i]
 			aviso=""
 		6:
@@ -143,7 +149,10 @@ func elegir(i: int) -> void:
 	refrescar()
 
 func quitar_saco() -> void:
-	if not fichas.is_empty(): bultos-=fichas.pop_back()
+	if not fichas.is_empty():
+		bultos-=fichas.pop_back()
+		llegadas.pop_back()
+		aviso = ""
 	queue_redraw()
 
 func verificar_peso() -> void:
@@ -156,7 +165,9 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.keycode==KEY_ESCAPE: cancelar(); return
 	var teclas := [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]
-	if event.keycode in teclas: elegir(teclas.find(event.keycode))
+	if event.keycode in teclas:
+		var indice := teclas.find(event.keycode)
+		elegir(tablero.find(indice+1) if mision==2 else indice)
 	elif mision==3 and event.keycode==KEY_BACKSPACE: quitar_saco()
 	elif mision==3 and event.keycode in [KEY_ENTER,KEY_KP_ENTER]: verificar_peso()
 
@@ -167,15 +178,16 @@ func _draw() -> void:
 	draw_rect(TABLA,Color("#365e59"))
 	match mision:
 		2:
-			texto(Vector2(65,113),"Ordena las fichas del 1 al 5 y deja el hueco al final. Desliza una ficha vecina.",20)
-			texto(Vector2(112,406),"Teclas 1–6: posición de la ficha, de izquierda a derecha.",18)
+			texto(Vector2(65,98),"Toca una ficha junto al espacio libre para deslizarla allí.",21)
+			texto(Vector2(65,128),"También puedes pulsar el número escrito en la ficha.",17)
+			texto(Vector2(145,187),"Orden final     Arriba:  1   2   3       Abajo:  4   5   Libre",20,ORO)
+			texto(Vector2(112,406),"Empieza tocando la ficha 1 · Actividad." if primer_movimiento else "Las fichas con borde dorado se pueden mover.",18)
 		3:
-			texto(Vector2(65,113),"Completa el pedido de Rosa con exactamente tres sacos.",21)
-			texto(Vector2(109,192),"Pedido: %d kg     ·     Carga: %d kg     ·     Sacos: %d / 3" % [PEDIDOS[ronda],bultos,fichas.size()],24,ORO)
-			var desnivel := clampf((bultos-PEDIDOS[ronda])*2,-20,20)
-			draw_colored_polygon(PackedVector2Array([Vector2(461,273),Vector2(499,273),Vector2(480,236)]),CREMA)
-			draw_line(Vector2(324,236+desnivel),Vector2(636,236-desnivel),ORO,7)
-			texto(Vector2(110,480),"1–3: añadir saco    ·    Retroceso: retirar    ·    Enter: despachar",18)
+			texto(Vector2(65,100),"Elige tres sacos que sumen el peso del pedido de Rosa.",21)
+			texto(Vector2(65,129),"Puedes repetir productos. Cuando la balanza esté nivelada, pulsa Despachar.",17)
+			texto(Vector2(109,186),"Pedido: %d kg     ·     Carga: %d kg     ·     Sacos: %d / 3" % [PEDIDOS[ronda],bultos,fichas.size()],23,ORO)
+			dibujar_balanza()
+			texto(Vector2(110,480),"Teclas 1, 2 y 3: maíz, café y papa    ·    Retroceso: retirar    ·    Enter: despachar",17)
 		6:
 			texto(Vector2(65,113),"Observa los puestos iluminados. Después repite el pregón en el mismo orden.",20)
 			texto(Vector2(123,216),"Ronda %d / 3     ·     %s" % [vueltas+1,"Observa…" if mostrando else "Tu turno"],24,ORO)
@@ -184,3 +196,20 @@ func _draw() -> void:
 			texto(Vector2(65,113),"Compara la guía con las cajas contadas. Marca el lote que requiere revisión.",20)
 			texto(Vector2(159,410),"Control %d de 3     ·     Pulsa el lote o su tecla (1–4)." % (vueltas+1),18)
 	if not aviso.is_empty(): texto(Vector2(83,518),aviso,17,ORO)
+
+func dibujar_balanza() -> void:
+	var carga := Vector2(340,246+inclinacion)
+	var pedido := Vector2(620,246-inclinacion)
+	draw_colored_polygon(PackedVector2Array([Vector2(459,269),Vector2(501,269),Vector2(480,243)]),CREMA)
+	draw_line(carga,pedido,ORO,5,true)
+	for centro in [carga,pedido]:
+		draw_line(centro-Vector2(55,0),centro+Vector2(55,0),CREMA,5,true)
+	draw_rect(Rect2(pedido-Vector2(32,28),Vector2(64,26)),NOCHE)
+	texto(pedido+Vector2(-23,-8),"%d kg" % PEDIDOS[ronda],16)
+	for i in fichas.size():
+		var producto := PESOS.find(fichas[i])
+		var destino := carga + Vector2(-52+i*35,-32)
+		var origen := Vector2(187+producto*215,281)
+		var t := llegadas[i]
+		var pos := origen.lerp(destino,t) - Vector2(0,sin(PI*t)*38)
+		draw_texture_rect(PRODUCTOS[producto],Rect2(pos,Vector2(36,32)),false)

@@ -18,6 +18,7 @@ const VALLE := preload("res://assets/mision/valle_sierra.png")
 const RETO_FERIA := preload("res://scripts/retos_feria_sierra.gd")
 const TALLER := preload("res://scripts/taller_sierra.gd")
 const MIRADOR := Vector2(1694, 1052)
+var capa_taller := CanvasLayer.new()
 var taller: Control
 var tex: Dictionary = {}
 var font: Font
@@ -119,6 +120,7 @@ var bonus_chests: Array = [
 ]
 
 func _ready() -> void:
+	add_child(capa_taller)
 	font = ThemeDB.fallback_font
 	for name in ["grass", "road", "paving", "flower", "tree", "alex", "mara", "luis", "rosa", "elena", "alcalde", "sunat", "registro", "tienda", "contaduria", "municipio", "paper", "coin", "chest", "logo"]:
 		tex[name] = load("res://assets/%s.png" % name)
@@ -630,7 +632,7 @@ func abrir_taller(opcional: int = 0) -> void:
 	taller = RETO_FERIA.new() if tipo in [2,3,6,7] else TALLER.new()
 	taller.mision = tipo
 	taller.ronda = cashier_index if tipo == 3 else igv_index
-	add_child(taller)
+	capa_taller.add_child(taller)
 	taller.victoria.connect(completar_taller)
 	taller.salir.connect(cerrar_taller)
 	taller.fallo.connect(func(): taller.aviso += " " + cobrar_error(); play_sound("wrong"))
@@ -802,6 +804,7 @@ func reset_game() -> void:
 
 
 func _draw() -> void:
+	if mode == "taller": return
 	draw_world()
 	draw_hud()
 	if notification_timer > 0.0 and mode != "title":
