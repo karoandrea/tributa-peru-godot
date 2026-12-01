@@ -44,18 +44,22 @@ func run() -> void:
 	check(not state.has_flag("sale_total"), "El registro no permite saltarse producto y cantidad")
 	answer(flow, "sale_product", 1)
 	check(not state.has_flag("sale_product"), "Respuesta incorrecta no avanza")
-	answer(flow, "sale_product", 0)
-	answer(flow, "sale_quantity", 1)
+	flow.victoria("cuadernos")
 	answer(flow, "sale_total", 2)
 	check(state.mission() == 2, "Misión 2: registro interactivo completo")
 	answer(flow, "public_answer", 0)
 	check(state.mission() == 2, "Hay que explorar los servicios antes de responder")
 	for id in ["service_light", "service_water", "service_school"]: flow.interact(id)
+	flow.victoria("agua")
+	var saldo_agua: int = state.data.coins
+	flow.victoria("agua")
+	check(state.data.coins == saldo_agua, "Repetir el riego conserva la recompensa única")
 	answer(flow, "public_answer", 0)
 	check(state.mission() == 3, "Misión 3: necesidades y presupuesto completables")
 	answer(flow, "reported", 1)
 	check(state.mission() == 3, "No se puede informar sin reunir indicios")
 	for id in ["clue_cargo", "clue_manifest", "clue_route"]: flow.interact(id)
+	flow.victoria("carga")
 	answer(flow, "reported", 1)
 	check(state.mission() == 3, "El testimonio también es necesario")
 	flow.interact("estibador")
@@ -73,7 +77,7 @@ func run() -> void:
 	answer(flow, "receipt_quantity", 1)
 	answer(flow, "receipt_total", 2)
 	check(state.mission() == 5 and state.data["selva_completed"] and state.data["costa_unlocked"], "Misión 5 completa Selva y desbloquea Costa")
-	check(int(state.data["coins"]) == 199 and int(state.data["stars"]) == 5, "Balance principal con compra, dos errores y un atajo")
+	check(int(state.data["coins"]) == 232 and int(state.data["stars"]) == 5, "Balance principal con tres minijuegos, compra, error y atajo")
 	check(not state.has_flag("trivia_done") and not state.has_flag("recycle_done") and not state.has_flag("crossing_done"), "Costa no depende de actividades opcionales")
 	var protegido := Progress.new()
 	protegido.data["coins"] = 13
@@ -221,18 +225,55 @@ func run() -> void:
 	interact_in_scene(scene, "rosa")
 	choose_in_scene(scene, 0)
 	check(scene.state.mission() == 1, "Interfaz real: completar comparación")
+	interact_in_scene(scene, "nina")
+	choose_in_scene(scene, 0)
+	var saldo_inicial: int = scene.state.data.coins
+	scene.juego.finalizar("salir")
+	check(scene.juego == null and not scene.state.has_flag("sale_quantity") and scene.state.data.coins == saldo_inicial, "Salir del reto conserva saldo y objetivos")
 	interact_in_scene(scene, "rosa")
-	choose_in_scene(scene, 0) # producto
-	choose_in_scene(scene, 0) # continuar
-	choose_in_scene(scene, 1) # cantidad
-	choose_in_scene(scene, 0) # continuar
+	choose_in_scene(scene, 0)
+	var intento = scene.juego
+	for i in 3:
+		intento.objetos.append({"pos": Vector2(intento.cesta, 389), "libro": false})
+		intento._process(0.01)
+	check(scene.juego == null and scene.state.data.coins == saldo_inicial - 3 and not scene.state.has_flag("sale_product"), "Tres mangos terminan el intento y aplican una sola sanción")
+	choose_in_scene(scene, 0)
+	check(scene.juego.errores == 0 and scene.juego.atrapados == 0, "Reintentar limpia el marcador")
+	scene.juego.finalizar("salir")
+	interact_in_scene(scene, "rosa")
+	choose_in_scene(scene, 0)
+	var feria = scene.juego
+	check(feria != null and feria.tipo == "cuadernos", "Rosa inicia la recogida de cuadernos")
+	for i in 6:
+		feria.objetos.append({"pos": Vector2(feria.cesta, 389), "libro": true})
+		feria._process(0.01)
+	choose_in_scene(scene, 0)
 	choose_in_scene(scene, 2) # total
 	check(scene.state.mission() == 2, "Interfaz real: completar venta registrada")
-	for id in ["service_light", "service_water", "service_school"]: interact_in_scene(scene, id)
+	for id in ["service_light", "service_water", "service_school"]:
+		interact_in_scene(scene, id)
+		if id == "service_water":
+			choose_in_scene(scene, 0)
+			feria = scene.juego
+			for i in 6:
+				while feria.giros[i] != 0: feria.activar(i)
+			check(scene.state.has_flag("service_water"), "El agua atraviesa los seis tubos")
 	interact_in_scene(scene, "elena")
 	choose_in_scene(scene, 0)
 	check(scene.state.mission() == 3, "Interfaz real: completar servicios públicos")
-	for id in ["clue_cargo", "clue_manifest", "clue_route", "estibador"]: interact_in_scene(scene, id)
+	for id in ["clue_cargo", "clue_manifest", "clue_route", "estibador"]:
+		interact_in_scene(scene, id)
+		if id == "clue_manifest":
+			choose_in_scene(scene, 0)
+			feria = scene.juego
+			feria.activar(feria.cartas.find(0))
+			feria.activar(feria.cartas.find(1))
+			check(feria.parejas.is_empty() and feria.abiertas.size() == 2, "Las fichas distintas se dejan ver antes de voltearse")
+			feria._process(1.1)
+			for i in 3:
+				feria.activar(feria.cartas.find(i))
+				feria.activar(feria.cartas.find(i+3))
+			check(scene.state.has_flag("clue_manifest"), "Las tres parejas completan la revisión")
 	interact_in_scene(scene, "control")
 	choose_in_scene(scene, 1)
 	check(scene.state.mission() == 4, "Interfaz real: completar investigación")
@@ -252,6 +293,7 @@ func run() -> void:
 	var launcher = original.instantiate()
 	check(launcher.get_node_or_null("AccesoSelva") != null, "Integración del menú es un nodo adicional aislado")
 	launcher.free()
+	scene.music.stop()
 	for audio in scene.sounds.values(): audio.stop()
 	await create_timer(0.2).timeout
 	scene.queue_free()

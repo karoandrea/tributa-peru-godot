@@ -16,6 +16,8 @@ var player: CharacterBody2D
 var ui: CanvasLayer
 var points: Array[Node2D] = []
 var mapa := preload("res://scripts/minimapa.gd").new()
+const Feria = preload("res://regiones/selva/scripts/minijuego.gd")
+var juego: Control
 var nearest: Node2D
 var sounds: Dictionary = {}
 var music: AudioStreamPlayer
@@ -80,7 +82,7 @@ func select_hero() -> void:
 	ui.show_dialog(missions.message("Misión Perú · El tesoro de todos", "Nueva Semilla es una ciudad de la selva alta inspirada en Huánuco. Elige a uno de los hermanos para investigar en el mercado. El otro te espera junto al colegio.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nLas actividades marcadas con + son opcionales.", [missions.option("Mateo", "hero:mateo"), missions.option("Clarita", "hero:clarita")]), false)
 
 func _process(delta: float) -> void:
-	if ui == null: return
+	if ui == null or juego != null: return
 	mapa.visible = not ui.modal
 	if mapa.visible:
 		var objetivo := destino_actual()
@@ -109,6 +111,7 @@ func _process(delta: float) -> void:
 			persist()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if juego != null: return
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	var code: Key = event.physical_keycode
 	if code == KEY_M:
@@ -132,6 +135,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			ui.show_dialog(missions.message("Pausa · Selva", "El mapa y el semáforo están en pausa. Tu progreso se guarda al interactuar y cada 15 segundos de exploración.", [missions.option("Volver al mapa", "resume"), missions.option("Diario de misiones", "journal"), missions.option("Más opciones", "more")]))
 
 func _on_action(action: String) -> void:
+	if juego != null: return
+	if action.begins_with("jugar:"):
+		var tipo := action.trim_prefix("jugar:")
+		if not Feria.TITULOS.has(tipo): return
+		ui.close_dialog()
+		player.enabled = false
+		world.set_process(false)
+		juego = Feria.new()
+		juego.tipo = tipo
+		ui.root.add_child(juego)
+		juego.terminado.connect(cerrar_juego.bind(tipo), CONNECT_ONE_SHOT)
+		return
 	if action == "close" or action == "resume":
 		ui.close_dialog()
 		return
@@ -178,6 +193,19 @@ func _on_action(action: String) -> void:
 	if int(state.data["stars"]) > before: sounds["success"].play()
 	elif response.get("title", "") in ["Revisa la situación", "Piensa otra vez", "Separa por material"]: sounds["wrong"].play()
 	else: sounds["pickup"].play()
+	persist()
+	refresh_markers()
+
+func cerrar_juego(resultado: String, tipo: String) -> void:
+	juego.hide()
+	juego.queue_free()
+	juego = null
+	if resultado == "ganar":
+		ui.show_dialog(missions.victoria(tipo))
+		sounds["success"].play()
+	elif resultado == "fallar":
+		ui.show_dialog(missions.message("Vamos otra vez", missions.consecuencia() + " Coloca la cesta bajo el cuaderno antes de que llegue al borde.", [missions.option("Reintentar", "jugar:" + tipo), missions.option("Volver al mapa", "close")]))
+		sounds["wrong"].play()
 	persist()
 	refresh_markers()
 
@@ -231,6 +259,7 @@ func refresh_markers() -> void:
 		point.marker = "!" if point.id == objetivo else ""
 		if state.has_flag(point.id) and point.id.begins_with("clue_"): point.marker = ""
 		if state.has_flag(point.id) and point.id.begins_with("service_"): point.marker = ""
+		if point.id in ["nina", "yara", "kantu"]: point.marker = "+"
 		if point.id == "trivia" and not state.has_flag("trivia_done"): point.marker = "+"
 		if point.id == "crossing" and not state.has_flag("crossing_done"): point.marker = "+"
 		if point.id.begins_with("recycle_") and not point.completed: point.marker = "+"
@@ -250,12 +279,13 @@ func show_journal() -> void:
 	text += "\n[b]Opcionales · no bloquean la Sierra[/b]\n"
 	for entry in [["recycle_done", "Limpieza: recoger papel (barrio), botella (mercado) y cáscara (sur). Separar junto a la plaza."], ["crossing_done", "Cruce seguro: cartel al sur del paso peatonal."], ["trivia_done", "Trivia: conversa con Tomi, al sur de la plaza."]]:
 		text += ("✓ " if state.has_flag(entry[0]) else "○ ") + entry[1] + "\n"
+	text += "Minijuegos: Nina tiene cuadernos cerca del colegio, Yara cuida el agua del huerto y Kantu coteja cajas con sus guías. Puedes volver a jugar con ellas.\n"
 	text += "Papel: %s · Plástico: %s · Orgánico: %s\n" % [recycle_status("paper"), recycle_status("plastic"), recycle_status("organic")]
 	text += "\n[b]Orientación[/b]\nBarrio y escuela: norte. Mercado: suroeste. Plaza: centro-este. Control y embarcadero: sureste. El río tiene un puente al este.\n"
 	text += "\n[b]Recompensas recibidas[/b]\n"
 	for key in state.data["rewards"]:
 		var r: Dictionary = state.data["rewards"][key]
-		var reward_name: String = Progress.TITLES[int(str(key).trim_prefix("main_"))] if str(key).begins_with("main_") else {"side_recycle": "Limpieza", "side_crossing": "Cruce seguro", "side_trivia": "Trivia"}.get(key, str(key))
+		var reward_name: String = Progress.TITLES[int(str(key).trim_prefix("main_"))] if str(key).begins_with("main_") else {"side_recycle": "Limpieza", "side_crossing": "Cruce seguro", "side_trivia": "Trivia", "juego_cuadernos": "Lluvia de cuadernos", "juego_agua": "Agua para el huerto", "juego_carga": "Memoria del muelle"}.get(key, str(key))
 		text += "%s: +%d monedas, +%d estrellas\n" % [reward_name, int(r["coins"]), int(r["stars"])]
 	text += "\n[b]Aprendizajes[/b]\nEl comprobante deja constancia de una operación. Los tributos contribuyen a financiar servicios y obras públicas. Los indicios de irregularidad deben comunicarse al personal competente. Compara ofertas y verifica tu comprobante.\n\nDemo educativa no oficial. No uses datos ni claves reales."
 	ui.show_dialog(missions.message("Diario de Selva · desplaza para leer", text))

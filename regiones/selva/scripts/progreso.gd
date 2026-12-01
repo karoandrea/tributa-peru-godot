@@ -62,7 +62,7 @@ func objective() -> String:
 			if not has_flag("offer_informal"): return "Visita a Beto, en el puesto de ofertas del mercado."
 			if not has_flag("offer_formal"): return "Compara la oferta de Rosa, en la librería del mercado."
 			return "Elige una oferta con Rosa después de comparar ambos comercios."
-		1: return "Ayuda a Rosa a registrar producto, cantidad e importe de una venta."
+		1: return "Registra con Rosa el importe del pedido." if has_flag("sale_quantity") else "Ayuda a Rosa a atrapar los cuadernos y preparar los pedidos."
 		2:
 			var count := int(has_flag("service_light")) + int(has_flag("service_water")) + int(has_flag("service_school"))
 			return "Examina luz, agua y escuela (%d/3); conversa con Elena en la plaza." % count

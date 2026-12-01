@@ -32,18 +32,42 @@ func finish(index: int, body: String) -> Dictionary:
 	if not state.complete(index): return message("Objetivos pendientes", state.objective())
 	return message("Misión completada · +25 monedas · +1 estrella", body + "\n\n" + state.objective())
 
+func invitar(tipo: String) -> Dictionary:
+	var juego = preload("res://regiones/selva/scripts/minijuego.gd")
+	return message(juego.TITULOS[tipo], juego.AYUDA[tipo] + "\n\nLa primera victoria entrega 10 monedas.", [option("Jugar", "jugar:" + tipo), option("Volver al mapa", "close")])
+
+func victoria(tipo: String) -> Dictionary:
+	var premio: bool = state.reward("juego_" + tipo, 10)
+	var opciones := [option("Volver al mapa", "close"), option("Jugar otra vez", "jugar:" + tipo)]
+	var detalle := ""
+	match tipo:
+		"cuadernos":
+			detalle = "Preparaste tres pedidos de dos cuadernos."
+			if state.mission() == 1 and not state.has_flag("sale_total"):
+				state.mark("sale_product")
+				state.mark("sale_quantity")
+				detalle += " Registra el importe del pedido de Rosa: dos cuadernos a S/ 6 cada uno."
+				opciones = [option("Registrar importe", "visit:rosa")]
+		"agua":
+			detalle = "El agua ya llega al huerto. El mantenimiento permite que el barrio siga usando este servicio."
+			if state.mission() == 2: state.mark("service_water")
+		"carga":
+			detalle = "Cotejaste las cajas con sus guías. Diego advierte que el número total de bultos del muelle difiere de la lista."
+			if state.mission() == 3: state.mark("clue_manifest")
+	return message("Reto completado" + (" · +10 monedas" if premio else ""), detalle, opciones)
+
 func interact(id: String) -> Dictionary:
 	var stage: int = state.mission()
 	match id:
 		"luz": return message("Luz · puesto de frutas", "En esta canasta llevo seis mangos. Si vendo tres a dos soles cada uno, anoto tres unidades y seis soles en la boleta.")
 		"bruno": return message("Bruno · dibujante", "Estoy dibujando el camino al colegio. Marqué el paso peatonal para que los más pequeños sepan por dónde cruzar.")
-		"yara": return message("Yara · huerto de la plaza", "Este brote será un árbol de sombra. Mientras crece, separamos los residuos para mantener limpio el jardín.")
+		"yara": return invitar("agua")
 		"justus": return message("Justus · una pista", state.objective())
-		"nina": return message("Nina", "La docente está frente al colegio. Puedo cuidar tus cosas mientras hablas con ella.")
+		"nina": return invitar("cuadernos")
 		"inti": return message("Inti · explorador", "He recorrido el mercado. Si comparas dos ofertas, recuerda preguntar qué incluye cada una.")
 		"killa": return message("Killa", "Al otro lado de la plaza está el embarcadero. La capitana conoce el camino hacia la Sierra.")
 		"inti_cacao": return message("Inti · agricultor del barrio", "Mi familia lleva cacao al mercado. Anoto cuántos frutos entrego para compararlos con el comprobante.")
-		"kantu": return message("Kantu · artesana", "Mi abuela me enseñó estos diseños. Cuando vendemos una pieza, anotamos qué compró el cliente y cuánto pagó.")
+		"kantu": return invitar("carga")
 		"valeria": return message("Valeria · brigada escolar", "Estamos cuidando la plaza. Busca los residuos y deposítalos en el contenedor correspondiente.")
 		"evasif":
 			if stage == 0 and state.has_flag("offer_informal") and state.has_flag("offer_formal"):
@@ -66,8 +90,8 @@ func interact(id: String) -> Dictionary:
 					return message("Rosa · librería", "Dos cuadernos cuestan S/ 12 e incluyen su boleta. Compara también con el puesto de Beto antes de decidir.")
 				return message("Compara y reserva", "Beto: S/ 10 sin comprobante.\nRosa: S/ 12 con boleta.\n¿Qué oferta reservas para la compra escolar? Todavía no gastarás monedas.", [option("Reservar con Rosa y pedir boleta", "choose_formal"), option("Elegir solo el precio menor, sin comprobante", "choose_informal")])
 			if stage == 1:
-				for key in ["sale_product", "sale_quantity", "sale_total"]:
-					if not state.has_flag(key): return question(key)
+				if not state.has_flag("sale_quantity"): return invitar("cuadernos")
+				if not state.has_flag("sale_total"): return question("sale_total")
 				return finish(1, "Ayudaste a Rosa a registrar una venta: 2 cuadernos × S/ 6 = S/ 12. Ahora Elena necesita ayuda en la plaza.")
 			if stage == 4:
 				if not state.has_flag("paid"):
@@ -84,11 +108,13 @@ func interact(id: String) -> Dictionary:
 			return message("Elena · plaza comunitaria", "Cuidar los espacios públicos es una responsabilidad compartida.\n\n" + state.objective())
 		"service_light", "service_water", "service_school":
 			if stage != 2: return message("Servicio público", "Aquí puedes reconocer un servicio que beneficia al barrio.\n\n" + state.objective())
+			if id == "service_water" and not state.has_flag(id): return invitar("agua")
 			state.mark(id)
 			var details := {"service_light": "El alumbrado necesita reparación. Permite caminar con mayor seguridad por la noche.", "service_water": "El punto de agua requiere mantenimiento para que siga funcionando. La infraestructura y los servicios tienen costos.", "service_school": "La escuela necesita reparar su techo. La educación pública se financia con el presupuesto público, al que contribuyen los tributos."}
 			return message("Necesidad comunitaria identificada", details[id] + "\n\n" + state.objective())
 		"clue_cargo", "clue_manifest", "clue_route":
 			if stage != 3: return message("Carga del embarcadero", "No manipules mercancías ajenas. El personal de control puede orientar sobre su traslado.")
+			if id == "clue_manifest" and not state.has_flag(id): return invitar("carga")
 			state.mark(id)
 			var clues := {"clue_cargo": "Las etiquetas de estas cajas no coinciden con los productos descritos en la guía. Es un indicio que debe verificarse.", "clue_manifest": "La lista de carga no coincide con la cantidad de bultos presentes. Anotaste la diferencia sin alterar los documentos.", "clue_route": "Una nota propone descargar fuera del punto autorizado para evitar el control. Anotaste el lugar y la hora."}
 			return message("Indicio anotado en el diario", clues[id] + "\n\n" + state.objective())
