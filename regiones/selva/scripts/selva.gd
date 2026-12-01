@@ -252,6 +252,9 @@ func destino_actual() -> String:
 	return "capitana"
 
 func refresh_markers() -> void:
+	world.jardineras = state.has_flag("jardineras")
+	world.banderines = state.has_flag("banderines")
+	world.queue_redraw()
 	var objetivo := destino_actual()
 	for point in points:
 		point.visible = point.id != state.data["hero"]
@@ -259,6 +262,7 @@ func refresh_markers() -> void:
 		point.marker = "!" if point.id == objetivo else ""
 		if state.has_flag(point.id) and point.id.begins_with("clue_"): point.marker = ""
 		if state.has_flag(point.id) and point.id.begins_with("service_"): point.marker = ""
+		if point.id == "bruno" and not (world.jardineras and world.banderines): point.marker = "+"
 		if point.id in ["nina", "yara", "kantu"]: point.marker = "+"
 		if point.id == "trivia" and not state.has_flag("trivia_done"): point.marker = "+"
 		if point.id == "crossing" and not state.has_flag("crossing_done"): point.marker = "+"
@@ -279,6 +283,7 @@ func show_journal() -> void:
 	text += "\n[b]Opcionales · no bloquean la Sierra[/b]\n"
 	for entry in [["recycle_done", "Limpieza: recoger papel (barrio), botella (mercado) y cáscara (sur). Separar junto a la plaza."], ["crossing_done", "Cruce seguro: cartel al sur del paso peatonal."], ["trivia_done", "Trivia: conversa con Tomi, al sur de la plaza."]]:
 		text += ("✓ " if state.has_flag(entry[0]) else "○ ") + entry[1] + "\n"
+	text += "Bruno vende adornos para el colegio: jardineras (18 monedas) y banderines (25).\n"
 	text += "Minijuegos: Nina tiene cuadernos cerca del colegio, Yara cuida el agua del huerto y Kantu coteja cajas con sus guías. Puedes volver a jugar con ellas.\n"
 	text += "Papel: %s · Plástico: %s · Orgánico: %s\n" % [recycle_status("paper"), recycle_status("plastic"), recycle_status("organic")]
 	text += "\n[b]Orientación[/b]\nBarrio y escuela: norte. Mercado: suroeste. Plaza: centro-este. Control y embarcadero: sureste. El río tiene un puente al este.\n"

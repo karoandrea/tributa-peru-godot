@@ -3,6 +3,7 @@ extends RefCounted
 ## Los nombres y unidades de la cartera coinciden con scripts/main.gd.
 const SAVE_PATH := "user://tributa_peru_selva_v1.json"
 const LEGACY_PATH := "user://tributa_peru_tres_amigos_partida.json"
+const RESIDUOS := {"paper": "Papel", "plastic": "Botella", "organic": "Cáscara"}
 const HEROES := ["mateo", "clarita"]
 const TITLES := ["La compra para el colegio", "Una venta registrada", "¿A dónde van los impuestos?", "Mercancía sospechosa", "La decisión correcta"]
 var path: String = SAVE_PATH
@@ -23,6 +24,12 @@ func has_flag(key: String) -> bool:
 
 func mark(key: String) -> void:
 	data["flags"][key] = true
+
+func residuos_en_mochila() -> Array[String]:
+	var tipos: Array[String] = []
+	for tipo in RESIDUOS:
+		if has_flag("recycle_" + tipo) and not has_flag("sorted_" + tipo): tipos.append(tipo)
+	return tipos
 
 func mission() -> int:
 	return int(data["mission"])
@@ -54,6 +61,24 @@ func complete(index: int) -> bool:
 		data["selva_completed"] = true
 		data["costa_unlocked"] = true
 	return true
+
+func objetivo_breve() -> String:
+	match mission():
+		0:
+			if not has_flag("started"): return "Habla con %s junto al colegio." % ("Clarita" if data.hero == "mateo" else "Mateo")
+			if not has_flag("offer_informal"): return "Busca la oferta de Beto en el mercado."
+			if not has_flag("offer_formal"): return "Compara precios en la librería de Rosa."
+			return "Reserva los cuadernos con Rosa."
+		1: return "Registra el importe con Rosa." if has_flag("sale_quantity") else "Prepara los pedidos con Rosa."
+		2:
+			var vistos := int(has_flag("service_light"))+int(has_flag("service_water"))+int(has_flag("service_school"))
+			return "Habla con Elena en la plaza." if vistos == 3 else "Revisa luz, agua y escuela · %d/3" % vistos
+		3:
+			var pistas := int(has_flag("clue_cargo"))+int(has_flag("clue_manifest"))+int(has_flag("clue_route"))
+			if pistas < 3: return "Reúne los indicios del muelle · %d/3" % pistas
+			return "Informa al control." if has_flag("witness") else "Habla con Diego en el muelle."
+		4: return "Revisa la boleta con Rosa." if has_flag("paid") else "Paga los cuadernos en la librería."
+	return "Busca a Inés en el sendero del jaguar."
 
 func objective() -> String:
 	match mission():

@@ -1,6 +1,8 @@
 extends CanvasLayer
 signal action_requested(action: String)
 var root: Control
+var hud := PanelContainer.new()
+var mochila: Label
 var hud_title: Label
 var hud_objective: Label
 var wallet: Label
@@ -24,26 +26,34 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	var hud := PanelContainer.new()
-	hud.position = Vector2(16, 12)
-	hud.size = Vector2(719, 75)
 	root.add_child(hud)
+	hud.position = Vector2(12, 10)
+	var borde := hud.get_theme_stylebox("panel").duplicate() as StyleBox
+	for lado in [SIDE_TOP,SIDE_BOTTOM]: borde.set_content_margin(lado,4)
+	for lado in [SIDE_LEFT,SIDE_RIGHT]: borde.set_content_margin(lado,9)
+	hud.add_theme_stylebox_override("panel",borde)
+	root.resized.connect(ajustar_guia)
 	var hud_box := VBoxContainer.new()
-	hud_box.add_theme_constant_override("separation", 5)
+	hud_box.add_theme_constant_override("separation", 1)
 	hud.add_child(hud_box)
-	hud_title = make_label("SELVA · NUEVA SEMILLA", 20)
+	hud_title = make_label("SELVA · NUEVA SEMILLA", 16)
 	hud_title.add_theme_color_override("font_color", Color("#ffd16a"))
 	var cabecera := HBoxContainer.new()
 	hud_box.add_child(cabecera)
 	hud_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cabecera.add_child(hud_title)
-	wallet = make_label("", 14)
+	wallet = make_label("", 13)
 	wallet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	cabecera.add_child(wallet)
-	hud_objective = make_label("", 15)
+	hud_objective = make_label("", 14)
 	hud_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_objective.custom_minimum_size = Vector2(677, 20)
 	hud_box.add_child(hud_objective)
+	mochila = make_label("", 13)
+	mochila.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mochila.add_theme_color_override("font_color",Color("#a8e9cd"))
+	hud_box.add_child(mochila)
+	ajustar_guia()
 	hint = make_label("WASD / flechas · E conversar · J diario · H pista · K guardar · M música · ESC pausa", 14)
 	hint.position = Vector2(18, 510)
 	root.add_child(hint)
@@ -181,11 +191,19 @@ func handle_key(code: Key) -> bool:
 	if index >= 0 and index < actions.size(): action_requested.emit(actions[index])
 	return true
 
+func ajustar_guia() -> void:
+	hud.size = Vector2(minf(520, root.size.x * 0.53), 0)
+
 func update_hud(state: RefCounted) -> void:
 	var stage: int = state.mission()
 	hud_title.text = "SELVA · " + ("Región completada" if stage == 5 else "%d/5 · %s" % [stage + 1, state.TITLES[stage]])
-	hud_objective.text = state.objective()
-	wallet.text = "%s   ·   %d monedas   ·   %d ★" % [str(state.data["hero"]).capitalize(), int(state.data["coins"]), int(state.data["stars"])]
+	hud_objective.text = state.objetivo_breve()
+	wallet.text = "%d monedas · %d ★" % [int(state.data["coins"]), int(state.data["stars"])]
+	var materiales := PackedStringArray()
+	for tipo in state.residuos_en_mochila(): materiales.append(state.RESIDUOS[tipo])
+	mochila.text = "En la mochila: " + " · ".join(materiales)
+	mochila.visible = not materiales.is_empty()
+	ajustar_guia.call_deferred()
 
 func toast(text: String) -> void:
 	toast_label.text = text

@@ -41,9 +41,11 @@ const POINTS := [
 	["kantu", "Kantu", Vector2(1190, 805), "vecino", "kantu"],
 	["valeria", "Valeria", Vector2(1270, 389), "vecino", "valeria"],
 	["luz", "Luz · frutas", Vector2(253, 636), "vecino", "luz"],
-	["bruno", "Bruno · dibujante", Vector2(891, 390), "vecino", "bruno"],
+	["bruno", "Bruno · adornos", Vector2(891, 390), "vecino", "bruno"],
 	["yara", "Yara · huerto", Vector2(1220, 710), "vecino", "yara"],
 	["trivia", "Tomi · trivia", Vector2(1100, 1110), "vecino", "tomi"]]
+var jardineras := false
+var banderines := false
 var obstacles: Array[Rect2] = []
 var palms: Array[Vector2] = []
 var elapsed := 0.0
@@ -140,6 +142,19 @@ func _draw() -> void:
 	boat(Vector2(1690, 1110))
 	boat(Vector2(1805, 805))
 	for building in BUILDINGS: house(building)
+	if jardineras:
+		for x in [889, 1078]:
+			draw_rect(Rect2(x-23,318,46,14),Color("#a95b40"))
+			for k in 5:
+				var flor := Vector2(x-17+8*k,312+3*(k%2))
+				draw_line(flor,flor+Vector2(0,7),Color("#44734e"),3)
+				draw_circle(flor,4,Color("#ffd16a") if k%2 else Color("#ff9381"))
+	if banderines:
+		for k in 12:
+			var inicio := Vector2(844+24*k,191+9*sin(PI*k/12))
+			var fin := Vector2(868+24*k,191+9*sin(PI*(k+1)/12))
+			draw_line(inicio,fin,Color("#704634"),2)
+			draw_colored_polygon(PackedVector2Array([inicio,fin,(inicio+fin)/2+Vector2(0,15)]), [Color("#ed8268"),Color("#ffd16a"),Color("#66c8b5")][k%3])
 	# Mercado abierto: toldos, mesas, cajones y productos.
 	stall(Vector2(180, 550), Color("#d6a846"), "FRUTAS")
 	stall(Vector2(515, 550), Color("#b86c54"), "MERCADO LOCAL")

@@ -19,6 +19,8 @@ const TRIVIA := [
 	["¿Quién debe cuidar una plaza pública?", ["Nadie", "Las autoridades y la ciudadanía, cada cual con su responsabilidad", "Solo quien vive al lado"], 1, "Las instituciones mantienen los servicios y todos ayudamos a cuidarlos."]
 ]
 
+const ADORNOS := {"jardineras": ["Jardineras", 18], "banderines": ["Banderines", 25]}
+
 func _init(progress: RefCounted) -> void:
 	state = progress
 
@@ -34,10 +36,11 @@ func finish(index: int, body: String) -> Dictionary:
 
 func invitar(tipo: String) -> Dictionary:
 	var juego = preload("res://regiones/selva/scripts/minijuego.gd")
-	return message(juego.TITULOS[tipo], juego.AYUDA[tipo] + "\n\nLa primera victoria entrega 10 monedas.", [option("Jugar", "jugar:" + tipo), option("Volver al mapa", "close")])
+	return message(juego.TITULOS[tipo], juego.AYUDA[tipo] + "\n\nGana 10 monedas la primera vez y 4 por cada victoria posterior.", [option("Jugar", "jugar:" + tipo), option("Volver al mapa", "close")])
 
 func victoria(tipo: String) -> Dictionary:
 	var premio: bool = state.reward("juego_" + tipo, 10)
+	if not premio: state.data["coins"] += 4
 	var opciones := [option("Volver al mapa", "close"), option("Jugar otra vez", "jugar:" + tipo)]
 	var detalle := ""
 	match tipo:
@@ -54,13 +57,18 @@ func victoria(tipo: String) -> Dictionary:
 		"carga":
 			detalle = "Cotejaste las cajas con sus guías. Diego advierte que el número total de bultos del muelle difiere de la lista."
 			if state.mission() == 3: state.mark("clue_manifest")
-	return message("Reto completado" + (" · +10 monedas" if premio else ""), detalle, opciones)
+	return message("Reto completado" + (" · +10 monedas" if premio else " · +4 monedas"), detalle, opciones)
 
 func interact(id: String) -> Dictionary:
 	var stage: int = state.mission()
 	match id:
 		"luz": return message("Luz · puesto de frutas", "En esta canasta llevo seis mangos. Si vendo tres a dos soles cada uno, anoto tres unidades y seis soles en la boleta.")
-		"bruno": return message("Bruno · dibujante", "Estoy dibujando el camino al colegio. Marqué el paso peatonal para que los más pequeños sepan por dónde cruzar.")
+		"bruno":
+			var opciones := []
+			for clave in ADORNOS:
+				if not state.has_flag(clave):
+					opciones.append(option("%s · %d monedas" % ADORNOS[clave], "adorno:" + clave))
+			return message("Bruno · taller del colegio", "Podemos decorar la entrada del colegio. ¿Qué te gustaría colocar?" if not opciones.is_empty() else "¡Mira cómo quedó el colegio con las jardineras y los banderines!", opciones)
 		"yara": return invitar("agua")
 		"justus": return message("Justus · una pista", state.objective())
 		"nina": return invitar("cuadernos")
@@ -137,7 +145,12 @@ func interact(id: String) -> Dictionary:
 			state.mark(id)
 			return message("Residuo recogido", "Llevas un residuo de tipo: %s. Busca su contenedor junto a la plaza. Recoger y separar los tres completa la actividad." % id.get_slice("_", 1).replace("paper", "papel").replace("plastic", "plástico").replace("organic", "orgánico"))
 		"bin_paper", "bin_plastic", "bin_organic":
-			return message("Separar residuos", "Elige qué residuo depositar en este contenedor: %s." % id.get_slice("_", 1).replace("paper", "papel").replace("plastic", "plástico").replace("organic", "orgánico"), [option("Papel", "sort:%s:paper" % id), option("Plástico", "sort:%s:plastic" % id), option("Orgánico", "sort:%s:organic" % id)])
+			var opciones := []
+			for tipo in state.residuos_en_mochila():
+				opciones.append(option(state.RESIDUOS[tipo], "sort:%s:%s" % [id,tipo]))
+			if opciones.is_empty(): return message("Mochila vacía", "Busca residuos en el barrio, el mercado y el sur de la plaza." if not state.has_flag("recycle_done") else "Ya separaste todos los residuos.")
+			var material: String = {"bin_paper":"papel","bin_plastic":"plástico","bin_organic":"orgánico"}[id]
+			return message("Contenedor · " + material, "Elige el objeto de tu mochila que corresponde a este contenedor.", opciones)
 		"trivia": return trivia()
 		"crossing":
 			if state.has_flag("crossing_done"): return message("Cruce seguro completado", "Ya recibiste la recompensa. Sigue esperando la señal peatonal y usando el paso marcado.")
@@ -159,10 +172,9 @@ func trivia() -> Dictionary:
 	return message("Trivia opcional · %d de 5" % (index + 1), q[0], options)
 
 func consecuencia(atajo: bool = false) -> String:
-	var reserva := 0 if state.has_flag("paid") else 12
-	var cargo := mini(8 if atajo else 3, maxi(0, int(state.data["coins"]) - reserva))
+	var cargo := mini(8 if atajo else 3, int(state.data["coins"]))
 	state.data["coins"] -= cargo
-	var detalle := "Pierdes %d monedas." % cargo if cargo > 0 else "Conservas el saldo para los útiles."
+	var detalle := "Pierdes %d monedas." % cargo if cargo > 0 else "Saldo: 0 monedas."
 	if atajo or cargo == 0:
 		var perdida := mini(5 if atajo else 1, int(state.data["reputation"]))
 		state.data["reputation"] -= perdida
@@ -170,6 +182,14 @@ func consecuencia(atajo: bool = false) -> String:
 	return detalle
 
 func respond(action: String) -> Dictionary:
+	if action.begins_with("adorno:"):
+		var clave := action.trim_prefix("adorno:")
+		if not ADORNOS.has(clave) or state.has_flag(clave): return interact("bruno")
+		var costo: int = ADORNOS[clave][1]
+		if state.data["coins"] < costo: return message("Saldo insuficiente", "Puedes ganar monedas jugando con Nina, Yara o Kantu.")
+		state.data["coins"] -= costo
+		state.mark(clave)
+		return message("%s · −%d monedas" % ADORNOS[clave], "Bruno y tú decoraron la entrada del colegio. Saldo: %d monedas." % state.data["coins"])
 	if action.begins_with("visit:"): return interact(action.trim_prefix("visit:"))
 	match action:
 		"start":
