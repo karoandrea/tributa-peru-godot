@@ -96,7 +96,7 @@ func interact(id: String) -> Dictionary:
 				state.mark("offer_formal")
 				if not state.has_flag("offer_informal"):
 					return message("Rosa · librería", "Dos cuadernos cuestan S/ 12 e incluyen su boleta. Compara también con el puesto de Beto antes de decidir.")
-				return message("Compara y reserva", "Beto: S/ 10 sin comprobante.\nRosa: S/ 12 con boleta.\n¿Qué oferta reservas para la compra escolar? Todavía no gastarás monedas.", [option("Reservar con Rosa y pedir boleta", "choose_formal"), option("Elegir solo el precio menor, sin comprobante", "choose_informal")])
+				return message("Evasif · se cuela en la librería", "«Elige lo más barato y olvida la boleta», susurra Evasif.\nBeto: S/ 10 sin comprobante.\nRosa: S/ 12 con boleta.\n¿Qué oferta reservas para la compra escolar? Todavía no gastarás monedas.", [option("Reservar con Rosa y pedir boleta", "choose_formal"), option("Elegir solo el precio menor, sin comprobante", "choose_informal")])
 			if stage == 1:
 				if not state.has_flag("sale_quantity"): return invitar("cuadernos")
 				if not state.has_flag("sale_total"): return question("sale_total")
@@ -220,7 +220,7 @@ func respond(action: String) -> Dictionary:
 		var active := interact(str(q["next"]))
 		if active.get("title", "") != q["title"]: return active
 		if int(parts[2]) != int(q["correct"]):
-			return message("Revisa la situación", consecuencia() + " " + q["explain"], [option("Reintentar", "visit:" + str(q["next"]))])
+			return message("Justus · revisemos la pista", consecuencia() + " " + q["explain"], [option("Reintentar", "visit:" + str(q["next"]))])
 		state.mark(key)
 		if key == "sale_total": return finish(1, q["explain"] + " Ahora visita la plaza.")
 		if key == "public_answer": return finish(2, q["explain"] + " Diego necesita ayuda en el embarcadero.")

@@ -6,6 +6,8 @@ const ETAPAS := ["res://regiones/selva/escenas/selva.tscn", "res://scenes/viaje_
 	"res://scenes/sierra.tscn", "res://scenes/viaje_condor.tscn", "res://scenes/camino_costa.tscn",
 	"res://scenes/bodega_t2.tscn", "res://esenas/mundo.tscn", "res://scenes/tesoro.tscn"]
 const AVATARES := ["mateo", "clarita"]
+var hojas: Array[String] = []
+var libro: CanvasLayer
 var partida := 0
 var hay_partida := false
 var obra := ""
@@ -23,6 +25,7 @@ func archivo_regional(original: String) -> String:
 	return original if partida == 0 else original.get_basename() + "_%d.json" % partida
 
 func nueva_partida(id: String) -> void:
+	hojas.clear()
 	partida += 1
 	personaje = id
 	etapa = 0
@@ -40,7 +43,7 @@ func guardar() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({
-			"apertura": GameState.apertura, "semilla_costa": GameState.semilla,
+			"hojas": hojas, "apertura": GameState.apertura, "semilla_costa": GameState.semilla,
 			"partida": partida, "ruta_version": 2, "obra": obra, "etapa": etapa, "personaje": personaje, "monedas": monedas,
 			"estrellas": estrellas, "fondo": fondo,
 			"camino_completado": camino_completado,
@@ -61,6 +64,10 @@ func cargar() -> void:
 	if not data is Dictionary:
 		return
 	hay_partida = true
+	hojas.clear()
+	if data.get("hojas") is Array:
+		for id in data.hojas:
+			if id in preload("res://scripts/libro_campo.gd").PAGINAS and id not in hojas: hojas.append(id)
 	partida = maxi(0, int(data.get("partida", 0)))
 	etapa = clampi(int(data.get("etapa", 0)), 0, ETAPAS.size() - 1)
 	if int(data.get("ruta_version", 1)) == 1:
@@ -80,6 +87,30 @@ func cargar() -> void:
 
 func _ready() -> void:
 	cargar()
+	get_tree().scene_changed.connect(instalar_libro)
+
+func instalar_libro() -> void:
+	var mundo := get_tree().current_scene
+	var ruta := mundo.scene_file_path
+	var region := ""
+	if ruta == ETAPAS[0]: region = "Selva"
+	elif ruta == ETAPAS[2]: region = "Sierra"
+	elif ruta in [ETAPAS[4],ETAPAS[5],ETAPAS[6],"res://esenas/tienda.tscn","res://esenas/casa.tscn"]: region = "Costa"
+	if region.is_empty(): return
+	libro = preload("res://scripts/libro_campo.gd").new()
+	get_tree().root.add_child(libro)
+	libro.configurar(mundo,region)
+	mundo.tree_exiting.connect(retirar_libro, CONNECT_ONE_SHOT)
+
+func retirar_libro() -> void:
+	if is_instance_valid(libro):
+		if libro.velo.visible: libro.alternar()
+		libro.hide()
+		libro.queue_free()
+		libro = null
+
+func interviene(quien: String, consejo: String) -> void:
+	if is_instance_valid(libro): libro.decir(quien,consejo)
 
 func avanzar(destino: int) -> void:
 	etapa = maxi(etapa, destino)

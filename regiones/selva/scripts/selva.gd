@@ -79,7 +79,7 @@ func _ready() -> void:
 	refresh_markers()
 
 func select_hero() -> void:
-	ui.show_dialog(missions.message("Misión Perú · El tesoro de todos", "Nueva Semilla es una ciudad de la selva alta inspirada en Huánuco. Elige a uno de los hermanos para investigar en el mercado. El otro te espera junto al colegio.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nLas actividades marcadas con + son opcionales.", [missions.option("Mateo", "hero:mateo"), missions.option("Clarita", "hero:clarita")]), false)
+	ui.show_dialog(missions.message("Misión Perú · El tesoro de todos", "Nueva Semilla es una ciudad de la selva alta inspirada en Huánuco. Elige a uno de los hermanos para investigar en el mercado. El otro te espera junto al colegio.\n\nWASD / flechas: caminar · E / ENTER: interactuar · J: diario\nAcércate a las hojas del camino y abre Libro (L) para consultar lo que aprendiste.", [missions.option("Mateo", "hero:mateo"), missions.option("Clarita", "hero:clarita")]), false)
 
 func _process(delta: float) -> void:
 	if ui == null or juego != null: return
@@ -144,6 +144,7 @@ func _on_action(action: String) -> void:
 		world.set_process(false)
 		juego = Feria.new()
 		juego.tipo = tipo
+		juego.pista.connect(func(texto: String): RutaT2.interviene("Justus",texto))
 		ui.root.add_child(juego)
 		juego.terminado.connect(cerrar_juego.bind(tipo), CONNECT_ONE_SHOT)
 		return
@@ -191,7 +192,7 @@ func _on_action(action: String) -> void:
 	var response: Dictionary = missions.respond(action)
 	ui.show_dialog(response)
 	if int(state.data["stars"]) > before: sounds["success"].play()
-	elif response.get("title", "") in ["Revisa la situación", "Piensa otra vez", "Separa por material"]: sounds["wrong"].play()
+	elif response.get("title", "") in ["Justus · revisemos la pista", "Piensa otra vez", "Separa por material"]: sounds["wrong"].play()
 	else: sounds["pickup"].play()
 	persist()
 	refresh_markers()

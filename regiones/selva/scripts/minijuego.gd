@@ -1,5 +1,6 @@
 extends Control
 ## Juegos de la feria. Las coordenadas corresponden al lienzo lógico del proyecto (960 × 540).
+signal pista(texto: String)
 signal terminado(resultado: String)
 const TITULOS := {"cuadernos": "Lluvia de cuadernos", "agua": "Agua para el huerto", "carga": "Memoria del muelle"}
 const AYUDA := {
@@ -22,6 +23,7 @@ var objetos: Array[Dictionary] = []
 var espera := 0.2
 var lanzados := 0
 var atrapados := 0
+var ayuda_dada := false
 var errores := 0
 var giros: Array[int] = []
 var cartas := [0, 1, 2, 3, 4, 5]
@@ -70,6 +72,9 @@ func _process(delta: float) -> void:
 				else: errores += 1
 			elif objeto.libro: errores += 1
 			objetos.remove_at(i)
+			if errores == 1 and not ayuda_dada:
+				ayuda_dada = true
+				pista.emit("Mira primero dónde caerá el cuaderno. Espera debajo y deja pasar el mango.")
 			if atrapados >= 6 or errores >= 3:
 				finalizar("ganar" if atrapados >= 6 else "fallar")
 				return

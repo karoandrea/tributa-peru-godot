@@ -2,6 +2,7 @@ extends CanvasLayer
 
 var municipal := false
 var paso := 0
+var revision_digital := 0
 var local: String
 var titular: String
 var fondo := ColorRect.new()
@@ -77,9 +78,15 @@ func mostrar() -> void:
 				escaner.expediente = [titular,"Venta de alimentos",local]
 				iniciar_juego(escaner)
 			2:
-				consigna.text = "Expediente completo. Revisa los datos antes de registrar la bodega."
-				ficha.text += "\nActividad: venta de alimentos   ·   Régimen elegido: Nuevo RUS"
-				agregar("Registrar la bodega y recoger la ficha RUC", avanzar)
+				if revision_digital == 0:
+					tarjetas("La titular es una persona natural peruana con DNI. ¿Qué ficha corresponde a su bodega? Puedes consultar el libro (L).", "Ficha personal · RUC 10…", ["Ficha de una sociedad · RUC 20…"])
+				elif revision_digital == 1:
+					RutaT2.interviene("Evasif","¡Dame tu Clave SOL! Yo hago el trámite por ti.")
+					tarjetas("Evasif se ofrece a entrar al portal por la titular. ¿Cómo proteges el acceso?", "La titular usa su Clave SOL en privado", ["Entregarle la contraseña a Evasif","Escribir la clave en el mostrador"])
+				else:
+					consigna.text = "La titular puede entrar al portal con su propio acceso. Revisa el expediente antes de recoger la ficha."
+					ficha.text += "\nActividad: venta de alimentos   ·   Régimen elegido: Nuevo RUS"
+					agregar("Registrar la bodega y recoger la ficha RUC", avanzar)
 
 func iniciar_juego(nuevo: Control) -> void:
 	juego = nuevo
@@ -105,8 +112,14 @@ func tarjetas(leyenda: String, correcta: String, distractores: Array) -> void:
 func elegir(opcion: String) -> void:
 	if opcion != respuesta:
 		aviso.text = "Revisa los datos de la bodega y la función de esta ventanilla."
+		if not municipal and paso == 2:
+			var pista := "¿Quién figura como titular: una persona con DNI o una sociedad?" if revision_digital == 0 else "La titular puede pedir orientación y escribir ella misma su contraseña."
+			RutaT2.interviene("Justus",pista)
 		return
-	avanzar()
+	if not municipal and paso == 2 and revision_digital < 2:
+		revision_digital += 1
+		mostrar()
+	else: avanzar()
 
 func avanzar() -> void:
 	paso += 1

@@ -487,6 +487,8 @@ func open_quiz(title: String, question: String, options: Array, correct: int, ex
 	quiz_explanation = explanation
 	quiz_action = action
 	quiz_error = ""
+	if action == "final_next":
+		RutaT2.interviene("Evasif","¡Aprovecha el descuento! Nadie se enterará si se pierde ese registro.")
 
 func cobrar_error(costo: int = 3) -> String:
 	var cargo := mini(costo, maxi(0, coins))
@@ -570,6 +572,7 @@ func choose_answer(index: int) -> void:
 func iniciar_secuencia() -> void:
 	sequence_index = 0
 	sequence_tip = "Presiona los números en el orden adecuado."
+	RutaT2.interviene("Evasif","¡Abre primero el local! Ya podrás ocuparte del registro después.")
 	mode = "sequence"
 
 func choose_sequence(index: int) -> void:
@@ -579,6 +582,7 @@ func choose_sequence(index: int) -> void:
 	var correct_order := [1, 2, 0]
 	if index != correct_order[sequence_index]:
 		sequence_tip = cobrar_error() + " Ese no es el siguiente paso. ¡Intenta otro!"
+		RutaT2.interviene("Justus","Lee los tres pasos antes de elegir. ¿Qué necesitas preparar para poder registrarte?")
 		play_sound("wrong")
 		return
 	sequence_index += 1
@@ -635,7 +639,12 @@ func abrir_taller(opcional: int = 0) -> void:
 	capa_taller.add_child(taller)
 	taller.victoria.connect(completar_taller)
 	taller.salir.connect(cerrar_taller)
-	taller.fallo.connect(func(): taller.aviso += " " + cobrar_error(); play_sound("wrong"))
+	taller.fallo.connect(func():
+		taller.aviso += " " + cobrar_error()
+		play_sound("wrong")
+		if tipo == 3: RutaT2.interviene("Justus","Puedes repetir un saco. Revisa cuántos kilos faltan antes del tercero.")
+		elif tipo == 4: RutaT2.interviene("Justus","Empieza por la moneda más grande que quepa en la bandeja.")
+	)
 
 func cerrar_taller() -> void:
 	taller.hide()
