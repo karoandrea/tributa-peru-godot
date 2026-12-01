@@ -1,40 +1,187 @@
 extends CanvasLayer
 
-const PACK_PEQUENO = {"cantidad": 5, "costo": 25}
-const PACK_GRANDE = {"cantidad": 10, "costo": 45}
+const PRODUCTOS := ["Arroz", "Limón", "Caballa"]
+const ESTANTES := ["Despensa", "Frutero", "Refrigerador"]
+const CAJAS := [5, 10]
+const COSTOS := [25, 45]
+enum Fase { PEDIR, FACTURA, CONTAR, ARCHIVAR, ESTANTES, LISTO }
 
-@onready var info = $Panel/VBox/Info
-@onready var mensaje = $Panel/VBox/Mensaje
-@onready var btn_pequeno = $Panel/VBox/BtnPequeno
-@onready var btn_grande = $Panel/VBox/BtnGrande
-@onready var btn_cerrar = $Panel/VBox/BtnCerrar
+var fase := Fase.PEDIR
+var lote := 0
+var turno := 0
+var cola: Array = []
+var colocados := [0, 0, 0]
+var opciones: Array = []
+var correcto := 0
+var aviso := ""
+var cerrado := false
+var lienzo := Control.new()
+var botones := Control.new()
+var viaje := 1.0
+var ultima_caja := -1
+var pilas: Array = []
 
-func _ready():
+func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
+	add_child(lienzo)
+	lienzo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lienzo.draw.connect(dibujar)
+	lienzo.add_child(botones)
+	actualizar()
 
-	btn_pequeno.text = "Comprar %d canastas (S/ %d)" % [PACK_PEQUENO.cantidad, PACK_PEQUENO.costo]
-	btn_grande.text = "Comprar %d canastas (S/ %d)" % [PACK_GRANDE.cantidad, PACK_GRANDE.costo]
+func boton(titulo: String, zona: Rect2, accion: Callable) -> void:
+	var b := Button.new()
+	b.text = titulo
+	b.position = zona.position
+	b.size = zona.size
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(accion)
+	botones.add_child(b)
 
-	btn_pequeno.pressed.connect(_comprar.bind(PACK_PEQUENO))
-	btn_grande.pressed.connect(_comprar.bind(PACK_GRANDE))
-	btn_cerrar.pressed.connect(_cerrar)
-	_actualizar()
-
-func _comprar(pack):
-	if GameState.comprar(pack.cantidad, pack.costo):
-		mensaje.text = "Compraste %d canastas" % pack.cantidad
+func actualizar() -> void:
+	for b in botones.get_children():
+		botones.remove_child(b)
+		b.queue_free()
+	boton("Salir · Esc", Rect2(790,24,126,44), cerrar)
+	if fase == Fase.PEDIR:
+		for i in CAJAS.size():
+			boton("%d canastas   ·   S/ %d" % [CAJAS[i], COSTOS[i]], Rect2(155+335*i,290,305,82), elegir.bind(i))
+	elif fase == Fase.LISTO:
+		boton("Volver al barrio", Rect2(305,313,350,60), cerrar)
 	else:
-		mensaje.text = "No te alcanza el dinero"
-	_actualizar()
+		for i in opciones.size():
+			boton(str(opciones[i]), Rect2(75+i*276,323,258,67), elegir.bind(i))
+	lienzo.queue_redraw()
 
-func _actualizar():
-	info.text = "Dinero: S/ %d     Canastas: %d" % [GameState.dinero, GameState.stock]
+func iniciar(i: int) -> void:
+	if GameState.dinero < COSTOS[i]:
+		aviso = "Saldo insuficiente para este lote."
+		return
+	lote = i
+	turno = 0
+	var variante: int = (GameState.compras + GameState.dia - 1 + GameState.mes - 1) % 3
+	fase = [Fase.FACTURA, Fase.CONTAR, Fase.ARCHIVAR][variante]
+	match fase:
+		Fase.FACTURA:
+			opciones = ["Factura\n%d canastas · S/ %d" % [CAJAS[i], COSTOS[i]], "Factura\n%d canastas · S/ %d" % [CAJAS[i], COSTOS[i]+5], "Cotización\n%d canastas · S/ %d" % [CAJAS[i], COSTOS[i]]]
+			var buena: String = opciones[0]
+			opciones.shuffle()
+			correcto = opciones.find(buena)
+		Fase.CONTAR:
+			var a := randi_range(1,3)
+			pilas = [a, CAJAS[i]-a-1, 1]
+			pilas.shuffle()
+			opciones = [CAJAS[i]-1, CAJAS[i], CAJAS[i]+1]
+			opciones.shuffle()
+			correcto = opciones.find(CAJAS[i])
+		Fase.ARCHIVAR:
+			cola = [0,1,2]
+			cola.shuffle()
+			opciones = ["Compras", "Ventas", "Por cotizar"]
 
-func _cerrar():
+func abrir_estantes() -> void:
+	fase = Fase.ESTANTES
+	cola = [0,1,2]
+	if lote == 1: cola.append(randi_range(0,2))
+	cola.shuffle()
+	turno = 0
+	opciones = ESTANTES.duplicate()
+
+func elegir(i: int) -> void:
+	if cerrado: return
+	aviso = ""
+	match fase:
+		Fase.PEDIR:
+			if i >= CAJAS.size(): return
+			iniciar(i)
+		Fase.FACTURA, Fase.CONTAR:
+			if i != correcto:
+				aviso = "Busca la factura con el importe acordado." if fase == Fase.FACTURA else "Cuenta las cajas de las tres pilas."
+			else: abrir_estantes()
+		Fase.ARCHIVAR:
+			if i != cola[turno]: aviso = "Fíjate en quién compró, quién vendió y si la operación ya ocurrió."
+			else:
+				turno += 1
+				if turno == cola.size(): abrir_estantes()
+		Fase.ESTANTES:
+			if viaje < 1.0: return
+			if i != cola[turno]: aviso = ["El arroz va en la despensa.", "El limón va en el frutero.", "La caballa necesita frío."][cola[turno]]
+			else:
+				ultima_caja = i
+				viaje = 0.0
+		Fase.LISTO: return
+	actualizar()
+
+func _process(delta: float) -> void:
+	if viaje >= 1 or cerrado: return
+	viaje = minf(1, viaje + delta*3.5)
+	if viaje >= 1:
+		colocados[ultima_caja] += 1
+		turno += 1
+		if turno == cola.size():
+			if GameState.comprar(CAJAS[lote], COSTOS[lote]):
+				fase = Fase.LISTO
+			else:
+				fase = Fase.PEDIR
+				aviso = "Saldo insuficiente. Elige otro lote."
+			colocados = [0,0,0]
+		actualizar()
+	lienzo.queue_redraw()
+
+func cerrar() -> void:
+	if cerrado: return
+	cerrado = true
 	get_tree().paused = false
 	queue_free()
 
-func _input(event):
-	if event.is_action_pressed("ui_cancel"):
-		_cerrar()
+func _input(event: InputEvent) -> void:
+	if cerrado or not event is InputEventKey or not event.pressed or event.echo: return
+	get_viewport().set_input_as_handled()
+	if event.keycode == KEY_ESCAPE: cerrar()
+	elif fase == Fase.LISTO and event.keycode == KEY_ENTER: cerrar()
+	elif event.keycode >= KEY_1 and event.keycode <= KEY_3: elegir(event.keycode-KEY_1)
+
+func texto(x: float,y: float,s: String,tam: int,color: Color = Color("#fff1cf")) -> void:
+	lienzo.draw_string(ThemeDB.fallback_font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,tam,color)
+
+func dibujar() -> void:
+	var oro := Color("#ffd273")
+	lienzo.draw_rect(Rect2(Vector2.ZERO,lienzo.size), Color("#143748"))
+	texto(48,60,["Muelle de abastos","Revisa la factura","Cuenta la descarga","Archivo de la bodega","Ordena los estantes","Mercadería recibida"][fase],30,oro)
+	texto(49,104,"Dinero: S/ %d     ·     Canastas en tienda: %d" % [GameState.dinero, GameState.stock],19)
+	lienzo.draw_rect(Rect2(48,139,864,288),Color("#176879"))
+	match fase:
+		Fase.PEDIR:
+			texto(76,201,"Diego acaba de llegar al muelle.",25,oro)
+			texto(76,249,"Elige un lote. Lo pagarás al terminar de revisar y guardar la entrega.",19)
+		Fase.FACTURA:
+			texto(76,203,"Pedido acordado: %d canastas por S/ %d." % [CAJAS[lote], COSTOS[lote]],24,oro)
+			texto(76,257,"Guarda la factura de esta compra. Revisa la cantidad y el importe.",19)
+		Fase.CONTAR:
+			texto(76,187,"La carga llegó en tres pilas. Marca cuántas canastas recibiste.",20)
+			for j in pilas.size():
+				for n in pilas[j]:
+					var p := Vector2(135+j*275+n%3*31,281-floori(n/3.0)*27)
+					lienzo.draw_rect(Rect2(p,Vector2(29,25)),Color("#d79b57"))
+					lienzo.draw_line(p+Vector2(3,3),p+Vector2(25,22),Color("#8f582e"),2)
+		Fase.ARCHIVAR:
+			texto(76,192,"Coloca cada documento en su carpeta.   %d / 3" % turno,21)
+			texto(76,256,["Factura del proveedor por el lote que compraste.","Boleta que emitiste al vender a una familia.","Oferta de precios para un pedido futuro."][cola[turno]],23,oro)
+		Fase.ESTANTES:
+			var prod: int = cola[turno]
+			texto(76,179,"Elige el estante de la caja que llega.   %d / %d" % [turno,cola.size()],20)
+			texto(76,228,"En descarga: "+PRODUCTOS[prod],22,oro)
+			for j in 3:
+				var p := Vector2(205+j*276,302)
+				lienzo.draw_line(p-Vector2(68,0),p+Vector2(68,0),Color("#e4b378"),7)
+				for n in colocados[j]: preload("res://scripts/producto_costero.gd").dibujar(lienzo,j,p+Vector2(-35+n*43,-22))
+			var pos := Vector2(472,215)
+			if viaje < 1:
+				pos = pos.lerp(Vector2(170+ultima_caja*276+colocados[ultima_caja]*43,280),viaje)-Vector2(0,sin(PI*viaje)*34)
+			preload("res://scripts/producto_costero.gd").dibujar(lienzo,prod,pos)
+		Fase.LISTO:
+			texto(76,211,"%d canastas listas para vender." % CAJAS[lote],26,oro)
+			texto(76,250,"Compra registrada por S/ %d. Conserva la factura del proveedor." % COSTOS[lote],19)
+			texto(76,282,"Puedes consultar la validez del comprobante electrónico en el portal de SUNAT.",17)
+	texto(50,476,aviso if aviso else ("Selecciona una opción con el ratón o con su número, de izquierda a derecha." if fase != Fase.LISTO else "Enter: volver al barrio"),17,oro)

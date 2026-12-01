@@ -11,6 +11,7 @@ const NUM_NPCS_TRIVIA = 4
 var dinero = 100
 var dia = 1
 var mes = 1
+var compras := 0
 var stock = 10
 var cobro_mes = 90
 var ventas_hoy = 0
@@ -37,6 +38,7 @@ func comprar(cantidad, costo) -> bool:
 		return false
 	dinero -= costo
 	stock += cantidad
+	compras += 1
 	return true
 
 func pasar_dia() -> Resultado:
@@ -60,6 +62,7 @@ func pasar_dia() -> Resultado:
 	return Resultado.COBRO
 
 func reiniciar():
+	compras = 0
 	dinero = 100
 	dia = 1
 	mes = 1
