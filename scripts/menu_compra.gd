@@ -148,15 +148,15 @@ func _input(event: InputEvent) -> void:
 	elif fase == Fase.LISTO and event.keycode == KEY_ENTER: cerrar()
 	elif event.keycode >= KEY_1 and event.keycode <= KEY_3: elegir(event.keycode-KEY_1)
 
-func texto(x: float,y: float,s: String,tam: int,color: Color = Color("#fff1cf")) -> void:
+func texto(x: float,y: float,s: String,tam: int,color: Color = Color("#fff0ce")) -> void:
 	lienzo.draw_string(ThemeDB.fallback_font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,tam,color)
 
 func dibujar() -> void:
-	var oro := Color("#ffd273")
-	lienzo.draw_rect(Rect2(Vector2.ZERO,lienzo.size), Color("#143748"))
+	var oro := Color("#ffd16a")
+	lienzo.draw_rect(Rect2(Vector2.ZERO,lienzo.size), Color("#16384a"))
 	texto(48,60,["Muelle de abastos","Revisa la factura","Cuenta la descarga","Archivo de la bodega","Ordena los estantes","Mercadería recibida"][fase],30,oro)
 	texto(49,104,"Dinero: S/ %d     ·     Canastas en tienda: %d" % [GameState.dinero, GameState.stock],19)
-	lienzo.draw_rect(Rect2(48,139,864,288),Color("#176879"))
+	lienzo.draw_rect(Rect2(48,139,864,288),Color("#365e59"))
 	match fase:
 		Fase.PEDIR:
 			texto(76,201,"Diego acaba de llegar al muelle.",25,oro)

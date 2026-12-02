@@ -718,7 +718,7 @@ func objective() -> String:
 		2:
 			if count_objects("d") < 3:
 				return "Busca tres fichas cerca del registro (%d/3)." % count_objects("d")
-			return "Arma el archivo con Luis y ordena los pasos del RUC."
+			return "Guarda las fichas con Luis y ordena los pasos del RUC."
 		3:
 			return "Pesa los pedidos y atiende a Rosa: %d/3 clientes." % cashier_index
 		4:

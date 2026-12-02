@@ -1,6 +1,11 @@
 extends "res://scripts/taller_sierra.gd"
 
-const DOCUMENTOS := ["Actividad", "Titular", "Domicilio", "Contacto", "Revisión"]
+const CARPETAS := ["Persona", "Actividad", "Dirección"]
+const FICHAS := [
+	["Rosa Flores", "¿Quién atiende la bodega?"],
+	["Venta de alimentos", "¿Qué hace la bodega?"],
+	["Calle del Sol 12", "¿Dónde está la bodega?"]
+]
 const PESOS := [2,3,5]
 const PEDIDOS := [10,12,13]
 const VOCES := ["Maíz","Café","Papa","Cacao"]
@@ -9,8 +14,7 @@ const PRODUCTOS := [
 	preload("res://assets/mision/mercado/cafe.svg"),
 	preload("res://assets/mision/mercado/papa.svg")
 ]
-var tablero := [0,1,3,4,2,5]
-var primer_movimiento := true
+var pendientes := [0,1,2]
 var llegadas: Array[float] = []
 var inclinacion := -15.0
 var controles: Array[Button] = []
@@ -29,8 +33,9 @@ func _ready() -> void:
 	boton("Volver al mapa",Rect2(745,19,153,43),cancelar)
 	match mision:
 		2:
-			for i in 6:
-				casilla_boton(i, Rect2(144+(i%3)*227,206+floori(i/3.0)*78,213,65))
+			pendientes.shuffle()
+			for i in CARPETAS.size():
+				casilla_boton(i, Rect2(122+i*245,327,220,64))
 		3:
 			for i in 3:
 				casilla_boton(i,Rect2(166+i*215,277,198,70))
@@ -50,18 +55,12 @@ func casilla_boton(i: int, caja: Rect2) -> void:
 	boton("",caja,elegir.bind(i))
 	controles.append(get_child(-1) as Button)
 
-func vecino(a: int, b: int) -> bool:
-	return absi(a%3-b%3)+absi(floori(a/3.0)-floori(b/3.0)) == 1
-
 func refrescar() -> void:
 	for i in controles.size():
 		var b := controles[i]
 		match mision:
 			2:
-				var n: int = tablero[i]
-				b.text = "%d · %s" % [n,DOCUMENTOS[n-1]] if n else "Libre"
-				b.disabled = not vecino(i,tablero.find(0))
-				b.add_theme_color_override("font_disabled_color", Color("#cfe3dd"))
+				b.text = "%d · %s" % [i+1,CARPETAS[i]]
 			3: b.text = "%s · %d kg" % [["Maíz","Café","Papa"][i],PESOS[i]]
 			6:
 				b.text = VOCES[i]
@@ -116,12 +115,13 @@ func elegir(i: int) -> void:
 	if cerrado or pausa>0 or i<0 or i>=controles.size(): return
 	match mision:
 		2:
-			var hueco := tablero.find(0)
-			if not vecino(i,hueco): return
-			primer_movimiento = false
-			tablero[hueco]=tablero[i]
-			tablero[i]=0
-			if tablero==[1,2,3,4,5,0]: ganar(); return
+			var ficha: int = pendientes.back()
+			if i != ficha:
+				error_reto(["El nombre de Rosa va en Persona.", "Lo que vende la bodega va en Actividad.", "La calle y el número van en Dirección."][ficha])
+				return
+			pendientes.pop_back()
+			if pendientes.is_empty(): ganar(); return
+			aviso = "¡Ficha guardada!"
 		3:
 			if fichas.size()>=3: return
 			fichas.append(PESOS[i])
@@ -167,21 +167,25 @@ func _input(event: InputEvent) -> void:
 	var teclas := [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]
 	if event.keycode in teclas:
 		var indice := teclas.find(event.keycode)
-		elegir(tablero.find(indice+1) if mision==2 else indice)
+		elegir(indice)
 	elif mision==3 and event.keycode==KEY_BACKSPACE: quitar_saco()
 	elif mision==3 and event.keycode in [KEY_ENTER,KEY_KP_ENTER]: verificar_peso()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),NOCHE)
-	var titulo: String = {2:"El archivo deslizante",3:"Balanza del mercado",6:"Pregones de la feria",7:"Inspección del almacén"}[mision]
+	var titulo: String = {2:"Las carpetas de Luis",3:"Balanza del mercado",6:"Pregones de la feria",7:"Inspección del almacén"}[mision]
 	texto(Vector2(65,57),titulo,31,ORO)
 	draw_rect(TABLA,Color("#365e59"))
 	match mision:
 		2:
-			texto(Vector2(65,98),"Toca una ficha junto al espacio libre para deslizarla allí.",21)
-			texto(Vector2(65,128),"También puedes pulsar el número escrito en la ficha.",17)
-			texto(Vector2(145,187),"Orden final     Arriba:  1   2   3       Abajo:  4   5   Libre",20,ORO)
-			texto(Vector2(112,406),"Empieza tocando la ficha 1 · Actividad." if primer_movimiento else "Las fichas con borde dorado se pueden mover.",18)
+			if pendientes.is_empty(): return
+			var ficha: int = pendientes.back()
+			texto(Vector2(65,106),"Lee la ficha y toca la carpeta donde la guardarías.",21)
+			texto(Vector2(114,188),"Ficha %d de 3" % (4-pendientes.size()),19,ORO)
+			draw_rect(Rect2(167,204,626,104),CREMA)
+			texto(Vector2(198,244),FICHAS[ficha][1],19,NOCHE)
+			texto(Vector2(198,286),FICHAS[ficha][0],29,NOCHE)
+			texto(Vector2(115,478),"También puedes elegir con las teclas 1, 2 o 3.",17)
 		3:
 			texto(Vector2(65,100),"Elige tres sacos que sumen el peso del pedido de Rosa.",21)
 			texto(Vector2(65,129),"Puedes repetir productos. Cuando la balanza esté nivelada, pulsa Despachar.",17)

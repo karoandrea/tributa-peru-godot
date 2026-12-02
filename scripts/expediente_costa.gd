@@ -23,7 +23,7 @@ func _ready() -> void:
 	var rng := GameState.azar_costa(5,0)
 	local = ["Calle Las Redes 24","Jirón del Faro 16","Pasaje Coral 38","Avenida del Puerto 52"][rng.randi_range(0,3)]
 	titular = ["Rosa Flores","Elena Díaz","Lucía Ríos","Diego Vega"][rng.randi_range(0,3)]
-	fondo.color = Color("#143748")
+	fondo.color = Color("#16384a")
 	add_child(fondo)
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margen := VBoxContainer.new()
@@ -34,11 +34,11 @@ func _ready() -> void:
 	for item in [titulo,ficha,consigna,botones,aviso]:
 		margen.add_child(item)
 	titulo.add_theme_font_size_override("font_size",29)
-	titulo.modulate = Color("#ffd273")
+	titulo.modulate = Color("#ffd16a")
 	ficha.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	consigna.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	aviso.modulate = Color("#ffd273")
+	aviso.modulate = Color("#ffd16a")
 	var salir := Button.new()
 	salir.text = "Volver · Esc"
 	salir.position = Vector2(792,24)

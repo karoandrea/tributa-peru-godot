@@ -10,7 +10,11 @@ const ALTO := 540.0
 
 const TINTA := Color("#183148")
 const MAR := Color("#196888")
-const CLARO := Color("#fdf4df")
+const CLARO := Color("#fff0ce")
+const NOCHE := Color("#16384a")
+const PANEL := Color("#365e59")
+const MENTA := Color("#a9e6d3")
+const BOTON := Color("#102e4b")
 const DORADO := Color("#ffd16a")
 const VERDE := Color("#18744e")
 const ROJO := Color("#a44043")
@@ -351,34 +355,8 @@ func voltear(i: int) -> void:
 # =========================================================
 
 func dibujar_memoria() -> void:
-
-	# Fondo del minijuego.
-	draw_rect(
-		Rect2(0, 74, ANCHO, 436),
-		Color("#f4dfb8")
-	)
-
-	# Encabezado.
-	texto(
-		Vector2(65, 112),
-		"RETO 02  /  MEMORIA TRIBUTARIA",
-		14,
-		MAR
-	)
-
-	texto(
-		Vector2(65, 148),
-		"ENCUENTRA LAS 3 PAREJAS",
-		25,
-		TINTA
-	)
-
-	texto(
-		Vector2(65, 170),
-		"Voltea dos cartas y relaciona los conceptos correctamente.",
-		14,
-		MAR
-	)
+	texto(Vector2(65,120),"Memoria tributaria",26,DORADO)
+	texto(Vector2(65,157),"Voltea dos cartas y encuentra las tres parejas.",18,CLARO)
 
 	# Progreso.
 	var parejas: int = int(emparejadas.size() / 2)
@@ -387,7 +365,7 @@ func dibujar_memoria() -> void:
 		Vector2(755, 112),
 		"PAREJAS: %d / 3" % parejas,
 		17,
-		VERDE
+		MENTA
 	)
 
 	draw_rect(
@@ -484,8 +462,8 @@ func dibujar_memoria() -> void:
 
 			cajita(
 				r,
-				Color("#175d78"),
-				Color("#0d405b")
+				BOTON,
+				DORADO
 			)
 
 			cajita(
@@ -525,14 +503,14 @@ func dibujar_memoria() -> void:
 		Vector2(190, 485),
 		"HAZ CLIC EN DOS CARTAS PARA DESCUBRIR SI SON PAREJA",
 		15,
-		TINTA
+		CLARO
 	)
 
 	texto(
 		Vector2(385, 508),
 		"Encuentra BOLETA, FACTURA y RUC.",
 		13,
-		MAR
+		CLARO
 	)
 
 
@@ -648,43 +626,10 @@ func dibujar_tarjeta(i: int, posicion: int) -> void:
 
 
 func dibujar_clasificacion() -> void:
-
-	texto(
-		Vector2(65, 112),
-		"RETO 03 / ARCHIVO DE COMPROBANTES",
-		14,
-		MAR
-	)
-
-	texto(
-		Vector2(65, 145),
-		"CLASIFICACIÓN DE DOCUMENTOS",
-		25,
-		TINTA
-	)
-
-	texto(
-		Vector2(65, 165),
-		"Analiza los datos y decide dónde corresponde cada comprobante.",
-		14,
-		MAR
-	)
-
-	texto(
-		Vector2(720, 112),
-		"PROGRESO: %d / %d" % [
-			clasificados.size(),
-			documentos.size()
-		],
-		15,
-		VERDE
-	)
-
-	draw_rect(
-		Rect2(720, 123, 190, 10),
-		Color("#d8e2e5")
-	)
-
+	texto(Vector2(65,116),"Archivo de comprobantes",26,DORADO)
+	texto(Vector2(65,151),"Arrastra cada documento a su carpeta.",18,CLARO)
+	texto(Vector2(720,112),"Archivados: %d / %d" % [clasificados.size(),documentos.size()],17,MENTA)
+	draw_rect(Rect2(720,123,190,10),NOCHE)
 	var proporcion := float(clasificados.size()) / maxf(
 		1.0,
 		float(documentos.size())
@@ -755,9 +700,9 @@ func dibujar_clasificacion() -> void:
 
 	texto(
 		Vector2(260, 520),
-		"ARRASTRA LOS DOCUMENTOS A LA CATEGORÍA CORRESPONDIENTE",
-		13,
-		TINTA
+		"Suelta la tarjeta sobre la carpeta que elegiste.",
+		16,
+		CLARO
 	)
 
 
@@ -816,78 +761,15 @@ func multilinea(pos: Vector2, contenido: String, tam: int, ancho: float, color: 
 # =========================================================
 
 func fondo_bodega() -> void:
+	draw_rect(Rect2(0,0,ANCHO,ALTO),NOCHE)
+	draw_rect(Rect2(16,76,928,423),PANEL)
+	texto(Vector2(48,49),"Costa · Bodega del malecón",30,DORADO)
+	texto(Vector2(755,49),"★ %d puntos" % puntos,18,CLARO)
 
-	draw_rect(
-		Rect2(0, 0, ANCHO, ALTO),
-		Color("#f1d39d")
-	)
-
-	draw_rect(
-		Rect2(0, 0, ANCHO, 74),
-		Color("#145b78")
-	)
-
-	texto(
-		Vector2(20, 31),
-		"TRIBUTA PERÚ  ·  NIVEL 2 / BODEGA COSTERA",
-		22,
-		DORADO
-	)
-
-	texto(
-		Vector2(20, 57),
-		"Tres minijuegos: detectives + memoria + clasificación",
-		15,
-		CLARO
-	)
-
-	draw_rect(
-		Rect2(0, 510, ANCHO, 30),
-		Color("#cda36b")
-	)
-
-	# Ocultar estantes durante los minijuegos que necesitan espacio.
-	if modo not in [
-		"memoria",
-		"memoria_inicio",
-		"memoria_fin",
-		"clasifica",
-		"clasifica_error",
-		"clasifica_inicio",
-		"clasifica_fin"
-	]:
-
-		for i in range(7):
-
-			cajita(
-				Rect2(20 + i * 137, 92, 107, 35),
-				Color("#a56d45"),
-				Color("#c08c5c")
-			)
-
-			for j in range(4):
-
-				draw_rect(
-					Rect2(
-						24 + i * 137 + j * 25,
-						99,
-						16,
-						20
-					),
-					Color("#e66b52") if (i + j) % 2 == 0 else Color("#78b58a")
-				)
-
-	texto(
-		Vector2(754, 56),
-		"★ %d pts" % puntos,
-		18,
-		DORADO
-	)
-
-
-# =========================================================
-# COMPROBANTE DE DETECTIVES
-# =========================================================
+func boton_detective(r: Rect2, rotulo: String) -> void:
+	var estilo := preload("res://assets/interfaz.tres").get_stylebox("hover" if r.has_point(mouse_pos) else "normal","Button")
+	draw_style_box(estilo,r)
+	draw_string(font,r.position+Vector2(0,36),rotulo,HORIZONTAL_ALIGNMENT_CENTER,r.size.x,19,CLARO)
 
 func comprobante(doc: Dictionary) -> void:
 
@@ -925,40 +807,18 @@ func comprobante(doc: Dictionary) -> void:
 
 
 func mostrar_detectives() -> void:
-
-	texto(Vector2(31, 158), "DETECTIVES", 20, TINTA)
-	texto(Vector2(31, 189), "Documento", 15)
-	texto(Vector2(31, 215), "%d de 6" % (indice + 1), 22, MAR)
-	texto(Vector2(31, 261), "Aciertos: %d" % aciertos, 17, TINTA)
-	texto(Vector2(31, 296), "TIEMPO", 17, TINTA)
-
-	texto(
-		Vector2(31, 326),
-		"%02d s" % int(ceil(tiempo)),
-		27,
-		ROJO if tiempo < 12 else MAR
-	)
-
-	draw_rect(Rect2(26, 344, 164, 9), Color("#d2d8d2"))
-	draw_rect(Rect2(26, 344, 164 * tiempo / 60.0, 9), VERDE)
-
+	texto(Vector2(38,114),"Detectives de comprobantes",23,DORADO)
+	texto(Vector2(38,172),"Documento",17,CLARO)
+	texto(Vector2(38,205),"%d de 6" % (indice+1),24,DORADO)
+	texto(Vector2(38,254),"Aciertos: %d" % aciertos,18,CLARO)
+	texto(Vector2(38,307),"Tiempo: %d s" % ceili(tiempo),20,CLARO)
+	draw_rect(Rect2(38,322,151,7),NOCHE)
+	draw_rect(Rect2(38,322,151*tiempo/60.0,7),MENTA)
 	comprobante(documentos[int(orden[indice])])
+	boton_detective(Rect2(175,410,275,57),"1 · Válido")
+	boton_detective(Rect2(506,410,275,57),"2 · Inválido")
+	texto(Vector2(170,492),"Revisa el RUC, la serie y el número antes de elegir.",17,CLARO)
 
-	cajita(Rect2(175, 410, 275, 57), Color("#a7e3c5"))
-	cajita(Rect2(506, 410, 275, 57), Color("#ffb9ae"))
-
-	texto(Vector2(218, 445), "1 · VÁLIDO", 22, TINTA)
-	texto(Vector2(546, 445), "2 · INVÁLIDO", 22, TINTA)
-
-	texto(
-		Vector2(257, 496),
-		"Examínalo y decide antes de que se acabe el tiempo",
-		16,
-		TINTA
-	)
-
-
-# =========================================================
 # PANTALLAS GENERALES
 # =========================================================
 
@@ -966,18 +826,18 @@ func pantalla(
 	titulo: String,
 	cuerpo: String,
 	pie: String,
-	color: Color = TINTA
+	color: Color = DORADO
 ) -> void:
 
 	cajita(
 		Rect2(103, 143, 754, 321),
-		Color("#fffcf5"),
-		MAR
+		NOCHE,
+		DORADO
 	)
 
-	texto(Vector2(163, 202), titulo, 28, color)
-	multilinea(Vector2(157, 257), cuerpo, 20, 646, TINTA)
-	texto(Vector2(244, 426), pie, 19, MAR)
+	texto(Vector2(163, 202), titulo, 27, Color("#ffb9ae") if color == ROJO else (MENTA if color == VERDE else DORADO))
+	multilinea(Vector2(157, 257), cuerpo, 20, 646, CLARO)
+	texto(Vector2(244, 426), pie, 18, DORADO)
 
 
 # =========================================================
@@ -1102,7 +962,7 @@ func _draw() -> void:
 			pantalla(
 				"¡CLASIFICACIÓN SUPERADA!",
 				"¡Excelente! Clasificaste correctamente los seis comprobantes. Has completado los tres minijuegos de la Bodega.",
-				"ENTER · FINALIZAR NIVEL 2",
+				"ENTER · TERMINAR LA BODEGA",
 				VERDE
 			)
 
@@ -1114,7 +974,7 @@ func _draw() -> void:
 				DORADO
 			)
 
-			texto(Vector2(167, 180), "¡TAREA 2 COMPLETADA!", 32, VERDE)
+			texto(Vector2(167, 180), "¡Bodega completada!", 32, VERDE)
 			texto(Vector2(155, 234), "Detectives + Memoria + Clasificación", 21, MAR)
 			texto(Vector2(222, 288), "PUNTOS EN BODEGA: %d" % puntos, 25, TINTA)
 			texto(Vector2(152, 341), "Siguiente destino: SUNAT en el barrio del malecón.", 21, TINTA)

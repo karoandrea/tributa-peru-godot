@@ -1,10 +1,10 @@
 extends CanvasLayer
 ## Una unidad de stock representa la canasta completa de un cliente.
 signal terminado(vendido: bool, detalle: String)
-const PAPEL := Color("#fff1cf")
-const TINTA := Color("#143748")
-const MAR := Color("#176879")
-const ORO := Color("#ffd273")
+const PAPEL := Color("#fff0ce")
+const TINTA := Color("#16384a")
+const MAR := Color("#365e59")
+const ORO := Color("#ffd16a")
 const CORAL := Color("#ff9d82")
 var nombres: Array[String] = []
 var clientes_hoy: Array[int] = []
