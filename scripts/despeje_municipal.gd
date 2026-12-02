@@ -79,10 +79,10 @@ func deshacer() -> void:
 func _input(event: InputEvent) -> void:
 	if terminado or not is_visible_in_tree(): return
 	if not event is InputEventKey or not event.pressed or event.echo: return
-	var direcciones := {KEY_LEFT:Vector2i.LEFT,KEY_RIGHT:Vector2i.RIGHT,KEY_UP:Vector2i.UP,KEY_DOWN:Vector2i.DOWN}
-	if direcciones.has(event.keycode):
+	var dir := preload("res://scripts/direccion.gd").paso(event.keycode)
+	if dir != Vector2i.ZERO:
 		get_viewport().set_input_as_handled()
-		mover(direcciones[event.keycode])
+		mover(dir)
 	elif event.keycode == KEY_BACKSPACE:
 		get_viewport().set_input_as_handled()
 		deshacer()
@@ -126,4 +126,4 @@ func _draw() -> void:
 	texto(Vector2(514,142),"Empuja desde atrás.",17,CREMA)
 	draw_rect(Rect2(514,166,195,45),Color("#275c6f"))
 	texto(Vector2(535,195),"Deshacer un paso",17,CREMA)
-	texto(Vector2(14,274),aviso if aviso else "Usa las flechas o toca una casilla vecina. Retroceso deshace un paso.",17,ORO)
+	texto(Vector2(14,274),aviso if aviso else "Flechas o WASD para mover. También puedes tocar una casilla. Retroceso deshace un paso.",17,ORO)

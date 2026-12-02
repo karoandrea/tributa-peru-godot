@@ -133,6 +133,7 @@ func _gui_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if cerrado or not event is InputEventKey or not event.pressed or event.echo: return
 	get_viewport().set_input_as_handled()
+	if mision != 5 and preload("res://scripts/direccion.gd").navegar(self,event.keycode): return
 	if event.keycode == KEY_ESCAPE:
 		cancelar()
 		return

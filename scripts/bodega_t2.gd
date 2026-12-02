@@ -41,6 +41,9 @@ var timer_voltear: float = 0.0
 # Clasificación
 var clasificados: Dictionary = {}
 var orden_clasificacion: Array = []
+var foco := -1
+var modo_foco := ""
+var documento_teclado := -1
 var arrastrando: int = -1
 var mouse_pos: Vector2 = Vector2.ZERO
 
@@ -149,6 +152,32 @@ func _input(event: InputEvent) -> void:
 		return
 
 	var k: int = event.keycode
+	if modo_foco != modo:
+		modo_foco = modo
+		foco = -1
+		documento_teclado = -1
+	if modo in ["detectives","memoria","clasifica"]:
+		var dir := preload("res://scripts/direccion.gd").paso(event.keycode)
+		if dir != Vector2i.ZERO:
+			var cantidad := 2 if modo == "detectives" or documento_teclado >= 0 else 6
+			var columnas := 3 if modo == "memoria" else 2
+			foco = preload("res://scripts/direccion.gd").indice(foco,dir,columnas,cantidad)
+			queue_redraw()
+			return
+		if foco >= 0 and k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+			match modo:
+				"detectives": responder_documento(foco == 0)
+				"memoria": voltear(foco)
+				"clasifica":
+					if documento_teclado >= 0:
+						clasificar_documento(documento_teclado,foco == 0)
+						documento_teclado = -1
+						foco = 0
+					elif not clasificados.has(orden_clasificacion[foco]):
+						documento_teclado = orden_clasificacion[foco]
+						foco = 0
+			queue_redraw()
+			return
 
 	if modo in ["intro", "memoria_inicio", "clasifica_inicio"]:
 
@@ -615,7 +644,7 @@ func dibujar_tarjeta(i: int, posicion: int) -> void:
 
 func dibujar_clasificacion() -> void:
 	texto(Vector2(65,116),"Archivo de comprobantes",26,DORADO)
-	texto(Vector2(65,151),"Arrastra cada documento a su carpeta.",18,CLARO)
+	texto(Vector2(65,151),"Arrastra o usa WASD/flechas y Enter para elegir documento y carpeta.",18,CLARO)
 	texto(Vector2(720,112),"Archivados: %d / %d" % [clasificados.size(),documentos.size()],17,MENTA)
 	draw_rect(Rect2(720,123,190,10),NOCHE)
 	var proporcion := float(clasificados.size()) / maxf(
@@ -945,3 +974,11 @@ func _draw() -> void:
 				14,
 				ROJO
 			)
+
+	if modo_foco == modo and foco >= 0:
+		var r := Rect2()
+		match modo:
+			"detectives": r = Rect2(175+331*foco,410,275,57)
+			"memoria": r = rect_carta(foco)
+			"clasifica": r = rect_clasificar(foco) if documento_teclado < 0 else Rect2(65+435*foco,405,410,90)
+		if r.has_area(): draw_rect(r,Color("#ffd269"),false,4)

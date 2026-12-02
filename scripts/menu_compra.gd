@@ -144,6 +144,7 @@ func cerrar() -> void:
 func _input(event: InputEvent) -> void:
 	if cerrado or not event is InputEventKey or not event.pressed or event.echo: return
 	get_viewport().set_input_as_handled()
+	if preload("res://scripts/direccion.gd").navegar(botones,event.keycode): return
 	if event.keycode == KEY_ESCAPE: cerrar()
 	elif fase == Fase.LISTO and event.keycode == KEY_ENTER: cerrar()
 	elif event.keycode >= KEY_1 and event.keycode <= KEY_3: elegir(event.keycode-KEY_1)

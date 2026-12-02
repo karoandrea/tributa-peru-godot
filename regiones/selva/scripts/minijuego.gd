@@ -5,8 +5,8 @@ signal terminado(resultado: String)
 const TITULOS := {"cuadernos": "Lluvia de cuadernos", "agua": "Agua para el huerto", "carga": "Memoria del muelle"}
 const AYUDA := {
 	"cuadernos": "Mueve la cesta con A/D, las flechas o el dedo. Atrapa 3 pares de cuadernos y esquiva los mangos.",
-	"agua": "Gira los seis tubos hasta llevar el agua del manantial al huerto. Toca una pieza o usa las flechas y Enter.",
-	"carga": "Destapa dos fichas por turno. Une cada caja con la guía de su mismo producto. Usa el dedo o las flechas y Enter."}
+	"agua": "Gira los seis tubos hasta llevar el agua del manantial al huerto. Toca una pieza o usa las flechas/WASD y Enter.",
+	"carga": "Destapa dos fichas por turno. Une cada caja con la guía de su mismo producto. Usa el dedo o las flechas/WASD y Enter."}
 const TINTA := Color("#12394a")
 const PAPEL := Color("#fff1cd")
 const ORO := Color("#ffd16a")
@@ -87,13 +87,13 @@ func _input(event: InputEvent) -> void:
 	if cerrado or not event is InputEventKey or not event.pressed or event.echo: return
 	match event.keycode:
 		KEY_ESCAPE: get_viewport().set_input_as_handled(); finalizar("salir")
-		KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
+		KEY_A, KEY_D, KEY_W, KEY_S, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
 			get_viewport().set_input_as_handled()
 			if tipo == "cuadernos": return
 			match event.keycode:
-				KEY_LEFT: seleccion = posmod(seleccion - 1, 6)
-				KEY_RIGHT: seleccion = (seleccion + 1) % 6
-				KEY_UP, KEY_DOWN: seleccion = (seleccion + 3) % 6
+				KEY_LEFT, KEY_A: seleccion = posmod(seleccion - 1, 6)
+				KEY_RIGHT, KEY_D: seleccion = (seleccion + 1) % 6
+				KEY_UP, KEY_DOWN, KEY_W, KEY_S: seleccion = (seleccion + 3) % 6
 				_: activar(seleccion)
 			queue_redraw()
 
@@ -193,7 +193,7 @@ func _draw() -> void:
 				draw_line(centro,centro + dir*52, AGUA if i in camino else Color("#d2b781"),13)
 			draw_circle(centro,10, AGUA if i in camino else Color("#d2b781"))
 			if i == seleccion: draw_rect(caja.grow(-4), ORO, false, 3)
-		texto(Vector2(84,493),"Toca para girar   ·   Teclado: flechas y Enter",20)
+		texto(Vector2(84,493),"Toca para girar   ·   Teclado: flechas/WASD y Enter",20)
 	else:
 		for i in 6:
 			var caja := celda(i)

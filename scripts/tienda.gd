@@ -15,3 +15,10 @@ func _ready():
 	var sprite: AnimatedSprite2D = actor.get_node("AnimatedSprite2D")
 	sprite.global_scale = Vector2.ONE * 0.64
 	sprite.global_position = actor.global_position + Vector2(0,-28)
+
+	var decoracion := preload("res://scripts/decoracion_bodega.gd").new()
+	add_child(decoracion)
+	move_child(decoracion,$Player.get_index())
+	var mejoras := preload("res://scripts/mejoras_bodega.gd").new()
+	add_child(mejoras)
+	mejoras.instalada.connect(decoracion.queue_redraw)

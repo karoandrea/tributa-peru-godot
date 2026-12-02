@@ -68,7 +68,7 @@ func _ready() -> void:
 	$Camera2D.zoom = Vector2.ONE * 1.42
 
 func _physics_process(_delta):
-	var dir = Input.get_vector("IZQUIERDA", "DERECHA", "ARRIBA", "ABAJO")
+	var dir = (Input.get_vector("IZQUIERDA", "DERECHA", "ARRIBA", "ABAJO") + Input.get_vector("ui_left","ui_right","ui_up","ui_down")).limit_length()
 	velocity = dir * VELOCIDAD
 	pie_anterior = global_position
 	move_and_slide()

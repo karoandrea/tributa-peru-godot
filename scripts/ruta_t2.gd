@@ -6,6 +6,16 @@ const ETAPAS := ["res://regiones/selva/escenas/selva.tscn", "res://scenes/viaje_
 	"res://scenes/sierra.tscn", "res://scenes/viaje_condor.tscn", "res://scenes/camino_costa.tscn",
 	"res://scenes/bodega_t2.tscn", "res://esenas/mundo.tscn", "res://scenes/tesoro.tscn"]
 const AVATARES := ["mateo", "clarita"]
+const PRECIOS := {"letrero": 20, "toldos": 35, "vitrina": 50}
+var mejoras: Array[String] = []
+
+func comprar_mejora(id: String) -> bool:
+	if not PRECIOS.has(id) or id in mejoras or monedas < PRECIOS[id]: return false
+	monedas -= int(PRECIOS[id])
+	mejoras.append(id)
+	guardar()
+	return true
+
 var hojas: Array[String] = []
 var libro: CanvasLayer
 var partida := 0
@@ -25,6 +35,7 @@ func archivo_regional(original: String) -> String:
 	return original if partida == 0 else original.get_basename() + "_%d.json" % partida
 
 func nueva_partida(id: String) -> void:
+	mejoras.clear()
 	hojas.clear()
 	partida += 1
 	personaje = id
@@ -43,7 +54,7 @@ func guardar() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({
-			"hojas": hojas, "apertura": GameState.apertura, "semilla_costa": GameState.semilla,
+			"mejoras": mejoras, "hojas": hojas, "apertura": GameState.apertura, "semilla_costa": GameState.semilla,
 			"partida": partida, "ruta_version": 2, "obra": obra, "etapa": etapa, "personaje": personaje, "monedas": monedas,
 			"estrellas": estrellas, "fondo": fondo,
 			"camino_completado": camino_completado,
@@ -68,6 +79,10 @@ func cargar() -> void:
 	if data.get("hojas") is Array:
 		for id in data.hojas:
 			if id in preload("res://scripts/libro_campo.gd").PAGINAS and id not in hojas: hojas.append(id)
+	mejoras.clear()
+	if data.get("mejoras") is Array:
+		for id in data.mejoras:
+			if id in PRECIOS and id not in mejoras: mejoras.append(id)
 	partida = maxi(0, int(data.get("partida", 0)))
 	etapa = clampi(int(data.get("etapa", 0)), 0, ETAPAS.size() - 1)
 	if int(data.get("ruta_version", 1)) == 1:

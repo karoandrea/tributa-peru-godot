@@ -163,6 +163,7 @@ func verificar_peso() -> void:
 func _input(event: InputEvent) -> void:
 	if cerrado or not event is InputEventKey or not event.pressed or event.echo: return
 	get_viewport().set_input_as_handled()
+	if preload("res://scripts/direccion.gd").navegar(self,event.keycode): return
 	if event.keycode==KEY_ESCAPE: cancelar(); return
 	var teclas := [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6]
 	if event.keycode in teclas:

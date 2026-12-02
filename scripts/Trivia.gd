@@ -55,3 +55,8 @@ func _responder(elegida):
 func _cerrar():
 	get_tree().paused = false
 	queue_free()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and preload("res://scripts/direccion.gd").navegar(self,event.keycode):
+		get_viewport().set_input_as_handled()
+		return

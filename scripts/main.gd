@@ -223,6 +223,9 @@ func check_coin_pickup() -> void:
 			toast("+5 monedas por explorar")
 			save_game()
 
+var foco_juego := -1
+var modo_foco := ""
+
 func _input(event: InputEvent) -> void:
 	if taller != null: return
 	if mode == "ending" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -269,6 +272,18 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var code: int = event.keycode
+	if modo_foco != mode:
+		modo_foco = mode
+		foco_juego = -1
+	var cantidades := {"club":4,"cashier":2,"quiz":quiz_options.size(),"memory":6,"select":2,"sequence":3}
+	if mode in cantidades and cantidades[mode] > 0:
+		var dir := preload("res://scripts/direccion.gd").paso(event.keycode)
+		if dir != Vector2i.ZERO:
+			foco_juego = preload("res://scripts/direccion.gd").indice(foco_juego,dir,3 if mode == "memory" else 1,cantidades[mode])
+			queue_redraw()
+			return
+		if foco_juego >= 0 and code in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+			code = KEY_1 + foco_juego
 	if mode == "title":
 		if code == KEY_ENTER or code == KEY_KP_ENTER or code == KEY_SPACE:
 			if not has_saved:
@@ -831,6 +846,18 @@ func _draw() -> void:
 		"quiz": draw_quiz()
 		"sequence": draw_sequence()
 		"ending": draw_ending()
+
+	if modo_foco == mode and foco_juego >= 0:
+		var i := foco_juego
+		var r := Rect2()
+		match mode:
+			"club": r = Rect2(198,259+i*34,562,33)
+			"memory": r = Rect2(229+i%3*172,207+floori(i/3.0)*105,154,89)
+			"cashier": r = Rect2(185+i*330,298,258,93)
+			"select": r = Rect2(271+i*219,211,194,215)
+			"quiz": r = Rect2(176,243+i*59,608,49)
+			"sequence": r = Rect2(165,204+i*62,630,52)
+		if r.has_area(): draw_rect(r,GOLD,false,4)
 
 func draw_world() -> void:
 	draw_set_transform(-camera)

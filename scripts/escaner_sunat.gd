@@ -12,6 +12,7 @@ const RADIO := 78.0
 var expediente: Array
 var orden := [0,1,2]
 var tarjetas: Array
+var seleccion := -1
 var ronda := 0
 var tiempo := 0.0
 var aviso := ""
@@ -61,7 +62,16 @@ func escanear(fila: int) -> void:
 
 func _input(event: InputEvent) -> void:
 	if terminado or not is_visible_in_tree(): return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_1,KEY_2,KEY_3]:
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	var dir := preload("res://scripts/direccion.gd").paso(event.keycode)
+	if dir != Vector2i.ZERO:
+		get_viewport().set_input_as_handled()
+		seleccion = preload("res://scripts/direccion.gd").indice(seleccion,dir,1,3)
+		queue_redraw()
+	elif seleccion >= 0 and event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+		get_viewport().set_input_as_handled()
+		escanear(seleccion)
+	elif event.keycode in [KEY_1,KEY_2,KEY_3]:
 		get_viewport().set_input_as_handled()
 		escanear(event.keycode-KEY_1)
 
@@ -83,6 +93,7 @@ func _draw() -> void:
 		var y := 51.0+i*58
 		draw_rect(Rect2(12,y,size.x-24,52),Color("#225468"))
 		draw_rect(Rect2(CENTRO-RADIO,y,RADIO*2,52),Color("#34786e"))
+		if seleccion == i: draw_rect(Rect2(12,y,size.x-24,52),ORO,false,3)
 		texto(Vector2(24,y+32),str(i+1),20,PAPEL)
 		var x := centro_ficha()
 		draw_rect(Rect2(x-103,y+5,206,39),PAPEL)

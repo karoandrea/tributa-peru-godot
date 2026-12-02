@@ -170,6 +170,9 @@ func cerrar() -> void:
 	queue_free()
 
 func _input(event: InputEvent) -> void:
+	if juego == null and event is InputEventKey and event.pressed and not event.echo and preload("res://scripts/direccion.gd").navegar(botones,event.keycode):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		cerrar()

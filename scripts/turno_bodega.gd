@@ -241,6 +241,7 @@ func confirmar() -> void:
 
 func registrar_venta() -> void:
 	var propina := maxi(0,3-errores)
+	if "vitrina" in RutaT2.mejoras: propina += 2
 	if GameState.vender(total,pago):
 		GameState.dinero += propina
 		cerrar(true,"Boleta emitida · venta S/ %d + propina S/ %d." % [total,propina])
@@ -262,6 +263,7 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if cerrado or not event is InputEventKey or not event.pressed or event.echo: return
 	get_viewport().set_input_as_handled()
+	if preload("res://scripts/direccion.gd").navegar(acciones,event.keycode): return
 	var teclas := [KEY_1,KEY_2,KEY_3,KEY_4]
 	if paso == Paso.ARQUEO and event.keycode >= KEY_0 and event.keycode <= KEY_9: digito(event.keycode-KEY_0)
 	elif paso == Paso.ARQUEO and event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9: digito(event.keycode-KEY_KP_0)

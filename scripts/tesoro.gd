@@ -28,6 +28,12 @@ func actualizar() -> void:
 	opciones.get_child(0).grab_focus()
 	queue_redraw()
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var viewport := get_viewport()
+		if preload("res://scripts/direccion.gd").navegar(opciones,event.keycode):
+			viewport.set_input_as_handled()
+
 func elegir(i: int) -> void:
 	if paso == 2:
 		get_tree().change_scene_to_file("res://main.tscn")
