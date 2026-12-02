@@ -154,8 +154,9 @@ func texto(x: float,y: float,s: String,tam: int,color: Color = Color("#fff0ce"))
 func dibujar() -> void:
 	var oro := Color("#ffd16a")
 	lienzo.draw_rect(Rect2(Vector2.ZERO,lienzo.size), Color("#16384a"))
-	texto(48,60,["Muelle de abastos","Revisa la factura","Cuenta la descarga","Archivo de la bodega","Ordena los estantes","Mercadería recibida"][fase],30,oro)
-	texto(49,104,"Dinero: S/ %d     ·     Canastas en tienda: %d" % [GameState.dinero, GameState.stock],19)
+	lienzo.draw_texture_rect_region(preload("res://assets/mision/vecinos/diego.png"),Rect2(48,20,76,86),Rect2(0,0,256,256))
+	texto(145,60,["Muelle de abastos","Revisa la factura","Cuenta la descarga","Archivo de la bodega","Ordena los estantes","Mercadería recibida"][fase],30,oro)
+	texto(145,98,"Dinero: S/ %d     ·     Canastas en tienda: %d" % [GameState.dinero, GameState.stock],19)
 	lienzo.draw_rect(Rect2(48,139,864,288),Color("#365e59"))
 	match fase:
 		Fase.PEDIR:

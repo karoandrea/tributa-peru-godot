@@ -199,19 +199,7 @@ func _input(event: InputEvent) -> void:
 		if k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 			modo = "clasifica"
 
-	elif modo == "clasifica_fin":
-
-		if k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-			terminar_tarea()
-
-	elif modo == "victoria":
-
-		if k == KEY_R:
-			get_tree().change_scene_to_file("res://scenes/camino_costa.tscn")
-		elif k in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
-			RutaT2.avanzar(6)
-
-	if k == KEY_ESCAPE and modo != "victoria":
+	if k == KEY_ESCAPE and modo != "viajando":
 		get_tree().change_scene_to_file("res://main.tscn")
 
 	queue_redraw()
@@ -568,7 +556,7 @@ func clasificar_documento(i: int, destino_correcto: bool) -> void:
 		mensaje_color = VERDE
 
 		if clasificados.size() >= documentos.size():
-			modo = "clasifica_fin"
+			terminar_tarea()
 		else:
 			modo = "clasifica"
 
@@ -712,12 +700,13 @@ func dibujar_clasificacion() -> void:
 
 func terminar_tarea() -> void:
 
-	modo = "victoria"
-
+	if modo != "clasifica": return
+	modo = "viajando"
+	if not RutaT2.bodega_completada:
+		RutaT2.monedas += puntos
 	RutaT2.bodega_completada = true
 	RutaT2.puntuacion_comprobantes = puntos
-	RutaT2.monedas += puntos
-	RutaT2.guardar()
+	RutaT2.avanzar.call_deferred(6)
 
 
 # =========================================================
@@ -956,27 +945,3 @@ func _draw() -> void:
 				14,
 				ROJO
 			)
-
-		"clasifica_fin":
-
-			pantalla(
-				"¡CLASIFICACIÓN SUPERADA!",
-				"¡Excelente! Clasificaste correctamente los seis comprobantes. Has completado los tres minijuegos de la Bodega.",
-				"ENTER · TERMINAR LA BODEGA",
-				VERDE
-			)
-
-		"victoria":
-
-			cajita(
-				Rect2(90, 125, 787, 351),
-				Color("#fff9ec"),
-				DORADO
-			)
-
-			texto(Vector2(167, 180), "¡Bodega completada!", 32, VERDE)
-			texto(Vector2(155, 234), "Detectives + Memoria + Clasificación", 21, MAR)
-			texto(Vector2(222, 288), "PUNTOS EN BODEGA: %d" % puntos, 25, TINTA)
-			texto(Vector2(152, 341), "Siguiente destino: SUNAT en el barrio del malecón.", 21, TINTA)
-			texto(Vector2(140, 394), "¡Has superado los tres minijuegos!", 19, MAR)
-			texto(Vector2(181, 450), "ENTER: visitar el barrio · R: repetir camino", 17, MAR)
