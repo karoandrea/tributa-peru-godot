@@ -153,6 +153,20 @@ func run() -> void:
 	for hero in Progress.HEROES:
 		scene._on_action("hero:" + hero)
 		check(scene.player.hero == hero and scene.player.textures[hero] != null, "Sprite existente de " + hero)
+	for i in 4: await process_frame
+	var alto_inicial: float = scene.ui.hud.size.y
+	interact_in_scene(scene, "recycle_paper")
+	for i in 4: await process_frame
+	choose_in_scene(scene, 0)
+	for i in 4: await process_frame
+	var alto_con_papel: float = scene.ui.hud.size.y
+	check(scene.ui.mochila.visible and scene.ui.mochila.text.contains("Papel"), "Recoger papel muestra la mochila")
+	check(alto_con_papel <= alto_inicial + scene.ui.mochila.size.y + 2 and alto_con_papel < 100, "La guía solo crece una línea al recoger papel")
+	interact_in_scene(scene, "bin_paper")
+	choose_in_scene(scene, 0)
+	choose_in_scene(scene, 0)
+	for i in 4: await process_frame
+	check(not scene.ui.mochila.visible and scene.ui.hud.size.y == alto_inicial, "La guía recupera su altura al vaciar la mochila")
 	# UI en el tamaño real del proyecto.
 	scene.ui.show_dialog(scene.missions.interact("ana"))
 	await process_frame

@@ -1,6 +1,7 @@
 extends CanvasLayer
 signal action_requested(action: String)
 var root: Control
+var columna_guia := VBoxContainer.new()
 var hud := PanelContainer.new()
 var mochila: Label
 var hud_title: Label
@@ -26,8 +27,10 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	root.add_child(hud)
-	hud.position = Vector2(12, 10)
+	root.add_child(columna_guia)
+	columna_guia.position = Vector2(12, 10)
+	columna_guia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	columna_guia.add_child(hud)
 	var borde := hud.get_theme_stylebox("panel").duplicate() as StyleBox
 	for lado in [SIDE_TOP,SIDE_BOTTOM]: borde.set_content_margin(lado,4)
 	for lado in [SIDE_LEFT,SIDE_RIGHT]: borde.set_content_margin(lado,9)
@@ -192,7 +195,7 @@ func handle_key(code: Key) -> bool:
 	return true
 
 func ajustar_guia() -> void:
-	hud.size = Vector2(minf(520, root.size.x * 0.53), 0)
+	columna_guia.size.x = minf(520, root.size.x * 0.53)
 
 func update_hud(state: RefCounted) -> void:
 	var stage: int = state.mission()
@@ -203,7 +206,6 @@ func update_hud(state: RefCounted) -> void:
 	for tipo in state.residuos_en_mochila(): materiales.append(state.RESIDUOS[tipo])
 	mochila.text = "En la mochila: " + " · ".join(materiales)
 	mochila.visible = not materiales.is_empty()
-	ajustar_guia.call_deferred()
 
 func toast(text: String) -> void:
 	toast_label.text = text
