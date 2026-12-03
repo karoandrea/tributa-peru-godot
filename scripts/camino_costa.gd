@@ -20,7 +20,6 @@ var px: float = 90.0
 var pies: float = SUELO
 var vy: float = 0.0
 var cam: float = 0.0
-var vidas: int = 3
 var invulnerable: float = 0.0
 var distancia_pasos := 0.0
 var avatar_camino: bool = false
@@ -136,22 +135,16 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func chocar() -> void:
-	vidas -= 1
 	invulnerable = 1.5
 	aviso = "¡Cuidado con los cocos! Regresas al punto de control."
 	aviso_t = 2.3
 	px = bandera
 	pies = SUELO
 	vy = 0.0
-	if vidas <= 0:
-		vidas = 3
-		aviso = "¡Nueva oportunidad! Intenta calcular el salto."
-
 func reiniciar_tramo() -> void:
 	px = 90.0
 	pies = SUELO
 	vy = 0.0
-	vidas = 3
 	bandera = 90.0
 	aviso = "Recorrido reiniciado. ¡Vamos!"
 	aviso_t = 1.8
@@ -234,7 +227,7 @@ func _draw() -> void:
 		draw_texture_rect_region(sprite, Rect2(px - cam - 45.0, pies - 90.0, 90, 90), Rect2(frame * 96, row * 96, 96, 96), tint)
 	rect(Rect2(0, 0, W, 64), AZUL)
 	texto(Vector2(22, 30), "TRIBUTA PERÚ  /  CAMINO A LA BODEGA", 21, DORADO)
-	texto(Vector2(22, 55), "♥ %d    ★ %d recolectadas    +10 por cada estrella" % [vidas, recogidas.size()], 16, BLANCO)
+	texto(Vector2(22, 55), "★ %d recolectadas    +10 por cada estrella" % recogidas.size(), 16, BLANCO)
 	texto(Vector2(679, 29), "BODEGA →   %d%%" % int(100.0 * px / MUNDO), 17, BLANCO)
 	draw_rect(Rect2(685, 40, 241, 9), Color("#3a657b"))
 	draw_rect(Rect2(685, 40, 241.0 * px / MUNDO, 9), Color("#ffcf65"))

@@ -3,6 +3,7 @@ extends CharacterBody2D
 const VELOCIDAD = 195.0
 @onready var animacion = $AnimatedSprite2D
 
+var area_ciudad := Rect2()
 var camara_ciudad: Camera2D
 var pie_anterior := Vector2.ZERO
 const DESFASE_VISUAL := Vector2(0,-23)
@@ -16,6 +17,7 @@ func ajustar_colision_pies() -> void:
 	colision.shape = pies
 
 func preparar_ciudad(limites: Rect2) -> void:
+	area_ciudad = limites.grow_individual(-9,-62,-9,-10)
 	ajustar_colision_pies()
 	pie_anterior = global_position
 	camara_ciudad = $Camera2D
@@ -72,6 +74,7 @@ func _physics_process(_delta):
 	velocity = dir * VELOCIDAD
 	pie_anterior = global_position
 	move_and_slide()
+	if area_ciudad.has_area(): global_position = global_position.clamp(area_ciudad.position,area_ciudad.end)
 
 	if get_position_delta().length_squared() < 0.0001:
 		animacion.animation = "reposo_" + str(animacion.animation).trim_prefix("reposo_")

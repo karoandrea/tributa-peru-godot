@@ -23,7 +23,6 @@ var sounds: Dictionary = {}
 var music: AudioStreamPlayer
 var crossing_active := false
 var crossing_entered := false
-var autosave_seconds := 0.0
 var restored := false
 var travelled := false
 
@@ -105,10 +104,6 @@ func _process(delta: float) -> void:
 	if nearest != null: nearest.highlighted = not ui.modal
 	if not ui.modal:
 		check_crossing()
-		autosave_seconds += delta
-		if autosave_seconds >= 15:
-			autosave_seconds = 0
-			persist()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if juego != null: return
@@ -132,7 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			ui.toast("Partida de Selva guardada." if persist() else "No se pudo guardar. El progreso sigue en esta sesión.")
 		KEY_ESCAPE:
 			persist()
-			ui.show_dialog(missions.message("Pausa · Selva", "El mapa y el semáforo están en pausa. Tu progreso se guarda al interactuar y cada 15 segundos de exploración.", [missions.option("Volver al mapa", "resume"), missions.option("Diario de misiones", "journal"), missions.option("Más opciones", "more")]))
+			ui.show_dialog(missions.message("Pausa · Selva", "El mapa y el semáforo están en pausa. Tu progreso se guarda al interactuar y cada cuatro minutos de juego.", [missions.option("Volver al mapa", "resume"), missions.option("Diario de misiones", "journal"), missions.option("Más opciones", "more")]))
 
 func _on_action(action: String) -> void:
 	if juego != null: return

@@ -1,12 +1,16 @@
 extends CanvasLayer
 signal instalada
 
+var hogar := false
+const CASA := ["tapiz","maceta","alfombra"]
 const ROTULOS := {
+	"tapiz": "Tapiz del océano", "maceta": "Jardinera", "alfombra": "Alfombra tejida",
 	"letrero": "Letrero del malecón",
 	"toldos": "Toldos de lona a rayas",
 	"vitrina": "Vitrina de fruta fresca"
 }
 const DETALLES := {
+	"tapiz":"Un paisaje marino sobre un caballete para la sala.", "maceta":"Cultiva flores junto a la sala.", "alfombra":"Dale color al suelo de tu habitación.",
 	"letrero": "Un rótulo de madera pintado sobre los puestos.",
 	"toldos": "Viste los tres estantes con los colores del mercado.",
 	"vitrina": "Exhibe la fruta junto a la caja. Cada venta da S/ 2 extra de propina."
@@ -25,7 +29,7 @@ func _ready() -> void:
 	abrir.offset_left = 12
 	abrir.offset_top = -48
 	abrir.offset_bottom = -8
-	abrir.text = " Mejorar bodega · B "
+	abrir.text = " Decorar casa · B " if hogar else " Mejorar bodega · B "
 	abrir.pressed.connect(abrir_menu)
 	add_child(fondo)
 	fondo.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -37,12 +41,13 @@ func _ready() -> void:
 	centro.add_child(lista)
 	lista.add_theme_constant_override("separation",9)
 	var titulo := Label.new()
-	titulo.text = "Mi bodega del malecón"
+	titulo.text = "Mi casa en la Costa" if hogar else "Mi bodega del malecón"
 	titulo.add_theme_color_override("font_color",Color("#ffcf68"))
 	titulo.add_theme_font_size_override("font_size",30)
 	lista.add_child(titulo)
 	lista.add_child(saldo)
 	for id in ROTULOS:
+		if (id in CASA) != hogar: continue
 		var b := Button.new()
 		lista.add_child(b)
 		compras[id] = b
@@ -52,7 +57,7 @@ func _ready() -> void:
 		lista.add_child(detalle)
 	lista.add_child(aviso)
 	var salir := Button.new()
-	salir.text = "Volver a la tienda · Esc"
+	salir.text = "Volver a casa · Esc" if hogar else "Volver a la tienda · Esc"
 	lista.add_child(salir)
 	salir.pressed.connect(cerrar)
 	fondo.hide()

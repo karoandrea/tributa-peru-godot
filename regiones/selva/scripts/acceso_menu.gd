@@ -31,8 +31,25 @@ func mostrar_inicio() -> void:
 	var seguir := opcion("Continuar partida", 195, continuar_partida)
 	seguir.disabled = not RutaT2.hay_partida
 	var nueva := opcion("Nueva partida", 275, mostrar_personajes)
+	opcion("Puntos de guardado",350,mostrar_puntos)
 	(seguir if RutaT2.hay_partida else nueva).grab_focus()
 	queue_redraw()
+
+func mostrar_puntos() -> void:
+	limpiar()
+	for i in 3:
+		var punto := RutaT2.leer_json(RutaT2.RANURA % i)
+		var b := opcion("%d · %s" % [i+1,punto.get("titulo","Vacío")],158+i*73,recuperar.bind(i))
+		b.disabled = punto.is_empty()
+		if not b.disabled:
+			var fecha := Time.get_datetime_string_from_unix_time(int(punto.tiempo)+int(Time.get_time_zone_from_system().bias)*60,true)
+			b.text = "%s  ·  %s" % [b.text,fecha.substr(11,5)]
+			b.tooltip_text = fecha
+			b.add_theme_font_size_override("font_size",18)
+	opcion("Volver",465,mostrar_inicio).grab_focus()
+
+func recuperar(i: int) -> void:
+	if RutaT2.recuperar_punto(i): entrar()
 
 func continuar_partida() -> void:
 	if eligiendo or not RutaT2.hay_partida: return

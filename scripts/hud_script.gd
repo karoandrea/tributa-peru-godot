@@ -3,6 +3,7 @@ extends CanvasLayer
 @onready var etiqueta = $Etiqueta
 @onready var oscuro = $Oscuro
 @onready var mensaje = $Mensaje
+var guia := preload("res://scripts/guia_regional.gd").new()
 var mapa := preload("res://scripts/minimapa.gd").new()
 var costa: Node
 var destinos := {}
@@ -25,7 +26,9 @@ func _ready():
 	mensaje.offset_bottom = -8
 	mensaje.scale = Vector2.ONE
 	mensaje.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(mapa)
+	add_child(guia)
+	guia.add_child(mapa)
+	etiqueta.hide()
 	mapa.hide()
 	oscuro.modulate.a = 0.0
 	hide()
@@ -42,6 +45,7 @@ func _actualizar_visibilidad():
 		var archivo: String = escena.scene_file_path.get_file()
 		var rutas: Dictionary = {"mundo.tscn": {"Tienda":"Area2D", "Proveedor":"Proveedor", "Casa":"Area2D2","SUNAT":"SUNAT","Municipalidad":"Municipalidad"},
 			"tienda.tscn":{"Mostrador":"Mostrador", "Salida":"Area2D"}, "casa.tscn":{"Cama":"Area_cama","Salida":"Area2D"}}[archivo]
+		mapa.fondo = null
 		mapa.rotulos.clear()
 		mapa.sitios.clear()
 		mapa.terreno = Rect2(avatar.global_position, Vector2.ONE)
@@ -60,7 +64,11 @@ func _actualizar_visibilidad():
 		mapa.terreno = mapa.terreno.grow(45)
 		mapa.show()
 		if archivo == "mundo.tscn":
+			var fondo: Sprite2D = escena.get_node("Fondo")
+			mapa.fondo = fondo.texture
+			mapa.terreno = Rect2(fondo.global_position,fondo.texture.get_size())
 			mostrar_mensaje("Abre la bodega familiar. Sigue el minimapa hasta " + GameState.objetivo_apertura() + "." if GameState.apertura < 2 else "Busca tu tienda en el minimapa.",5.0)
+	guia.visible = is_instance_valid(avatar)
 	visible = escena != null and escena.scene_file_path.begins_with("res://esenas/")
 
 func fundir_a_negro(duracion = 0.6):
@@ -79,7 +87,7 @@ func cambiar_escena(ruta, duracion = 0.4, con_estadisticas = true):
 	cambiando = true
 	await fundir_a_negro(duracion)
 	get_tree().change_scene_to_file(ruta)
-	etiqueta.visible = con_estadisticas
+	guia.visible = con_estadisticas
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await aclarar(duracion)
@@ -97,18 +105,16 @@ func _process(_delta):
 			objetivo = "Salida" if descansar or GameState.stock <= 0 or GameState.apertura < 2 else "Mostrador"
 		else:
 			objetivo = "Cama" if descansar else "Salida"
+		guia.hud_objective.text = "Sigue el minimapa hasta " + objetivo + "."
+		guia.hint.text = "WASD / flechas · E interactuar · L libro"
+		guia.hint.visible = destinos.has("Tienda")
 		mapa.ubicar(avatar.global_position, destinos[objetivo], objetivo)
 	var estado := PackedInt32Array([GameState.dinero,GameState.dia,GameState.mes,GameState.stock,GameState.ventas_hoy,GameState.cobro_mes])
 	if estado == ultimo_estado: return
 	ultimo_estado = estado
-	etiqueta.text = "COSTA · MI NEGOCIO\nDinero: S/ %d\nDía: %d/%d   Mes: %d/%d\nCanastas: %d   Clientes hoy: %d/%d\nCobro a fin de mes: S/ %d" % [
-		GameState.dinero,
-		GameState.dia, GameState.DIAS_POR_MES,
-		GameState.mes, GameState.MESES_PARA_GANAR,
-		GameState.stock,
-		GameState.ventas_hoy, GameState.CLIENTES_POR_DIA,
-		GameState.cobro_mes
-	]
+	guia.hud_title.text = "COSTA · Mes %d · Día %d" % [GameState.mes,GameState.dia]
+	guia.wallet.text = "Caja: S/ %d" % GameState.dinero
+	guia.mochila.text = "%d %s · %d/3 clientes · Cobro mensual S/ %d" % [GameState.stock,"canasta" if GameState.stock==1 else "canastas",GameState.ventas_hoy,GameState.cobro_mes]
 
 func mostrar_mensaje(texto, duracion = 2.0):
 	mensaje.text = texto

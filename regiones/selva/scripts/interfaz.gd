@@ -1,8 +1,8 @@
 extends CanvasLayer
 signal action_requested(action: String)
 var root: Control
-var columna_guia := VBoxContainer.new()
-var hud := PanelContainer.new()
+var columna_guia: VBoxContainer
+var hud: PanelContainer
 var mochila: Label
 var hud_title: Label
 var hud_objective: Label
@@ -27,39 +27,15 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	root.add_child(columna_guia)
-	columna_guia.position = Vector2(12, 10)
-	columna_guia.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	columna_guia.add_child(hud)
-	var borde := hud.get_theme_stylebox("panel").duplicate() as StyleBox
-	for lado in [SIDE_TOP,SIDE_BOTTOM]: borde.set_content_margin(lado,4)
-	for lado in [SIDE_LEFT,SIDE_RIGHT]: borde.set_content_margin(lado,9)
-	hud.add_theme_stylebox_override("panel",borde)
-	root.resized.connect(ajustar_guia)
-	var hud_box := VBoxContainer.new()
-	hud_box.add_theme_constant_override("separation", 1)
-	hud.add_child(hud_box)
-	hud_title = make_label("SELVA · NUEVA SEMILLA", 16)
-	hud_title.add_theme_color_override("font_color", Color("#ffd16a"))
-	var cabecera := HBoxContainer.new()
-	hud_box.add_child(cabecera)
-	hud_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	cabecera.add_child(hud_title)
-	wallet = make_label("", 13)
-	wallet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	cabecera.add_child(wallet)
-	hud_objective = make_label("", 14)
-	hud_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_box.add_child(hud_objective)
-	mochila = make_label("", 13)
-	mochila.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mochila.add_theme_color_override("font_color",Color("#a8e9cd"))
-	hud_box.add_child(mochila)
-	ajustar_guia()
-	hint = make_label("WASD / flechas · E conversar · J diario · H pista · K guardar · M música · ESC pausa", 14)
-	hint.position = Vector2(18, 510)
-	root.add_child(hint)
+	var guia := preload("res://scripts/guia_regional.gd").new()
+	root.add_child(guia)
+	hud = guia.hud
+	columna_guia = guia.columna_guia
+	hud_title = guia.hud_title
+	hud_objective = guia.hud_objective
+	wallet = guia.wallet
+	mochila = guia.mochila
+	hint = guia.hint
 	toast_label = make_label("", 16)
 	toast_label.position = Vector2(22, 465)
 	toast_label.add_theme_color_override("font_color", Color("#ffdf8a"))

@@ -31,6 +31,11 @@ func _ready():
 	# Cuatro paredes externas dejan todo el tablero transitable hasta el borde.
 	var borde := StaticBody2D.new()
 	add_child(borde)
+	# El follaje al norte del malecón forma un talud continuo.
+	var bosque := CollisionPolygon2D.new()
+	bosque.position = fondo.position
+	bosque.polygon = PackedVector2Array([Vector2(765,0),Vector2(1520,0),Vector2(1520,540),Vector2(1442,540),Vector2(1430,340),Vector2(1360,334),Vector2(1354,160),Vector2(1040,158),Vector2(805,118),Vector2(765,86)])
+	borde.add_child(bosque)
 	var mitad := limites.get_center()
 	for x in [limites.position.x-8,limites.end.x+8]:
 		agregar_pared(borde,Vector2(x,mitad.y),Vector2(16,limites.size.y+32))

@@ -7,6 +7,8 @@ const PAGINAS := {
 	"ruc": ["Sierra","RUC 10 y RUC 20","El RUC tiene 11 dígitos. El de una persona natural peruana con DNI empieza por 10. El de una persona jurídica, como una sociedad, empieza por 20. Abrir una tienda por tu cuenta no te convierte en sociedad.","En la avenida de la plaza de la Sierra; también hay una copia camino a SUNAT en la Costa"],
 	"domicilio": ["Sierra","Domicilio fiscal","Es la dirección que declaras ante SUNAT para fines tributarios. Al llenar una ficha, copia la dirección declarada por el titular.","Cerca del registro"],
 	"sol": ["Costa","Tu Clave SOL","Es la contraseña para entrar a SUNAT Operaciones en Línea y hacer trámites. Es privada. Si otra persona te ayuda, conserva tú el control del acceso.","Camino a la oficina SUNAT"],
+	"rebajas": ["Costa","Rebajas en la boleta","Revisa cada línea antes de emitir la boleta. Si vendes tres bolsas a S/ 7 y ofreces S/ 4 de rebaja por toda la línea, registra S/ 17. El total debe coincidir con lo que cobraste.","Junto a la entrada de la bodega"],
+	"abonos": ["Costa","El abono y la venta","En una venta con billetera digital, revisa la operación y el importe en los movimientos de la tienda. Luego emite la boleta al consumidor final. Al cerrar el turno, cuenta esa venta una sola vez.","En la calle del proveedor"],
 	"licencia": ["Costa","La licencia del local","La municipalidad otorga la licencia de funcionamiento del establecimiento. La ficha RUC identifica al contribuyente ante SUNAT. Son dos pasos distintos.","Frente a la municipalidad"]
 }
 var escena: Node
@@ -103,7 +105,7 @@ func configurar(mundo: Node, zona: String) -> void:
 		"Sierra": lugares = {"ruc":Vector2(690,650),"domicilio":Vector2(1245,590)}
 		"Costa":
 			if mundo.scene_file_path.ends_with("/mundo.tscn"):
-				lugares = {"ruc":Vector2(-135,140),"sol":Vector2(-204,151),"licencia":Vector2(392,153)}
+				lugares = {"ruc":Vector2(-135,140),"sol":Vector2(-204,151),"licencia":Vector2(392,153),"rebajas":Vector2(230,-35),"abonos":Vector2(-230,-20)}
 	for id in lugares:
 		if id in RutaT2.hojas: continue
 		var hoja := Sprite2D.new()

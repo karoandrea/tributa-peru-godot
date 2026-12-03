@@ -2,8 +2,8 @@ extends CanvasLayer
 
 var productos: Array[String] = []
 const ESTANTES := ["Despensa", "Frutero", "Refrigerador"]
-var cajas := [5, 10]
-var costos := [25, 45]
+var cajas := [1, 2]
+var costos := [6, 10]
 enum Fase { PEDIR, FACTURA, CONTAR, ARCHIVAR, ESTANTES, LISTO }
 
 var fase := Fase.PEDIR
@@ -20,11 +20,12 @@ var botones := Control.new()
 var viaje := 1.0
 var ultima_caja := -1
 var pilas: Array = []
+var averiadas := 0
 
 func _ready() -> void:
 	var rng := GameState.azar_costa(3, GameState.compras + GameState.dia*100 + GameState.mes*1000)
 	productos = preload("res://scripts/producto_costero.gd").surtir(rng)
-	cajas = [rng.randi_range(4,6),rng.randi_range(8,12)]
+	cajas = [1,2]
 	costos = [cajas[0]*5+rng.randi_range(-2,2),cajas[1]*4+rng.randi_range(0,3)]
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
@@ -59,6 +60,9 @@ func actualizar() -> void:
 	lienzo.queue_redraw()
 
 func iniciar(i: int) -> void:
+	if GameState.stock + cajas[i] > 3:
+		aviso = "Entran 3 canastas en el almacén. Elige menos o vende primero."
+		return
 	if GameState.dinero < costos[i]:
 		aviso = "Saldo insuficiente para este lote."
 		return
@@ -74,11 +78,10 @@ func iniciar(i: int) -> void:
 			opciones.shuffle()
 			correcto = opciones.find(buena)
 		Fase.CONTAR:
-			var a := randi_range(1,cajas[i]-2)
-			var b := randi_range(1,cajas[i]-a-1)
-			pilas = [a, b, cajas[i]-a-b]
+			averiadas = randi_range(1,3)
+			pilas = [1,cajas[i]-1,averiadas]
 			pilas.shuffle()
-			opciones = [cajas[i]-1, cajas[i], cajas[i]+1]
+			opciones = [cajas[i]+averiadas, cajas[i], cajas[i]+averiadas+1]
 			opciones.shuffle()
 			correcto = opciones.find(cajas[i])
 		Fase.ARCHIVAR:
@@ -103,7 +106,7 @@ func elegir(i: int) -> void:
 			iniciar(i)
 		Fase.FACTURA, Fase.CONTAR:
 			if i != correcto:
-				aviso = "Busca la factura con el importe acordado." if fase == Fase.FACTURA else "Cuenta las cajas de las tres pilas."
+				aviso = "Busca la factura con el importe acordado." if fase == Fase.FACTURA else "Cuenta todas las canastas y descuenta las dañadas."
 			else: abrir_estantes()
 		Fase.ARCHIVAR:
 			if i != cola[turno]: aviso = "Fíjate en quién compró, quién vendió y si la operación ya ocurrió."
@@ -128,6 +131,7 @@ func _process(delta: float) -> void:
 		if turno == cola.size():
 			if GameState.comprar(cajas[lote], costos[lote]):
 				fase = Fase.LISTO
+				RutaT2.guardar()
 			else:
 				fase = Fase.PEDIR
 				aviso = "Saldo insuficiente. Elige otro lote."
@@ -161,13 +165,13 @@ func dibujar() -> void:
 	lienzo.draw_rect(Rect2(48,139,864,288),Color("#365e59"))
 	match fase:
 		Fase.PEDIR:
-			texto(76,201,"Diego acaba de llegar al muelle.",25,oro)
+			texto(76,201,"Llegó el proveedor · Almacén: %d / 3 canastas" % GameState.stock,25,oro)
 			texto(76,249,"Elige un lote. Lo pagarás al terminar de revisar y guardar la entrega.",19)
 		Fase.FACTURA:
 			texto(76,203,"Pedido acordado: %d canastas por S/ %d." % [cajas[lote], costos[lote]],24,oro)
 			texto(76,257,"Guarda la factura de esta compra. Revisa la cantidad y el importe.",19)
 		Fase.CONTAR:
-			texto(76,187,"La carga llegó en tres pilas. Marca cuántas canastas recibiste.",20)
+			texto(76,187,"Control de calidad: %d dañadas. ¿Cuántas ingresan al almacén?" % averiadas,20)
 			for j in pilas.size():
 				for n in pilas[j]:
 					var p := Vector2(135+j*275+n%3*31,281-floori(n/3.0)*27)

@@ -25,6 +25,9 @@ func dormir():
 	if GameState.apertura < 2:
 		HUD.mostrar_mensaje("Tu primer turno empieza al abrir la bodega. Visita " + GameState.objetivo_apertura() + ".")
 		return
+	if GameState.ventas_hoy < GameState.CLIENTES_POR_DIA:
+		HUD.mostrar_mensaje("Faltan %d clientes. Cierra las ventas en el mostrador antes de dormir." % (3-GameState.ventas_hoy),5)
+		return
 	durmiendo = true
 	HUD.ocultar_mensaje()
 	await HUD.fundir_a_negro()
@@ -39,6 +42,7 @@ func dormir():
 		HUD.cambiar_escena("res://esenas/victoria.tscn", 0.4, false)
 		return
 
+	RutaT2.guardar_punto()
 	await HUD.aclarar()
 	durmiendo = false
 

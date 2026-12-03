@@ -34,7 +34,9 @@ var chests: Dictionary = {}
 var cashier_index: int = 0
 var igv_index: int = 0
 var final_index: int = 0
-var sequence_index: int = 0
+var bloques := [0,1,2]
+var arrastre := -1
+var puntero := Vector2.ZERO
 var sequence_tip: String = ""
 var mode: String = "title"
 var dialog_title: String = ""
@@ -119,7 +121,16 @@ var bonus_chests: Array = [
 	{"id":"c3", "pos":Vector2(925, 290)}
 ]
 
+var guia := preload("res://scripts/guia_regional.gd").new()
+var mapa := preload("res://scripts/minimapa.gd").new()
+
 func _ready() -> void:
+	capa_taller.add_child(guia)
+	guia.add_child(mapa)
+	mapa.fondo = VALLE
+	mapa.terreno = Rect2(0,0,WW,WH)
+	for b in buildings: mapa.sitios.append(b.pos+Vector2(120,70))
+
 	add_child(capa_taller)
 	font = ThemeDB.fallback_font
 	for name in ["grass", "road", "paving", "flower", "tree", "alex", "mara", "luis", "rosa", "elena", "alcalde", "sunat", "registro", "tienda", "contaduria", "municipio", "paper", "coin", "chest", "logo"]:
@@ -153,6 +164,7 @@ func _ready() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	guia.visible = mode == ""
 	elapsed += delta
 	if notification_timer > 0.0:
 		notification_timer -= delta
@@ -228,6 +240,24 @@ var modo_foco := ""
 
 func _input(event: InputEvent) -> void:
 	if taller != null: return
+	if mode == "sequence" and event is InputEventMouseMotion and arrastre >= 0:
+		puntero = event.position
+		queue_redraw()
+		return
+	if mode == "sequence" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var fila := floori((event.position.y-199)/58.0)
+		if event.pressed:
+			if Rect2(167,199,625,174).has_point(event.position):
+				arrastre = fila
+				puntero = event.position
+			elif Rect2(525,382,266,45).has_point(event.position): comprobar_orden()
+		elif arrastre >= 0:
+			if Rect2(167,199,625,174).has_point(event.position):
+				var bloque = bloques.pop_at(arrastre)
+				bloques.insert(fila,bloque)
+			arrastre = -1
+		queue_redraw()
+		return
 	if mode == "ending" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		if Rect2(235,382,310,53).has_point(event.position): partir()
 		elif Rect2(560,382,165,53).has_point(event.position): mode = ""
@@ -275,7 +305,7 @@ func _input(event: InputEvent) -> void:
 	if modo_foco != mode:
 		modo_foco = mode
 		foco_juego = -1
-	var cantidades := {"club":4,"cashier":2,"quiz":quiz_options.size(),"memory":6,"select":2,"sequence":3}
+	var cantidades := {"club":4,"cashier":2,"quiz":quiz_options.size(),"memory":6,"select":2}
 	if mode in cantidades and cantidades[mode] > 0:
 		var dir := preload("res://scripts/direccion.gd").paso(event.keycode)
 		if dir != Vector2i.ZERO:
@@ -370,15 +400,9 @@ func _input(event: InputEvent) -> void:
 			choose_answer(1)
 		elif code in [KEY_3, KEY_KP_3]:
 			choose_answer(2)
-	elif mode == "sequence":
-		if code in [KEY_1, KEY_KP_1]:
-			choose_sequence(0)
-		elif code in [KEY_2, KEY_KP_2]:
-			choose_sequence(1)
-		elif code in [KEY_3, KEY_KP_3]:
-			choose_sequence(2)
-		elif code == KEY_ESCAPE:
-			mode = ""
+	elif mode == "sequence" and code == KEY_ESCAPE:
+		mode = ""
+
 	elif mode == "ending":
 		if code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]: partir()
 		elif code == KEY_ESCAPE: mode = ""
@@ -585,30 +609,21 @@ func choose_answer(index: int) -> void:
 	save_game()
    
 func iniciar_secuencia() -> void:
-	sequence_index = 0
-	sequence_tip = "Presiona los números en el orden adecuado."
+	bloques = [0,1,2]
+	arrastre = -1
+	sequence_tip = ""
 	RutaT2.interviene("Evasif","¡Abre primero el local! Ya podrás ocuparte del registro después.")
 	mode = "sequence"
 
-func choose_sequence(index: int) -> void:
-	if mode != "sequence":
+func comprobar_orden() -> void:
+	if bloques != [1,2,0]:
+		sequence_tip = cobrar_error() + " Revisa qué paso va primero."
+		RutaT2.interviene("Justus","Define qué hará el negocio antes de registrarlo.")
 		return
-	# Orden didactico: definir la actividad > inscribirse en RUC > obtener Clave SOL.
-	var correct_order := [1, 2, 0]
-	if index != correct_order[sequence_index]:
-		sequence_tip = cobrar_error() + " Ese no es el siguiente paso. ¡Intenta otro!"
-		RutaT2.interviene("Justus","Lee los tres pasos antes de elegir. ¿Qué necesitas preparar para poder registrarte?")
-		play_sound("wrong")
-		return
-	sequence_index += 1
-	play_sound("pickup")
-	if sequence_index >= 3:
-		stars += 1
-		coins += 30
-		complete_level()
-		open_message("¡RUC COMPRENDIDO!", "Organizaste una secuencia introductoria: identificar la actividad, inscribirte en el RUC y gestionar tu Clave SOL. Los procedimientos concretos dependen del caso. ¡Nivel 3 desbloqueado!", "")
-	else:
-		sequence_tip = "¡Correcto! Vas %d de 3 pasos. Sigue el orden." % sequence_index
+	stars += 1
+	coins += 30
+	complete_level()
+	open_message("¡RUC COMPRENDIDO!", "Definiste la actividad, registraste el negocio y organizaste el acceso con Clave SOL.", "")
 	save_game()
 
 func start_cash_game() -> void:
@@ -705,7 +720,7 @@ func completar_taller() -> void:
 				open_message("Primera caja cuadrada", "S/ 100 de valor de venta y S/ 18 de IGV suman S/ 118. Prepara la segunda caja.", "igv")
 		5:
 			final_index = 1
-			open_message("Carpeta entregada", "Los tres puestos recibieron la carpeta. Queda una decisión para cerrar el festival.", "final")
+			open_message("Carpeta entregada", "Conectaste los puestos del festival. Queda una decisión para cerrar el festival.", "final")
 	save_game()
 
 func start_final_game() -> void:
@@ -818,7 +833,6 @@ func reset_game() -> void:
 	cashier_index = 0
 	igv_index = 0
 	final_index = 0
-	sequence_index = 0
 	hero = RutaT2.personaje
 	side_tasks.clear()
 	delivery_active = false
@@ -856,7 +870,6 @@ func _draw() -> void:
 			"cashier": r = Rect2(185+i*330,298,258,93)
 			"select": r = Rect2(271+i*219,211,194,215)
 			"quiz": r = Rect2(176,243+i*59,608,49)
-			"sequence": r = Rect2(165,204+i*62,630,52)
 		if r.has_area(): draw_rect(r,GOLD,false,4)
 
 func draw_world() -> void:
@@ -967,19 +980,12 @@ func multiline(where: Vector2, content: String, size: int, max_chars: int, line_
 		write_text(where + Vector2(0, i * line_height), str(ls[i]), size, color)
 
 func draw_hud() -> void:
-	panel(Rect2(12, 12, 551, 112), NAVY, GOLD)
-	write_text(Vector2(27, 38), "SIERRA  /  VALLE DE HUÁNUCO  ·  " + hero.to_upper(), 21, GOLD)
-	var level_text := "SIERRA COMPLETADA" if level > 5 else "MISIÓN %d  ·  %s" % [level, LEVEL_NAMES[level - 1]]
-	write_text(Vector2(27, 65), level_text, 17, Color("#ffffff"))
-	multiline(Vector2(27, 91), objective(), 15, 59, 18, Color("#c9e9e3"), 2)
-	panel(Rect2(575, 12, 164, 55), NAVY, GOLD)
-	draw_texture_rect(tex["coin"], Rect2(584, 23, 25, 25), false)
-	write_text(Vector2(614, 44), str(coins), 21, CREAM)
-	write_text(Vector2(669, 43), "★ %d" % stars, 19, GOLD)
-	panel(Rect2(750, 12, 198, 147), NAVY, GOLD)
-	write_text(Vector2(762, 32), "MINIMAPA · OBJETIVO", 14, GOLD)
-	var mr := Rect2(763, 41, 172, 107)
-	draw_texture_rect(VALLE, mr, false)
+	guia.hud_title.text = "SIERRA · Valle de Huánuco · " + hero.capitalize()
+	guia.wallet.text = "%d monedas · %d ★" % [coins,stars]
+	guia.hud_objective.text = objective()
+	guia.mochila.visible = delivery_active
+	if delivery_active: guia.mochila.text = "Entrega: %d s" % ceili(delivery_seconds)
+	guia.hint.text = "WASD / flechas · E conversar · J diario · H pista · K guardar · Esc pausa"
 	var target := active_npc_pos()
 	var distancia := INF
 	for objeto in objects:
@@ -989,19 +995,7 @@ func draw_hud() -> void:
 				distancia = d
 				target = objeto["pos"]
 	if delivery_active: target = npcs[0]["pos"]
-	var target_mini := mr.position + Vector2(target.x / WW * mr.size.x, target.y / WH * mr.size.y)
-	draw_circle(target_mini, 4.5, GOLD)
-	var pmini := mr.position + Vector2(player.x / WW * mr.size.x, player.y / WH * mr.size.y)
-	draw_line(pmini, target_mini, GOLD, 2)
-	if pmini.distance_to(target_mini) > 10:
-		var rumbo := pmini.direction_to(target_mini)
-		draw_colored_polygon(PackedVector2Array([target_mini, target_mini - rumbo * 10 + rumbo.orthogonal() * 4, target_mini - rumbo * 10 - rumbo.orthogonal() * 4]), GOLD)
-	draw_circle(pmini, 4.5, Color("#ec4448"))
-	panel(Rect2(14, 505, 682, 27), NAVY, Color("#5e8299"), 1)
-	write_text(Vector2(25, 524), "WASD: moverse    E: hablar    J: diario    H: pista    K: guardar    ESC: pausa", 14, CREAM)
-	if delivery_active and mode != "title":
-		panel(Rect2(576, 76, 164, 44), NAVY, GOLD)
-		write_text(Vector2(588, 103), "ENTREGA: %ds" % int(ceil(delivery_seconds)), 16, GOLD)
+	mapa.ubicar(player,target,"Objetivo de la misión")
 
 func dim() -> void:
 	draw_rect(Rect2(0, 0, SW, SH), Color(0.04, 0.10, 0.18, 0.78))
@@ -1060,14 +1054,18 @@ func draw_sequence() -> void:
 	panel(Rect2(134, 104, 692, 343), CREAM, GOLD, 3.0)
 	draw_rect(Rect2(140, 110, 680, 44), NAVY)
 	write_text(Vector2(163, 140), "MINIJUEGO: ORDENAR EL PROCESO", 22, GOLD)
-	write_text(Vector2(161, 185), "Selecciona los pasos en el orden mas adecuado:", 17, INK)
-	var labels := ["Obtener Clave SOL", "Definir tu actividad economica", "Inscribirte en el RUC"]
-	for i in range(3):
-		var y := 204 + i * 62
-		draw_rect(Rect2(165, y, 630, 52), Color("#d8e7db"))
-		draw_rect(Rect2(165, y, 630, 52), Color("#6a9696"), false, 2)
-		write_text(Vector2(187, y + 33), "%d.  %s" % [i + 1, labels[i]], 19, INK)
-	write_text(Vector2(172, 410), "Paso %d/3  |  %s" % [sequence_index, sequence_tip], 15, Color("#34586d"))
+	write_text(Vector2(161,185),"Arrastra los bloques al orden correcto y comprueba tu propuesta.",17,INK)
+	var labels := ["Obtener Clave SOL","Definir la actividad económica","Inscribirse en el RUC"]
+	for i in 3:
+		var y := 199+i*58
+		draw_rect(Rect2(167,y,625,52),Color("#b2c9bd") if i == arrastre else Color("#d8e7db"))
+		write_text(Vector2(187,y+32),"%d    ≡    %s" % [i+1,labels[bloques[i]]],20,INK)
+	draw_rect(Rect2(525,382,266,45),NAVY)
+	write_text(Vector2(557,411),"Comprobar orden",20,GOLD)
+	write_text(Vector2(165,408),sequence_tip,14,INK)
+	if arrastre >= 0:
+		draw_rect(Rect2(puntero-Vector2(18,23),Vector2(306,44)),NAVY)
+		write_text(puntero+Vector2(0,6),labels[bloques[arrastre]],18,CREAM)
 
 func draw_pause() -> void:
 	dim()

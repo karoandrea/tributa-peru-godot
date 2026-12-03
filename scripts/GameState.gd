@@ -1,6 +1,6 @@
 extends Node
 
-enum Resultado { NORMAL, COBRO, GAME_OVER, VICTORIA }
+enum Resultado { NORMAL, COBRO, GAME_OVER, VICTORIA, TURNO_PENDIENTE }
 
 const DIAS_POR_MES = 3
 const MESES_PARA_GANAR = 3
@@ -28,8 +28,8 @@ func acreditar(paso: int) -> void:
 	if apertura != paso or apertura == Apertura.ABIERTA: return
 	apertura += 1
 	RutaT2.guardar()
-var stock = 10
-var cobro_mes = 90
+var stock = 2
+var cobro_mes = 180
 var ventas_hoy = 0
 var recibos_hoy: Array[Vector2i] = []
 var motivo_fin = ""
@@ -50,7 +50,7 @@ func vender(precio: int, pago: int = -1) -> bool:
 	return true
 
 func comprar(cantidad, costo) -> bool:
-	if dinero < costo:
+	if cantidad < 1 or cantidad > 2 or stock + cantidad > 3 or dinero < costo:
 		return false
 	dinero -= costo
 	stock += cantidad
@@ -58,6 +58,7 @@ func comprar(cantidad, costo) -> bool:
 	return true
 
 func pasar_dia() -> Resultado:
+	if ventas_hoy < CLIENTES_POR_DIA: return Resultado.TURNO_PENDIENTE
 	ventas_hoy = 0
 	recibos_hoy.clear()
 	trivia_hecha_hoy = false  
@@ -84,13 +85,31 @@ func reiniciar():
 	dinero = 100
 	dia = 1
 	mes = 1
-	stock = 10
-	cobro_mes = 90
+	stock = 2
+	cobro_mes = 180
 	ventas_hoy = 0
 	recibos_hoy.clear()
 	motivo_fin = ""
 	tiene_spawn = false
 	trivia_hecha_hoy = false
+
+func resumen() -> Dictionary:
+	var recibos := []
+	for r in recibos_hoy: recibos.append([r.x,r.y])
+	return {"dinero":dinero,"stock":stock,"dia":dia,"mes":mes,"compras":compras,"ventas":ventas_hoy,"recibos":recibos,"trivia":trivia_hecha_hoy}
+
+func restaurar(datos: Dictionary) -> void:
+	dinero = int(datos.get("dinero",100))
+	stock = int(datos.get("stock",2))
+	dia = clampi(int(datos.get("dia",1)),1,3)
+	mes = clampi(int(datos.get("mes",1)),1,3)
+	compras = int(datos.get("compras",0))
+	recibos_hoy.clear()
+	for r in datos.get("recibos",[]):
+		if r is Array and r.size()==2: recibos_hoy.append(Vector2i(int(r[0]),int(r[1])))
+	ventas_hoy = recibos_hoy.size()
+	trivia_hecha_hoy = datos.get("trivia",false)
+	tiene_spawn = false
 
 func npc_trivia_activo() -> int:
 	return (dia - 1) % NUM_NPCS_TRIVIA
